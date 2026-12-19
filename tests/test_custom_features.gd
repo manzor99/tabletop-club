@@ -1,0 +1,258 @@
+extends SceneTree
+
+# Automated regression test suite for Tabletop Club custom gameplay, physics, and UI features.
+# Run from repo root:
+#   <godot-or-tabletopclub-bin> --path game --script ../tests/test_custom_features.gd
+
+var _step: int = 0
+var _game = null
+var _room = null
+var _gui = null
+var _passed: int = 0
+var _failed: int = 0
+
+func _check(name: String, cond: bool, detail: String = "") -> void:
+	if cond:
+		_passed += 1
+		print("[PASS] %s%s" % [name, (": " + detail) if not detail.empty() else ""])
+	else:
+		_failed += 1
+		printerr("[FAIL] %s%s" % [name, (": " + detail) if not detail.empty() else ""])
+
+func _sorted_eps(pieces_arr: Array) -> Array:
+	var out: Array = []
+	for item in pieces_arr:
+		out.append(str(item.get("entry_path", "")))
+	out.sort()
+	return out
+
+func _initialize() -> void:
+	var gscn = load("res://Scenes/Game/Game.tscn")
+	_game = gscn.instance()
+	get_root().add_child(_game)
+	_game.start_singleplayer()
+
+func _idle(_delta: float) -> void:
+	_step += 1
+	if _step == 8:
+		_room = _game.get_node("Room")
+		_gui = _game.get_node("GameUI")
+		_run_unit_tests()
+		_setup_live_stack_test()
+	elif _step == 25:
+		_verify_live_stack_test()
+		print("\n=== TEST SUMMARY: %d passed, %d failed ===" % [_passed, _failed])
+		quit(0 if _failed == 0 else 1)
+
+func _run_unit_tests() -> void:
+	# ------------------------------------------------------------
+	# 1. Rounded Card Mesh & ResourceManager Sharp Material
+	# ------------------------------------------------------------
+	var card_script = load("res://Scripts/Shapes/Card.gd")
+	var card_mi = card_script.new()
+	_check("CARD_MESH_CREATED", card_mi.mesh != null and card_mi.mesh.get_surface_count() == 2,
+		"surfaces=%d" % (card_mi.mesh.get_surface_count() if card_mi.mesh != null else 0))
+	var pts: Array = card_mi._build_perimeter()
+	var uv_ok: bool = pts.size() >= 16
+	for p in pts:
+		var uf: Vector2 = card_mi._uv_front(p)
+		var ub: Vector2 = card_mi._uv_back(p)
+		if uf.x < 0.0 or uf.x > 1.0 or uf.y < 0.0 or uf.y > 1.0 or ub.x < 0.0 or ub.x > 1.0 or ub.y < 0.0 or ub.y > 1.0:
+			uv_ok = false
+			break
+	_check("CARD_UV_BOUNDS", uv_ok, "perimeter_pts=%d" % pts.size())
+	card_mi.free()
+
+	var rm = get_root().get_node("ResourceManager")
+	var sh = rm.root_get_sharp_shader()
+	var img = Image.new()
+	img.create(8, 8, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.8, 0.5, 0.2, 1.0))
+	var itex = ImageTexture.new()
+	itex.create_from_image(img, 0)
+	var smat = rm.root_make_sharp_material(itex, Color(1.0, 0.9, 0.8, 1.0))
+	_check("RESOURCEMANAGER_SHARP_MATERIAL", sh != null and smat is ShaderMaterial and smat.get_shader_param("albedo_tex") != null and smat.get_shader_param("albedo_color") == Color(1.0, 0.9, 0.8, 1.0), "sharp ShaderMaterial created")
+
+	# ------------------------------------------------------------
+	# 2. Auto-Shuffle on Fresh Load (Game.gd)
+	# ------------------------------------------------------------
+	var preset_ok: bool = (
+		_game._is_fresh_game_preset_path("user://assets/ArkNova/games/Ark Nova.tc")
+		and _game._is_fresh_game_preset_path("C:\\Games\\TabletopClub\\assets\\Root\\games\\Root.tc")
+		and not _game._is_fresh_game_preset_path("user://saves/my_save.tc")
+		and not _game._is_fresh_game_preset_path("user://saves/autosaves/auto_01.tc")
+		and not _game._is_fresh_game_preset_path("C:/Users/Test/AppData/Roaming/TabletopClub/saves/games/g1.tc")
+	)
+	_check("AUTO_SHUFFLE_PRESET_PATH_GUARD", preset_ok, "presets accepted, saves rejected")
+
+	var distinct_fd = {"pieces": [
+		{"entry_path": "Pack/cards/A", "flip_y": true},
+		{"entry_path": "Pack/cards/B", "flip_y": true},
+		{"entry_path": "Pack/cards/C", "flip_y": true},
+		{"entry_path": "Pack/cards/D", "flip_y": true},
+		{"entry_path": "Pack/cards/E", "flip_y": true},
+		{"entry_path": "Pack/cards/F", "flip_y": true},
+		{"entry_path": "Pack/cards/G", "flip_y": true},
+		{"entry_path": "Pack/cards/H", "flip_y": true},
+	]}
+	var identical_fd = {"pieces": [
+		{"entry_path": "Pack/cards/Same", "flip_y": true},
+		{"entry_path": "Pack/cards/Same", "flip_y": true},
+		{"entry_path": "Pack/cards/Same", "flip_y": true},
+	]}
+	var non_card_stack = {"pieces": [
+		{"entry_path": "Pack/pieces/TokenA", "flip_y": false},
+		{"entry_path": "Pack/pieces/TokenB", "flip_y": false},
+		{"entry_path": "Pack/pieces/TokenC", "flip_y": false},
+	]}
+	var single_fd = {"pieces": [{"entry_path": "Pack/cards/A", "flip_y": true}]}
+	_check("AUTO_SHUFFLE_STACK_CLASSIFIER",
+		_game._should_shuffle_stack_on_load(distinct_fd)
+		and not _game._should_shuffle_stack_on_load(identical_fd)
+		and not _game._should_shuffle_stack_on_load(non_card_stack)
+		and not _game._should_shuffle_stack_on_load(single_fd),
+		"distinct card decks shuffle; identical, non-card, and single-card stacks skipped")
+
+	var orig_order: Array = []
+	for item in distinct_fd["pieces"]:
+		orig_order.append(item["entry_path"])
+	var orig_sorted: Array = _sorted_eps(distinct_fd["pieces"])
+	var changed_any: bool = false
+	var multiset_ok: bool = true
+	for _try in range(6):
+		var st = {"stacks": {"100": distinct_fd.duplicate(true), "101": non_card_stack.duplicate(true)}}
+		_game._shuffle_game_decks_in_state(st)
+		var after_p: Array = st["stacks"]["100"]["pieces"]
+		if _sorted_eps(after_p) != orig_sorted:
+			multiset_ok = false
+		var cur_order: Array = []
+		for item in after_p:
+			cur_order.append(item["entry_path"])
+		if cur_order != orig_order:
+			changed_any = true
+		# Non-card stack must remain untouched
+		if st["stacks"]["101"]["pieces"][0]["entry_path"] != "Pack/pieces/TokenA" or st["stacks"]["101"]["pieces"][2]["entry_path"] != "Pack/pieces/TokenC":
+			multiset_ok = false
+	_check("AUTO_SHUFFLE_RANDOMIZES_AND_PRESERVES_MULTISET", changed_any and multiset_ok, "shuffled=%s multiset_ok=%s" % [str(changed_any), str(multiset_ok)])
+
+	# ------------------------------------------------------------
+	# 3. Room Physics Basis Flattening & Infinite Container Rules
+	# ------------------------------------------------------------
+	var tilted_up: Basis = Basis(Vector3.UP, deg2rad(45.0)) * Basis(Vector3.RIGHT, deg2rad(22.0)) * Basis(Vector3.FORWARD, deg2rad(-15.0))
+	var flat_up: Basis = _room._flatten_flat_basis(tilted_up)
+	_check("FLATTEN_BASIS_FACE_UP", abs(flat_up.y.y - 1.0) < 0.001 and abs(flat_up.y.x) < 0.001 and abs(flat_up.y.z) < 0.001,
+		"y=%s" % str(flat_up.y))
+
+	var tilted_down: Basis = Basis(Vector3.UP, deg2rad(120.0)) * Basis(Vector3.FORWARD, PI) * Basis(Vector3.RIGHT, deg2rad(18.0))
+	var flat_down: Basis = _room._flatten_flat_basis(tilted_down)
+	_check("FLATTEN_BASIS_FACE_DOWN", abs(flat_down.y.y + 1.0) < 0.001 and abs(flat_down.y.x) < 0.001 and abs(flat_down.y.z) < 0.001,
+		"y=%s" % str(flat_down.y))
+
+	var cont_cls = load("res://Scripts/Game/Pieces/PieceContainer.gd")
+	var inf_eps = [
+		"BrassBirmingham/containers/Coin 1 Supply",
+		"Hegemony/containers/Coin 50 Supply",
+		"ArkNova/containers/Supply - Money 20",
+		"ArkNova/containers/Supply - X-Tokens",
+		"ArkNova/containers/Supply - Venom",
+	]
+	var fin_eps = [
+		"BrassBirmingham/containers/Coal Supply",
+		"Hegemony/containers/Voting Bag",
+		"ArkNova/containers/Supply - Enclosure Size 3",
+		"Root/containers/Marquise Supply",
+	]
+	var cont_ok: bool = true
+	for ep in inf_eps:
+		var c = cont_cls.new()
+		c.piece_entry = {"entry_path": ep}
+		if not _room._is_infinite_container(c):
+			cont_ok = false
+		c.free()
+	for ep in fin_eps:
+		var c = cont_cls.new()
+		c.piece_entry = {"entry_path": ep}
+		if _room._is_infinite_container(c):
+			cont_ok = false
+		c.free()
+	_check("INFINITE_CONTAINER_RULES", cont_ok, "5 infinite + 4 finite checked")
+
+	# ------------------------------------------------------------
+	# 4. All 4 Interactive Selector UIs (Load, Setup, Hit Testing, Seat Rotation)
+	# ------------------------------------------------------------
+	_check("GAMEUI_SELECTORS_MOUNTED",
+		_gui._root_selector != null
+		and _gui._hts_selector != null
+		and _gui._heg_selector != null
+		and _gui._ark_selector != null,
+		"Root, HereToSlay, Hegemony, ArkNova selectors mounted on GameUI")
+
+	var btns = [{"action": "map", "value": "m1", "u0": 0.1, "u1": 0.4, "v0": 0.2, "v1": 0.5}]
+	var ark = _gui._ark_selector
+	var h1 = ark._hit_button(btns, 0.25, 0.35)
+	var h2 = ark._hit_button(btns, 0.85, 0.85)
+	_check("SELECTOR_UV_HIT_TEST", str(h1.get("value", "")) == "m1" and h2.empty(), "inside hit + outside miss")
+
+	var r0: Vector2 = ark._rot_offset(10.0, 5.0, 0.0)
+	var r180: Vector2 = ark._rot_offset(10.0, 5.0, 180.0)
+	_check("ARK_SELECTOR_SEAT_ROTATION",
+		r0.distance_to(Vector2(10.0, 5.0)) < 0.001 and r180.distance_to(Vector2(-10.0, -5.0)) < 0.001,
+		"0deg=%s 180deg=%s" % [str(r0), str(r180)])
+
+func _setup_live_stack_test() -> void:
+	# Test real StackSandwich top-of-stack ordering for BOTH face-up discard piles and face-down decks!
+	var card_entry_a = {
+		"entry_path": "Test/cards/CardA",
+		"scene_path": "res://Pieces/Card.tscn",
+		"texture_path": "res://tabletop_club_icon.png",
+		"texture_path_1": "res://tabletop_club_icon.png",
+		"scale": Vector2(5.4, 7.5),
+		"mass": 6.0,
+		"color": Color.white,
+		"sfx": "card",
+	}
+	var card_entry_b = card_entry_a.duplicate()
+	card_entry_b["entry_path"] = "Test/cards/CardB"
+	var card_entry_c = card_entry_a.duplicate()
+	card_entry_c["entry_path"] = "Test/cards/CardC"
+
+	# 1. Face-up discard pile: drop A, then drop B from above, then drop C from above -> top must be C!
+	var st_fu = _room.add_stack_empty("test_discard_fu", Transform(Basis.IDENTITY, Vector3(-10.0, 0.2, 0.0)), true)
+	st_fu.add_piece(card_entry_a, Transform(Basis.IDENTITY, Vector3(-10.0, 0.25, 0.0)), st_fu.STACK_TOP, st_fu.FLIP_NO)
+	st_fu.add_piece(card_entry_b, Transform(Basis.IDENTITY, Vector3(-10.0, 0.60, 0.0)), st_fu.STACK_AUTO, st_fu.FLIP_AUTO)
+	st_fu.add_piece(card_entry_c, Transform(Basis.IDENTITY, Vector3(-10.0, 0.80, 0.0)), st_fu.STACK_AUTO, st_fu.FLIP_AUTO)
+
+	# 2. Face-down deck (rotated 180 deg around Z so basis.y.y == -1): drop A, then drop B from above -> visual top (lowest index in flipped stack!) must be B!
+	var fd_basis = Basis(Vector3.FORWARD, PI)
+	var st_fd = _room.add_stack_empty("test_deck_fd", Transform(fd_basis, Vector3(10.0, 0.2, 0.0)), true)
+	st_fd.add_piece(card_entry_a, Transform(fd_basis, Vector3(10.0, 0.25, 0.0)), st_fd.STACK_BOTTOM, st_fd.FLIP_NO)
+	st_fd.add_piece(card_entry_b, Transform(fd_basis, Vector3(10.0, 0.60, 0.0)), st_fd.STACK_AUTO, st_fd.FLIP_AUTO)
+
+func _verify_live_stack_test() -> void:
+	var st_fu = _room.get_node("Pieces").get_node_or_null("test_discard_fu")
+	var fu_ok: bool = false
+	var fu_detail: String = "missing"
+	if st_fu != null:
+		var plist: Array = st_fu.get_pieces()
+		var eps: Array = []
+		for p in plist:
+			eps.append(str(p.get("piece_entry", {}).get("entry_path", "")))
+		fu_detail = str(eps)
+		# In Stack.gd, index 0 is bottom and index size()-1 is top (+Y); for face-up stack, C dropped last must be at top!
+		fu_ok = (eps.size() == 3 and eps[0] == "Test/cards/CardA" and eps[2] == "Test/cards/CardC")
+		st_fu.queue_free()
+	_check("LIVE_DISCARD_FACE_UP_TOP_ORDER", fu_ok, fu_detail)
+
+	var st_fd = _room.get_node("Pieces").get_node_or_null("test_deck_fd")
+	var fd_ok: bool = false
+	var fd_detail: String = "missing"
+	if st_fd != null:
+		var plist2: Array = st_fd.get_pieces()
+		var eps2: Array = []
+		for p in plist2:
+			eps2.append(str(p.get("piece_entry", {}).get("entry_path", "")))
+		fd_detail = str(eps2)
+		# For a flipped (face-down) stack, local -Y points world UP (+Y), so index 0 is the physical top card!
+		fd_ok = (eps2.size() == 2 and eps2[0] == "Test/cards/CardB")
+		st_fd.queue_free()
+	_check("LIVE_DECK_FACE_DOWN_TOP_ORDER", fd_ok, fd_detail)
