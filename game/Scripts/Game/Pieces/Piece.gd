@@ -61,6 +61,10 @@ var hover_player = 0 # 0 = Not hovering, > 0 is the player ID.
 var hover_position = Vector3.ZERO
 var hover_quat = Quat.IDENTITY
 var hover_start_time: int = 0
+var last_drop_msec: int = 0
+var _pending_snap_active: bool = false
+var _pending_snap_xform: Transform = Transform.IDENTITY
+var _root_board_deep_mode: int = 0
 
 var srv_retrieve_from_hell: bool = true
 
@@ -95,9 +99,7 @@ var _original_shape_scales_saved = false
 # surface: The index of the surface to apply the texture to.
 func apply_texture(texture: Texture, surface: int = 0) -> void:
 	for mesh_instance in get_mesh_instances():
-		var material = SpatialMaterial.new()
-		material.albedo_texture = texture
-		
+		var material = ResourceManager.root_make_sharp_material(texture, Color.white)
 		mesh_instance.set_surface_material(surface, material)
 
 # Get the current albedo colour in the piece's material.
@@ -118,7 +120,9 @@ func get_albedo_color() -> Color:
 				push_warning("Mesh instance %s has no material for surface 0, ignoring." % mesh_instance.name)
 				continue
 			
-			current_color = material.albedo_color
+			current_color = material.get_shader_param("albedo_color") if material is ShaderMaterial else material.albedo_color
+			if current_color == null:
+				current_color = Color.white
 			original_color = _get_original_albedo(material)
 			break
 	
@@ -203,6 +207,9 @@ func get_radius() -> float:
 func get_size() -> Vector3:
 	if piece_entry.has("bounding_box"):
 		return piece_entry["bounding_box"][1] - piece_entry["bounding_box"][0]
+	if self.has_method("is_collisions_on"):
+		var _csz: Vector3 = piece_entry["scale"]
+		return Vector3(_csz.x, 0.07, _csz.z)
 	
 	return piece_entry["scale"]
 
@@ -245,6 +252,7 @@ puppet func lock_client(locked_transform: Transform) -> void:
 	
 	mode = MODE_STATIC
 	transform = locked_transform
+	_root_sync_board_collider_depth(true)
 
 # Play a sound effect from the effect player, if it exists.
 # sound: The sound effect to play.
@@ -413,7 +421,10 @@ func set_albedo_color_client(color: Color) -> void:
 			# Some materials will already have an albedo colour set, so keep
 			# this colour saved so that we don't overwrite and lose it.
 			var original_color = _get_original_albedo(material)
-			material.albedo_color = original_color * color
+			if material is ShaderMaterial:
+				material.set_shader_param("albedo_color", original_color * color)
+			else:
+				material.albedo_color = original_color * color
 
 # Set the current scale of the piece.
 # new_scale: The scale of the piece in all three axes.
@@ -569,16 +580,31 @@ remotesync func start_hovering(player_id: int, init_pos: Vector3, offset_pos: Ve
 	if not _last_physics_state_transform_set:
 		_last_physics_state_transform = transform.orthonormalized()
 	
-	hover_quat = Quat(_last_physics_state_transform.basis)
+	# Auto-reset orientation upright on pickup (preserve yaw, and preserve face-down flip for cards/flat tokens)
+	var _pick_basis: Basis = _last_physics_state_transform.basis.orthonormalized()
+	if not self.has_method("get_face_value"):
+		var _yaw: float = atan2(_pick_basis.z.x, _pick_basis.z.z)
+		var _is_flat: bool = (get_size().y < 0.6)
+		if _is_flat and _pick_basis.y.y < -0.1:
+			hover_quat = Quat(Basis(Vector3.UP, _yaw) * Basis(Vector3.FORWARD, PI))
+		else:
+			hover_quat = Quat(Basis(Vector3.UP, _yaw))
+	else:
+		hover_quat = Quat(_pick_basis)
 	hover_position = init_pos
 	
 	hover_offset = offset_pos
 	hover_player = player_id
 	
 	hover_start_time = OS.get_ticks_msec()
+	_pending_snap_active = false
 	
 	sleeping = false
+	gravity_scale = 0.0
+	continuous_cd = false
+	angular_damp = -1.0
 	collision_layer = 2
+	collision_mask = 4
 
 # Called by the server to stop hovering the piece.
 remotesync func stop_hovering() -> void:
@@ -586,13 +612,22 @@ remotesync func stop_hovering() -> void:
 		return
 	
 	hover_player = 0
+	last_drop_msec = OS.get_ticks_msec()
+	continuous_cd = false
+	gravity_scale = 1.0
 	collision_layer = 1
+	collision_mask = 1
+	angular_velocity = Vector3.ZERO
+	if not self.has_method("get_face_value"):
+		angular_damp = 10.0
+		linear_velocity.x = clamp(linear_velocity.x * 0.02, -0.8, 0.8)
+		linear_velocity.z = clamp(linear_velocity.z * 0.02, -0.8, 0.8)
+		linear_velocity.y = -2.0
+	else:
+		linear_velocity.x = clamp(linear_velocity.x * 0.12, -6.0, 6.0)
+		linear_velocity.z = clamp(linear_velocity.z * 0.12, -6.0, 6.0)
+		linear_velocity.y = 0.0
 	sleeping = false
-	
-	# If the piece is still in the process to reach its hover position, the
-	# velocity in Y would let it fly away. Tossing pieces are not using the Y
-	# axis either, so we reset it to 0
-	linear_velocity.y = 0
 	
 	# The last server state will be out of date, so reset it here.
 	_last_server_state_invalid = true
@@ -600,6 +635,7 @@ remotesync func stop_hovering() -> void:
 # Lock the piece server-side.
 func srv_lock() -> void:
 	mode = MODE_STATIC
+	_root_sync_board_collider_depth(true)
 	rpc("lock_client", transform)
 
 # As the server, set the hover rotation of the piece.
@@ -630,13 +666,73 @@ remotesync func unlock() -> void:
 		return
 	
 	mode = MODE_RIGID
+	_root_sync_board_collider_depth(false)
 	sleeping = false
+
+func snap_flat_transform_now(xf: Transform) -> void:
+	transform = xf
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	_pending_snap_xform = xf
+	_pending_snap_active = true
+	if is_inside_tree():
+		PhysicsServer.body_set_state(get_rid(), PhysicsServer.BODY_STATE_TRANSFORM, xf)
+		PhysicsServer.body_set_state(get_rid(), PhysicsServer.BODY_STATE_LINEAR_VELOCITY, Vector3.ZERO)
+		PhysicsServer.body_set_state(get_rid(), PhysicsServer.BODY_STATE_ANGULAR_VELOCITY, Vector3.ZERO)
+		call_deferred("_apply_deferred_snap")
+
+func _apply_deferred_snap() -> void:
+	if _pending_snap_active and not is_hovering() and is_inside_tree():
+		transform = _pending_snap_xform
+		linear_velocity = Vector3.ZERO
+		angular_velocity = Vector3.ZERO
+		PhysicsServer.body_set_state(get_rid(), PhysicsServer.BODY_STATE_TRANSFORM, _pending_snap_xform)
+		PhysicsServer.body_set_state(get_rid(), PhysicsServer.BODY_STATE_LINEAR_VELOCITY, Vector3.ZERO)
+		PhysicsServer.body_set_state(get_rid(), PhysicsServer.BODY_STATE_ANGULAR_VELOCITY, Vector3.ZERO)
 
 func _ready():
 	if not get_tree().is_network_server():
 		# The clients are at the mercy of the server.
 		custom_integrator = true
 	
+	continuous_cd = false
+	gravity_scale = 1.0
+	if self.has_method("matches") and contacts_reported < 6:
+		contact_monitor = true
+		contacts_reported = 6
+	var _p_ep: String = str(piece_entry.get("entry_path", ""))
+	var _use_exact_box: bool = (_p_ep == "Root/pieces/RUIN" or _p_ep.begins_with("Root/pieces/Ruin Item - ") or _p_ep.begins_with("Root/pieces/Autumn Token") or _p_ep.begins_with("BrassBirmingham/pieces/") or _p_ep.begins_with("HereToSlay/pieces/") or _p_ep.begins_with("Hegemony/pieces/") or _p_ep.begins_with("ArkNova/pieces/"))
+	for _cs in get_collision_shapes():
+		if _cs.shape != null:
+			if _use_exact_box and _cs.shape is ConvexPolygonShape and piece_entry.has("bounding_box"):
+				var _rbx = BoxShape.new()
+				_rbx.extents = (piece_entry["bounding_box"][1] - piece_entry["bounding_box"][0]) * 0.5
+				_rbx.margin = min(0.04, _rbx.extents.y * 0.35)
+				_cs.shape = _rbx
+			elif self.has_method("is_collisions_on") and _cs.shape is BoxShape:
+				_cs.shape.extents.y = 0.035
+				_cs.shape.margin = 0.008
+				for _mi in get_mesh_instances():
+					_mi.scale.y = 0.02
+			elif _cs.shape is BoxShape:
+				_cs.shape.margin = min(0.04, _cs.shape.extents.y * 0.5)
+			elif _p_ep.begins_with("TabletopClub/dice/d6/") and _cs.shape is ConvexPolygonShape and piece_entry.has("bounding_box"):
+				var _dsc: Vector3 = _cs.transform.basis.get_scale()
+				var _dsz: Vector3 = piece_entry["bounding_box"][1] - piece_entry["bounding_box"][0]
+				var _dbx = BoxShape.new()
+				_dbx.extents = Vector3(_dsz.x * 0.5 / max(_dsc.x, 0.01), _dsz.y * 0.5 / max(_dsc.y, 0.01), _dsz.z * 0.5 / max(_dsc.z, 0.01))
+				_dbx.margin = 0.04
+				_cs.shape = _dbx
+			elif "margin" in _cs.shape:
+				_cs.shape.margin = 0.012
+	if not self.has_method("get_face_value"):
+		angular_damp = 10.0
+		if physics_material_override == null:
+			var pm = PhysicsMaterial.new()
+			pm.bounce = 0.0
+			pm.friction = 1.0
+			physics_material_override = pm
+	_root_sync_board_collider_depth(is_locked())
 	connect("body_entered", self, "_on_body_entered")
 	connect("tree_entered", self, "_on_tree_entered")
 
@@ -647,7 +743,7 @@ func _physics_process(_delta):
 	_last_velocity = _new_velocity
 	_new_velocity  = linear_velocity
 	
-	if get_tree().is_network_server():
+	if is_inside_tree() and get_tree().is_network_server():
 		if Engine.get_physics_frames() % Global.srv_num_physics_frames_per_state_update == 0:
 			if not _last_server_state_invalid:
 				if not (sleeping or is_hovering() or is_locked()):
@@ -660,10 +756,11 @@ func _physics_process(_delta):
 # orientation.
 # state: The direct physics state of the piece.
 func _apply_hover_to_state(state: PhysicsDirectBodyState) -> void:
-	# Force the piece to the given location.
+	# Pure Bullet-native velocity tracking (zero transform teleport/CCD glitches, zero gravity fight, step-safe!)
 	var pos = state.transform.origin
 	var linear_dir = hover_position + hover_offset - pos
-	state.linear_velocity = LINEAR_FORCE_SCALAR * linear_dir
+	var gain = min(52.0, 0.90 / max(state.step, 0.001))
+	state.linear_velocity = gain * linear_dir
 	
 	# Force the piece to the given quaternion.
 	var current_quat = Quat(state.transform.basis)
@@ -678,9 +775,125 @@ func _integrate_forces(state):
 	# Overwrite the physics forces if the piece is hovering, so we can control
 	# where the piece goes.
 	if is_hovering():
+		_pending_snap_active = false
 		_apply_hover_to_state(state)
 	else:
-		if get_tree().is_network_server():
+		if _pending_snap_active:
+			_pending_snap_active = false
+			state.transform = _pending_snap_xform
+			state.linear_velocity = Vector3.ZERO
+			state.angular_velocity = Vector3.ZERO
+		if is_inside_tree() and get_tree().is_network_server():
+			# Prevent thin flat tokens, cards, and stacks from tunneling past tables/boards!
+			if state.linear_velocity.y < -8.0 and not self.has_method("get_face_value") and (self.has_method("is_collisions_on") or self.has_method("is_card_stack") or get_size().y < 0.6 or str(piece_entry.get("entry_path", "")).begins_with("BrassBirmingham/pieces/") or str(piece_entry.get("entry_path", "")).begins_with("HereToSlay/pieces/") or str(piece_entry.get("entry_path", "")).begins_with("Hegemony/pieces/") or str(piece_entry.get("entry_path", "")).begins_with("ArkNova/pieces/")):
+				state.linear_velocity.y = -8.0
+			if (self.has_method("is_collisions_on") or self.has_method("is_card_stack")) and not is_locked():
+				var _is_single_card: bool = self.has_method("is_collisions_on")
+				var _half_h: float = 0.035 if _is_single_card else max(0.035, get_size().y * 0.5)
+				var _recently_dropped: bool = (last_drop_msec > 0 and (OS.get_ticks_msec() - last_drop_msec) < 1500)
+				if (state.linear_velocity.y < -1.8 or _recently_dropped) and abs(state.transform.basis.y.y) > 0.70:
+					var _wld = get_world()
+					if _wld != null:
+						var _sp = _wld.direct_space_state
+						var _step_dt: float = max(state.step, 0.001)
+						var _cur_y: float = state.transform.origin.y
+						var _pred_fall: float = max(0.0, (-state.linear_velocity.y + 1.8) * _step_dt)
+						# Start center ray slightly above only to detect static boards if buried; NEVER accept a dynamic body above _cur_y!
+						var _ray_from_dyn: Vector3 = state.transform.origin
+						var _ray_from_st: Vector3 = state.transform.origin + Vector3(0.0, 0.35, 0.0)
+						var _ray_to: Vector3 = state.transform.origin - Vector3(0.0, _half_h + _pred_fall + 0.12, 0.0)
+						var _hit: Dictionary = _sp.intersect_ray(_ray_from_dyn, _ray_to, [self], 1, true, false)
+						var _best_surf_y: float = -1e9
+						var _best_is_static: bool = false
+						if not _hit.empty() and _hit["normal"].y > 0.85 and _hit["position"].y <= _cur_y:
+							var _hc = _hit["collider"]
+							var _hc_static: bool = (_hc is StaticBody) or (_hc is RigidBody and _hc.mode == RigidBody.MODE_STATIC)
+							_best_surf_y = _hit["position"].y
+							_best_is_static = _hc_static
+						# If no static surface was found from _cur_y (e.g. already buried in a locked board), probe downward for static boards only!
+						if not _best_is_static:
+							var _hs: Dictionary = _sp.intersect_ray(_ray_from_st, _ray_to, [self], 1, true, false)
+							if not _hs.empty() and _hs["normal"].y > 0.85:
+								var _hsc = _hs["collider"]
+								if (_hsc is StaticBody) or (_hsc is RigidBody and _hsc.mode == RigidBody.MODE_STATIC):
+									if _hs["position"].y > _best_surf_y:
+										_best_surf_y = _hs["position"].y
+										_best_is_static = true
+						# Also check 4 inset corners against locked boards/mats so overhanging cards never clip board edges!
+						if _is_single_card:
+							var _csz: Vector3 = get_size()
+							var _bx: Vector3 = state.transform.basis.x * (_csz.x * 0.35)
+							var _bz: Vector3 = state.transform.basis.z * (_csz.z * 0.35)
+							for _off in [_bx + _bz, _bx - _bz, -_bx + _bz, -_bx - _bz]:
+								var _ch: Dictionary = _sp.intersect_ray(_ray_from_st + _off, _ray_to + _off, [self], 1, true, false)
+								if not _ch.empty() and _ch["normal"].y > 0.90:
+									var _chc = _ch["collider"]
+									if (_chc is RigidBody and _chc.mode == RigidBody.MODE_STATIC and _chc.has_method("is_locked") and ("/boards/" in str(_chc.piece_entry.get("entry_path", "")))):
+										if _ch["position"].y > _best_surf_y:
+											_best_surf_y = _ch["position"].y
+											_best_is_static = true
+						if _best_surf_y > -1e8:
+							var _land_y: float = _best_surf_y + _half_h
+							var _grav_dv: float = state.total_gravity.y * _step_dt
+							var _eff_vy: float = state.linear_velocity.y + _grav_dv
+							var _next_y: float = _cur_y + _eff_vy * _step_dt
+							# Level tiny tilt before touching static board/mat so card corners never dip below surface!
+							if _best_is_static and abs(state.transform.basis.y.y) < 0.999 and (_cur_y - _land_y) < 0.50:
+								var _bo: Basis = state.transform.basis.orthonormalized()
+								var _fy: Vector3 = Vector3(_bo.z.x, 0.0, _bo.z.z)
+								var _yaw_l: float = atan2(_fy.x, _fy.z) if _fy.length_squared() > 1e-6 else 0.0
+								var _fb: Basis = Basis(Vector3.UP, _yaw_l)
+								if _bo.y.y < 0.0:
+									_fb = _fb * Basis(Vector3.FORWARD, PI)
+								state.transform.basis = _fb
+								state.angular_velocity = Vector3.ZERO
+							if _cur_y < _land_y - 0.008 and _best_is_static:
+								state.transform.origin.y = _land_y - 0.0005
+								state.linear_velocity.y = max(state.linear_velocity.y, -_grav_dv - 0.15)
+							elif _next_y <= _land_y + 0.002 and state.linear_velocity.y < -0.40 and (state.get_contact_count() == 0 or state.linear_velocity.y < -1.8):
+								# Strictly downward-braking gravity-compensated touch (NEVER imparts upward velocity!)
+								var _want_eff_vy: float = min((_land_y - 0.001 - _cur_y) / _step_dt - (0.12 if _best_is_static else 0.35), -0.04)
+								var _want_vy: float = _want_eff_vy - _grav_dv
+								if state.linear_velocity.y < _want_vy:
+									state.linear_velocity.y = _want_vy
+			if srv_retrieve_from_hell and (self.has_method("is_collisions_on") or self.has_method("is_card_stack")):
+				var _min_cy: float = 0.035 if self.has_method("is_collisions_on") else max(0.035, get_size().y * 0.5)
+				if abs(state.transform.origin.x) < 142.0 and abs(state.transform.origin.z) < 98.0 and state.transform.origin.y < _min_cy - 0.005:
+					state.transform.origin.y = _min_cy
+					if state.linear_velocity.y < 0.0:
+						state.linear_velocity.y = 0.0
+			# Tabletop planar grip & anti-jitter damping (stops cards skating & cubes shaking on cards!)
+			if not self.has_method("get_face_value") and not is_locked():
+				if self.has_method("is_collisions_on"):
+					if state.get_contact_count() > 0 and abs(state.transform.basis.y.y) > 0.90 and abs(state.linear_velocity.y) < 1.5:
+						state.linear_velocity.x *= 0.45
+						state.linear_velocity.z *= 0.45
+						state.angular_velocity *= 0.45
+						var _ch2: float = state.linear_velocity.x * state.linear_velocity.x + state.linear_velocity.z * state.linear_velocity.z
+						if _ch2 < 0.25 and state.angular_velocity.length_squared() < 0.25:
+							state.linear_velocity.x = 0.0
+							state.linear_velocity.z = 0.0
+							state.angular_velocity = Vector3.ZERO
+				elif self.has_method("is_card_stack"):
+					if state.get_contact_count() > 0 and abs(state.transform.basis.y.y) > 0.92 and abs(state.linear_velocity.y) < 1.8:
+						state.linear_velocity.x *= 0.45
+						state.linear_velocity.z *= 0.45
+						state.angular_velocity *= 0.35
+						var _sh2: float = state.linear_velocity.x * state.linear_velocity.x + state.linear_velocity.z * state.linear_velocity.z
+						if _sh2 < 0.25 and state.angular_velocity.length_squared() < 0.25:
+							state.linear_velocity.x = 0.0
+							state.linear_velocity.z = 0.0
+							state.angular_velocity = Vector3.ZERO
+				else:
+					if abs(state.linear_velocity.y) < 1.2:
+						state.linear_velocity.x *= 0.72
+						state.linear_velocity.z *= 0.72
+						state.angular_velocity *= 0.70
+						var _ph2: float = state.linear_velocity.x * state.linear_velocity.x + state.linear_velocity.z * state.linear_velocity.z
+						if _ph2 < 0.12 and state.angular_velocity.length_squared() < 0.12 and abs(state.linear_velocity.y) < 0.25:
+							state.linear_velocity.x = 0.0
+							state.linear_velocity.z = 0.0
+							state.angular_velocity = Vector3.ZERO
 			# If the piece has fallen off the table and decended into hell, recover
 			# it so the devil doesn't tickle it to death.
 			if srv_retrieve_from_hell and state.transform.origin.y < HELL_HEIGHT:
@@ -728,8 +941,13 @@ func _integrate_forces(state):
 # Get the starting albedo colour of a given material.
 # Returns: The starting albedo of the material.
 # material: The material to get the albedo from.
-func _get_original_albedo(material: SpatialMaterial) -> Color:
-	var original_color = material.albedo_color
+func _get_original_albedo(material: Material) -> Color:
+	var original_color = Color.white
+	if material is ShaderMaterial:
+		var sc = material.get_shader_param("albedo_color")
+		original_color = sc if sc is Color else Color.white
+	elif material is SpatialMaterial:
+		original_color = material.albedo_color
 	
 	if material.has_meta("original_color"):
 		original_color = material.get_meta("original_color")
@@ -748,7 +966,7 @@ func _on_body_entered(body):
 		
 		# Workaround for slow collisions being set off multiple times if the
 		# piece "floats" down to the table.
-		elif _last_slow_table_collision > 1.0:
+		elif _last_slow_table_collision > 1.0 and (linear_velocity.length_squared() > 2.25 or angular_velocity.length_squared() > 2.25):
 			_last_slow_table_collision = 0.0
 			if table_collide_slow_sounds != null:
 				play_effect(table_collide_slow_sounds.random_stream())
@@ -757,3 +975,71 @@ func _on_tree_entered() -> void:
 	# If the piece just entered the tree, then reset the last server state,
 	# because it's very likely that it's wrong now.
 	_last_server_state_invalid = true
+
+func _root_sync_board_collider_depth(use_deep: bool) -> void:
+	var ep: String = str(piece_entry.get("entry_path", ""))
+	if (not ep.begins_with("Root/boards/") and not ep.begins_with("BrassBirmingham/boards/") and not ep.begins_with("HereToSlay/boards/") and not ep.begins_with("Hegemony/boards/") and not ep.begins_with("ArkNova/boards/")) or not piece_entry.has("bounding_box"):
+		return
+	var cshapes: Array = get_collision_shapes()
+	if cshapes.size() != 1:
+		return
+	var cs: CollisionShape = cshapes[0]
+	var bb_min: Vector3 = piece_entry["bounding_box"][0]
+	var bb_max: Vector3 = piece_entry["bounding_box"][1]
+	var bsz: Vector3 = bb_max - bb_min
+	if not has_meta("_root_base_cs_y"):
+		set_meta("_root_base_cs_y", cs.transform.origin.y)
+	var base_cs_y: float = float(get_meta("_root_base_cs_y"))
+	var want_mode: int = 0
+	if use_deep:
+		var up_y: float = transform.basis.y.y
+		if up_y >= 0.5:
+			want_mode = 1
+		elif up_y <= -0.5:
+			want_mode = -1
+	if want_mode == _root_board_deep_mode and cs.shape != null:
+		return
+	_root_board_deep_mode = want_mode
+	var target_h: float = 2.4 if want_mode != 0 else bsz.y
+	var dy_shift: float = 0.0
+	if want_mode == 1:
+		dy_shift = bsz.y * 0.5 - target_h * 0.5
+	elif want_mode == -1:
+		dy_shift = -(bsz.y * 0.5 - target_h * 0.5)
+	if "burrow" in ep.to_lower():
+		var cyl_sh = CylinderShape.new()
+		cyl_sh.radius = max(bsz.x, bsz.z) * 0.5
+		cyl_sh.height = target_h
+		cyl_sh.margin = min(0.04, target_h * 0.25)
+		cs.shape = cyl_sh
+	else:
+		var box_sh = BoxShape.new()
+		box_sh.extents = Vector3(bsz.x * 0.5, target_h * 0.5, bsz.z * 0.5)
+		box_sh.margin = min(0.04, target_h * 0.25)
+		cs.shape = box_sh
+	cs.transform.origin.y = base_cs_y + dy_shift
+	for ch in cs.get_children():
+		if ch is Spatial:
+			if not ch.has_meta("_root_base_y"):
+				ch.set_meta("_root_base_y", ch.transform.origin.y)
+			ch.transform.origin.y = float(ch.get_meta("_root_base_y")) - dy_shift
+
+master func root_roll_in_place() -> void:
+	if is_locked():
+		rpc("unlock")
+	if is_hovering():
+		rpc("stop_hovering")
+	sleeping = false
+	var _rng = RandomNumberGenerator.new()
+	_rng.randomize()
+	var _orig_sc: Vector3 = transform.basis.get_scale()
+	var _rb: Basis = Basis(Vector3(_rng.randf_range(0.0, TAU), _rng.randf_range(0.0, TAU), _rng.randf_range(0.0, TAU))).orthonormalized()
+	transform.basis = _rb.scaled(_orig_sc)
+	var sx = _rng.randf_range(7.0, 13.0) * (1.0 if _rng.randf() > 0.5 else -1.0)
+	var sy = _rng.randf_range(5.0, 10.0) * (1.0 if _rng.randf() > 0.5 else -1.0)
+	var sz = _rng.randf_range(7.0, 13.0) * (1.0 if _rng.randf() > 0.5 else -1.0)
+	transform.origin.y = min(max(transform.origin.y, 1.2) + 0.35, 5.5)
+	linear_velocity = Vector3(0.0, 32.0, 0.0)
+	angular_velocity = Vector3(sx, sy, sz)
+	if "shake_sounds" in self and self.shake_sounds != null:
+		play_effect(self.shake_sounds.random_stream())

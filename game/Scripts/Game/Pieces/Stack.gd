@@ -55,6 +55,8 @@ var over_hands: Array = []
 
 var _collision_unit_height = 0
 var _mesh_unit_height = 0
+var _last_stable_bot_y: float = 0.0
+var _has_stable_bot_y: bool = false
 
 # Add a piece to the stack.
 # piece_entry: The piece entry of the piece to add.
@@ -67,7 +69,13 @@ func add_piece(piece_entry: Dictionary, piece_transform: Transform,
 	var on_top = false
 	match on:
 		STACK_AUTO:
-			if transform.origin.y < piece_transform.origin.y:
+			if not empty() and is_card_stack():
+				var _stack_bot_y: float = transform.origin.y - get_total_height() * 0.5
+				if piece_transform.origin.y >= _stack_bot_y - 0.02:
+					on_top = transform.basis.y.y >= 0.0
+				else:
+					on_top = transform.basis.y.y < 0.0
+			elif transform.origin.y < piece_transform.origin.y:
 				on_top = transform.basis.y.y > 0
 			else:
 				on_top = transform.basis.y.y < 0
@@ -83,7 +91,12 @@ func add_piece(piece_entry: Dictionary, piece_transform: Transform,
 	var flip_y = false
 	match flip:
 		FLIP_AUTO:
-			flip_y = is_piece_flipped(piece_transform)
+			if not empty() and is_card_stack():
+				var _ref_list = get_pieces()
+				var _ref_idx = (_ref_list.size() - 1) if on_top else 0
+				flip_y = bool(_ref_list[_ref_idx].get("flip_y", false))
+			else:
+				flip_y = is_piece_flipped(piece_transform)
 		FLIP_NO:
 			flip_y = false
 		FLIP_YES:
@@ -96,68 +109,84 @@ func add_piece(piece_entry: Dictionary, piece_transform: Transform,
 	if empty():
 		self.piece_entry = piece_entry
 		
-		var new_shape: Shape = null
-		var piece_instance = PieceBuilder.build_piece(piece_entry, false)
-		
-		var piece_collision_shapes = piece_instance.get_collision_shapes()
-		if piece_collision_shapes.size() != 1:
-			push_error("Piece must have only and only one collision shape!")
-			return
-		var piece_collision_shape = piece_collision_shapes[0]
-		
-		var piece_mesh_instances = piece_instance.get_mesh_instances()
-		if piece_mesh_instances.size() != 1:
-			push_error("Piece must have one and only one mesh instance!")
-			return
-		var piece_mesh_instance = piece_mesh_instances[0]
-		
-		if piece_collision_shape.shape is BoxShape:
-			new_shape = BoxShape.new()
-			new_shape.extents = piece_collision_shape.shape.extents
-			new_shape.extents.y *= piece_collision_shape.scale.y
-			
-			_collision_unit_height = new_shape.extents.y * 2
-		elif piece_collision_shape.shape is CylinderShape:
-			new_shape = CylinderShape.new()
-			new_shape.height = piece_collision_shape.shape.height
-			new_shape.height *= piece_collision_shape.scale.y
-			new_shape.radius = piece_collision_shape.shape.radius
-			
-			_collision_unit_height = new_shape.height
-		else:
-			push_error("Piece has an unsupported collision shape!")
-			return
-		
-		if new_shape != null:
-			collision_shape.shape = new_shape
-			collision_shape.scale = piece_collision_shape.scale
-			collision_shape.scale.y = 1.0
-			
-			_mesh_unit_height = piece_collision_shape.scale.y * piece_mesh_instance.scale.y
-			
-			var outline_mesh_instance = get_outline_mesh_instance()
-			if new_shape is BoxShape:
-				var cube_mesh = CubeMesh.new()
-				cube_mesh.size = Vector3.ONE
-				outline_mesh_instance.mesh = cube_mesh
-			elif new_shape is CylinderShape:
-				var cylinder_mesh = CylinderMesh.new()
-				cylinder_mesh.bottom_radius = 0.5
-				cylinder_mesh.top_radius = 0.5
-				cylinder_mesh.height = 1.0
-				outline_mesh_instance.mesh = cylinder_mesh
-			
-			# Avoid z-ordering glitches.
-			outline_mesh_instance.scale.x = 1.001
-			outline_mesh_instance.scale.z = 1.001
-			
-			outline_mesh_instance.scale.y = piece_collision_shape.scale.y
+		if piece_entry.get("scene_path", "") == "res://Pieces/Card.tscn":
+			var _csc: Vector3 = piece_entry.get("scale", Vector3.ONE)
+			var _cbox = BoxShape.new()
+			_cbox.extents = Vector3(0.5, 0.035 * _csc.y, 0.5)
+			_cbox.margin = 0.008
+			_collision_unit_height = _cbox.extents.y * 2.0
+			_mesh_unit_height = _csc.y * 0.02
+			collision_shape.shape = _cbox
+			collision_shape.scale = Vector3(_csc.x, 1.0, _csc.z)
+			var _omi = get_outline_mesh_instance()
+			var _cm = CubeMesh.new()
+			_cm.size = Vector3.ONE
+			_omi.mesh = _cm
+			_omi.scale = Vector3(1.001, _mesh_unit_height + 0.001, 1.001)
 			setup_outline_material()
-		
-		piece_instance.free()
+		else:
+			var new_shape: Shape = null
+			var piece_instance = PieceBuilder.build_piece(piece_entry, false)
+			
+			var piece_collision_shapes = piece_instance.get_collision_shapes()
+			if piece_collision_shapes.size() != 1:
+				push_error("Piece must have only and only one collision shape!")
+				return
+			var piece_collision_shape = piece_collision_shapes[0]
+			
+			var piece_mesh_instances = piece_instance.get_mesh_instances()
+			if piece_mesh_instances.size() != 1:
+				push_error("Piece must have one and only one mesh instance!")
+				return
+			var piece_mesh_instance = piece_mesh_instances[0]
+			
+			if piece_collision_shape.shape is BoxShape:
+				new_shape = BoxShape.new()
+				new_shape.extents = piece_collision_shape.shape.extents
+				new_shape.extents.y *= piece_collision_shape.scale.y
+				
+				_collision_unit_height = new_shape.extents.y * 2
+			elif piece_collision_shape.shape is CylinderShape:
+				new_shape = CylinderShape.new()
+				new_shape.height = piece_collision_shape.shape.height
+				new_shape.height *= piece_collision_shape.scale.y
+				new_shape.radius = piece_collision_shape.shape.radius
+				
+				_collision_unit_height = new_shape.height
+			else:
+				push_error("Piece has an unsupported collision shape!")
+				return
+			
+			if new_shape != null:
+				collision_shape.shape = new_shape
+				collision_shape.scale = piece_collision_shape.scale
+				collision_shape.scale.y = 1.0
+				
+				_mesh_unit_height = piece_collision_shape.scale.y * piece_mesh_instance.scale.y
+				
+				var outline_mesh_instance = get_outline_mesh_instance()
+				if new_shape is BoxShape:
+					var cube_mesh = CubeMesh.new()
+					cube_mesh.size = Vector3.ONE
+					outline_mesh_instance.mesh = cube_mesh
+				elif new_shape is CylinderShape:
+					var cylinder_mesh = CylinderMesh.new()
+					cylinder_mesh.bottom_radius = 0.5
+					cylinder_mesh.top_radius = 0.5
+					cylinder_mesh.height = 1.0
+					outline_mesh_instance.mesh = cylinder_mesh
+				
+				# Avoid z-ordering glitches.
+				outline_mesh_instance.scale.x = 1.001
+				outline_mesh_instance.scale.z = 1.001
+				
+				outline_mesh_instance.scale.y = piece_collision_shape.scale.y
+				setup_outline_material()
+			
+			piece_instance.free()
 	else:
 		var current_height = get_total_height()
-		var new_height = _mesh_unit_height * get_piece_count()
+		var new_height = _mesh_unit_height * (get_piece_count() + 1)
 		var extra_height = max(new_height - current_height, 0)
 		
 		if collision_shape.shape is BoxShape:
@@ -165,7 +194,13 @@ func add_piece(piece_entry: Dictionary, piece_transform: Transform,
 		elif collision_shape.shape is CylinderShape:
 			collision_shape.shape.height += extra_height
 		
-		get_outline_mesh_instance().scale.y = new_height + 0.001
+		if is_card_stack() and not is_hovering() and abs(transform.basis.y.y) > 0.90:
+			var _old_half_h: float = current_height * 0.5
+			var _new_half_h: float = get_total_height() * 0.5
+			if _has_stable_bot_y and abs(transform.origin.y - (_last_stable_bot_y + _old_half_h)) < 0.08:
+				transform.origin.y = _last_stable_bot_y + _new_half_h
+		
+		get_outline_mesh_instance().scale.y = max(new_height, _collision_unit_height) + 0.001
 	
 	# We just changed the collision shape, so make sure the stack is awake.
 	sleeping = false
@@ -436,6 +471,11 @@ func _ready():
 	_expose_albedo_color = false
 
 func _physics_process(_delta):
+	if is_hovering():
+		_has_stable_bot_y = false
+	elif is_card_stack() and abs(transform.basis.y.y) > 0.96 and abs(linear_velocity.y) < 1.9 and angular_velocity.length_squared() < 0.005:
+		_last_stable_bot_y = transform.origin.y - get_total_height() * 0.5
+		_has_stable_bot_y = true
 	# If the stack is being shaken, then get the server to send a list of
 	# shuffled names to each client (including itself).
 	if get_tree().is_network_server() and is_being_shaked():

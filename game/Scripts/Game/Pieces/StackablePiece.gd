@@ -56,9 +56,12 @@ func _can_stack(body: Spatial) -> bool:
 	me_xz.y = 0
 	you_xz.y = 0
 	
-	if (me_xz - you_xz).length() < DISTANCE_THRESHOLD:
-		if abs(me.basis.y.dot(you.basis.y)) > DOT_STACK_THRESHOLD:
-			if stack_ignore_y_rotation or abs(me.basis.z.dot(you.basis.z)) > DOT_STACK_THRESHOLD:
+	var is_deck_drop: bool = (self.has_method("is_card_stack") or body.has_method("is_card_stack"))
+	var dist_thresh: float = 2.8 if is_deck_drop else 1.6
+	var y_dot_thresh: float = 0.82 if is_deck_drop else DOT_STACK_THRESHOLD
+	if (me_xz - you_xz).length() < dist_thresh:
+		if abs(me.basis.y.dot(you.basis.y)) > y_dot_thresh:
+			if is_deck_drop or stack_ignore_y_rotation or abs(me.basis.z.dot(you.basis.z)) > DOT_STACK_THRESHOLD:
 				return true
 	
 	return false
@@ -68,7 +71,7 @@ func _on_body_entered(body) -> void:
 	
 	# This check is needed, as stackable pieces can move in and out of the
 	# scene tree when they are being moved in and out of stacks.
-	if get_tree() != null:
+	if is_inside_tree():
 		if get_tree().is_network_server():
 			
 			# We can't write "if body is StackablePiece", since according to

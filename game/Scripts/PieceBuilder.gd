@@ -52,7 +52,7 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 			build = PieceContainer.new()
 			
 			build.contact_monitor = true
-			build.contacts_reported = 2
+			build.contacts_reported = 8
 			
 			var pieces_node = Spatial.new()
 			pieces_node.name = "Pieces"
@@ -110,6 +110,104 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 	
 	scale_piece(piece, piece_entry["scale"])
 	_adjust_centre_of_mass(piece, piece_entry)
+	var _ep_str: String = str(piece_entry.get("entry_path", ""))
+	var _pb_brass_cyl: bool = false
+	var _pb_exact_box: bool = (_ep_str == "Root/pieces/RUIN" or _ep_str.begins_with("Root/pieces/Ruin Item - ") or _ep_str.begins_with("Root/pieces/Autumn Token") or _ep_str.begins_with("BrassBirmingham/pieces/") or _ep_str.begins_with("HereToSlay/pieces/") or _ep_str.begins_with("Hegemony/pieces/"))
+	for _pcs in piece.get_collision_shapes():
+		if _pcs.shape != null:
+			if _pb_exact_box and _pcs.shape is ConvexPolygonShape and piece_entry.has("bounding_box"):
+				var _prbx = BoxShape.new()
+				_prbx.extents = (piece_entry["bounding_box"][1] - piece_entry["bounding_box"][0]) * 0.5
+				_prbx.margin = min(0.04, _prbx.extents.y * 0.35)
+				_pcs.shape = _prbx
+			elif _pb_brass_cyl and _pcs.shape is ConvexPolygonShape and piece_entry.has("bounding_box"):
+				var _bc_sz: Vector3 = piece_entry["bounding_box"][1] - piece_entry["bounding_box"][0]
+				var _prcyl = CylinderShape.new()
+				_prcyl.radius = max(_bc_sz.x, _bc_sz.z) * 0.5
+				_prcyl.height = _bc_sz.y
+				_prcyl.margin = min(0.04, _bc_sz.y * 0.25)
+				_pcs.shape = _prcyl
+			elif piece is Card and _pcs.shape is BoxShape:
+				_pcs.shape.extents.y = 0.035
+				_pcs.shape.margin = 0.008
+				for _cmi in piece.get_mesh_instances():
+					_cmi.scale.y = 0.02
+			elif _pcs.shape is BoxShape:
+				_pcs.shape.margin = min(0.04, _pcs.shape.extents.y * 0.5)
+			elif _ep_str.begins_with("TabletopClub/dice/d6/") and _pcs.shape is ConvexPolygonShape and piece_entry.has("bounding_box"):
+				var _dsc: Vector3 = _pcs.transform.basis.get_scale()
+				var _dsz: Vector3 = piece_entry["bounding_box"][1] - piece_entry["bounding_box"][0]
+				var _dbx = BoxShape.new()
+				_dbx.extents = Vector3(_dsz.x * 0.5 / max(_dsc.x, 0.01), _dsz.y * 0.5 / max(_dsc.y, 0.01), _dsz.z * 0.5 / max(_dsc.z, 0.01))
+				_dbx.margin = 0.04
+				_pcs.shape = _dbx
+			elif "margin" in _pcs.shape:
+				_pcs.shape.margin = 0.012
+	if piece is PieceContainer and (_ep_str.begins_with("Root/containers/") or _ep_str.begins_with("BrassBirmingham/containers/") or _ep_str.begins_with("Hegemony/containers/")) and piece_entry.has("bounding_box"):
+		var _cmin: Vector3 = piece_entry["bounding_box"][0]
+		var _cmax: Vector3 = piece_entry["bounding_box"][1]
+		var _csz: Vector3 = _cmax - _cmin
+		var _area = Area.new()
+		_area.name = "RootContainerCatchArea"
+		_area.collision_layer = 0
+		_area.collision_mask = 3
+		_area.monitoring = true
+		_area.monitorable = false
+		var _acs = CollisionShape.new()
+		var _abox = BoxShape.new()
+		var _ch: float = max(_csz.y + 2.4, 3.6)
+		_abox.extents = Vector3(max(_csz.x * 0.5 + 0.65, 1.45), _ch * 0.5, max(_csz.z * 0.5 + 0.65, 1.45))
+		_acs.shape = _abox
+		_acs.transform.origin = Vector3(0.0, _ch * 0.5 - _csz.y * 0.5, 0.0)
+		_area.add_child(_acs)
+		piece.add_child(_area)
+	if (_ep_str.begins_with("Root/boards/") or _ep_str.begins_with("BrassBirmingham/boards/") or _ep_str.begins_with("HereToSlay/boards/") or _ep_str.begins_with("Hegemony/boards/")) and piece_entry.has("bounding_box"):
+		var bb_min: Vector3 = piece_entry["bounding_box"][0]
+		var bb_max: Vector3 = piece_entry["bounding_box"][1]
+		var bsz: Vector3 = bb_max - bb_min
+		var cshapes: Array = piece.get_collision_shapes()
+		if cshapes.size() == 1:
+			var cs: CollisionShape = cshapes[0]
+			piece.set_meta("_root_base_cs_y", cs.transform.origin.y)
+			for ch in cs.get_children():
+				if ch is Spatial:
+					ch.set_meta("_root_base_y", ch.transform.origin.y)
+			if "burrow" in _ep_str.to_lower():
+				var cyl_sh = CylinderShape.new()
+				cyl_sh.radius = max(bsz.x, bsz.z) * 0.5
+				cyl_sh.height = bsz.y
+				cyl_sh.margin = min(0.04, bsz.y * 0.25)
+				cs.shape = cyl_sh
+			else:
+				var box_sh = BoxShape.new()
+				box_sh.extents = Vector3(bsz.x * 0.5, bsz.y * 0.5, bsz.z * 0.5)
+				box_sh.margin = min(0.04, bsz.y * 0.25)
+				cs.shape = box_sh
+		if piece_entry.has("scene_path"):
+			var _sp: String = str(piece_entry["scene_path"])
+			var _bdir: String = _sp.get_base_dir()
+			var _mtl_maps: Array = []
+			var _mtl_disk: String = ResourceManager.root_resolve_disk_path(_sp.get_basename() + ".mtl")
+			if not _mtl_disk.empty():
+				var _mf = File.new()
+				if _mf.open(_mtl_disk, File.READ) == OK:
+					while not _mf.eof_reached():
+						var _ml = _mf.get_line().strip_edges()
+						if _ml.begins_with("map_Kd "):
+							_mtl_maps.append(_bdir + "/" + _ml.substr(7).strip_edges())
+					_mf.close()
+			for mi in piece.get_mesh_instances():
+				var _tidx: int = 0
+				for sidx in range(mi.get_surface_material_count()):
+					var smat = mi.get_surface_material(sidx)
+					if smat is SpatialMaterial and smat.albedo_texture != null:
+						var sharp_tex: Texture = null
+						if _tidx < _mtl_maps.size():
+							sharp_tex = ResourceManager.root_load_lossless_texture(_mtl_maps[_tidx])
+						_tidx += 1
+						if sharp_tex == null:
+							sharp_tex = ResourceManager.root_sharpen_texture(smat.albedo_texture)
+						mi.set_surface_material(sidx, ResourceManager.root_make_sharp_material(sharp_tex, smat.albedo_color))
 	
 	if piece_entry.has("texture_path") and piece_entry["texture_path"] is String:
 		var texture: Texture = ResourceManager.load_res(piece_entry["texture_path"])
@@ -189,6 +287,7 @@ func build_table(table_entry: Dictionary) -> RigidBody:
 	
 	var physics_material = PhysicsMaterial.new()
 	physics_material.bounce = table_entry["bounce"]
+	physics_material.friction = 1.0
 	table.physics_material_override = physics_material
 	
 	# Since the table is a vanilla RigidBody, it doesn't have a "table_entry"
@@ -196,6 +295,16 @@ func build_table(table_entry: Dictionary) -> RigidBody:
 	table.set_meta("table_entry", table_entry)
 	
 	_adjust_centre_of_mass(table, table_entry, true)
+	var _t_ep: String = str(table_entry.get("entry_path", ""))
+	for _tcs in table.get_children():
+		if _tcs is CollisionShape and _tcs.shape != null:
+			if (_t_ep == "Root/tables/Root Table" or _t_ep == "BrassBirmingham/tables/Brass Table" or _t_ep == "HereToSlay/tables/Here to Slay Table" or _t_ep == "Hegemony/tables/Hegemony Table") and table_entry.has("bounding_box") and _tcs.shape is ConvexPolygonShape:
+				var _tb = BoxShape.new()
+				_tb.extents = (table_entry["bounding_box"][1] - table_entry["bounding_box"][0]) * 0.5
+				_tb.margin = 0.04
+				_tcs.shape = _tb
+			elif "margin" in _tcs.shape:
+				_tcs.shape.margin = 0.012
 	
 	return table
 
@@ -339,6 +448,12 @@ func _extract_and_shape_mesh_instances(add_to: Node, from: Node,
 					if material is SpatialMaterial:
 						material.params_cull_mode = SpatialMaterial.CULL_BACK
 				
+				if material is SpatialMaterial:
+					if material.albedo_texture != null:
+						material.albedo_texture = ResourceManager.root_sharpen_texture(material.albedo_texture)
+					material.roughness = 0.90
+					material.metallic = 0.0
+					material.metallic_specular = 0.04
 				from.set_surface_material(surface, material)
 				
 				# Real-time global illumination is coming in Godot 4, so while

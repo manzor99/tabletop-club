@@ -25,11 +25,13 @@ extends Piece
 class_name PieceContainer
 
 signal absorbing_hovered(container, player_id)
+signal absorbing_dropped(container, piece_name)
 signal releasing_random_piece(container)
 
 onready var _pieces = $Pieces
 
 var _srv_is_locked: bool = false
+var root_allowed_entry_path: String = ""
 
 # Add a piece as a child to the container. Note that the piece cannot already
 # have a parent!
@@ -40,6 +42,8 @@ func add_piece(piece: Piece) -> void:
 	piece.transform.origin = Vector3(9999, 9999, 9999)
 	piece.mode = MODE_STATIC
 	
+	if root_allowed_entry_path.empty() and piece.piece_entry.has("entry_path"):
+		root_allowed_entry_path = str(piece.piece_entry["entry_path"])
 	_pieces.add_child(piece)
 	mass += piece.mass
 
@@ -163,6 +167,25 @@ func _physics_process(_delta):
 			# randomly release a piece to simulate what would happen in reality.
 			if transform.basis.y.y < -0.9 and is_being_shaked():
 				emit_signal("releasing_random_piece", self)
+		var _catch_area = get_node_or_null("RootContainerCatchArea")
+		if _catch_area is Area:
+			var _now_ms: int = OS.get_ticks_msec()
+			var _csz: Vector3 = get_size()
+			for body in _catch_area.get_overlapping_bodies():
+				if body is Piece and root_accepts_piece(body):
+					if body.is_hovering():
+						if (_now_ms - body.hover_start_time) > 450:
+							var _d: Vector3 = body.transform.origin - transform.origin
+							var _rx: float = max(_csz.x * 0.65, 1.35)
+							var _rz: float = max(_csz.z * 0.65, 1.35)
+							if abs(_d.x) <= _rx and abs(_d.z) <= _rz and _d.y <= max(_csz.y + 1.6, 2.8):
+								emit_signal("absorbing_hovered", self, body.hover_player)
+								break
+					elif not body.is_locked() and (_now_ms - body.last_drop_msec) < 5000:
+						var _bsz: Vector3 = body.get_size()
+						if _bsz.x < 8.0 and _bsz.z < 8.0:
+							emit_signal("absorbing_dropped", self, body.name)
+							break
 
 func _integrate_forces(state):
 	if not _srv_is_locked:
@@ -188,11 +211,25 @@ func _srv_set_locked_container(is_locked: bool) -> void:
 func _on_body_entered(body) -> void:
 	._on_body_entered(body)
 	
-	if get_tree().is_network_server():
+	if is_inside_tree() and get_tree().is_network_server():
 		
 		# If a piece has collided with this container, then figure out if the
 		# piece was being hovered by a player. If it is, then we can add it to
 		# the container!
 		if body is Piece:
+			if not root_accepts_piece(body):
+				return
 			if body.is_hovering():
 				emit_signal("absorbing_hovered", self, body.hover_player)
+			elif not body.has_method("add_piece") and not body.is_locked():
+				if (OS.get_ticks_msec() - body.last_drop_msec) < 4000:
+					var bsz: Vector3 = body.get_size()
+					if bsz.x < 8.0 and bsz.z < 8.0:
+						emit_signal("absorbing_dropped", self, body.name)
+
+func root_accepts_piece(piece: Piece) -> bool:
+	if piece == null or piece == self or piece.has_method("add_piece"):
+		return false
+	if root_allowed_entry_path.empty():
+		return true
+	return str(piece.piece_entry.get("entry_path", "")) == root_allowed_entry_path

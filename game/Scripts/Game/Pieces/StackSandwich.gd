@@ -27,6 +27,8 @@ class_name StackSandwich
 export(NodePath) var sandwich_path: String
 
 var _pieces = []
+var _last_front_sig: String = ""
+var _last_back_sig: String = ""
 
 # Get the number of pieces in the stack.
 # Returns: The number of pieces in the stack.
@@ -116,6 +118,9 @@ func _set_sandwich_display() -> void:
 	
 	var sandwich = get_sandwich()
 	sandwich.scale.y = _mesh_unit_height * get_piece_count()
+	var _scs = get_collision_shape()
+	if _scs != null and _scs.shape is BoxShape:
+		_scs.shape.margin = min(0.04, _scs.shape.extents.y * 0.5)
 	
 	var front_meta = _pieces[get_piece_count() - 1]
 	var front_entry = front_meta["piece_entry"]
@@ -125,16 +130,16 @@ func _set_sandwich_display() -> void:
 	if front_flip:
 		front_key += "_1"
 	var front_path: String = front_entry[front_key]
-	var front_texture: Texture
-	if not front_path.empty():
-		front_texture = ResourceManager.load_res(front_path)
-	else:
-		front_texture = preload("res://Images/BlackTexture.png")
-	
-	var front_material = SpatialMaterial.new()
-	front_material.albedo_color = front_entry["color"]
-	front_material.albedo_texture = front_texture
-	sandwich.set_surface_material(0, front_material)
+	var front_sig: String = front_path + "|" + str(front_entry["color"])
+	if front_sig != _last_front_sig or sandwich.get_surface_material(0) == null:
+		var front_texture: Texture
+		if not front_path.empty():
+			front_texture = ResourceManager.load_res(front_path)
+		else:
+			front_texture = preload("res://Images/BlackTexture.png")
+		var front_material = ResourceManager.root_make_sharp_material(front_texture, front_entry["color"])
+		sandwich.set_surface_material(0, front_material)
+		_last_front_sig = front_sig
 	
 	var back_meta = _pieces[0]
 	var back_entry = back_meta["piece_entry"]
@@ -144,13 +149,13 @@ func _set_sandwich_display() -> void:
 	if not back_flip:
 		back_key += "_1"
 	var back_path: String = back_entry[back_key]
-	var back_texture: Texture
-	if not back_path.empty():
-		back_texture = ResourceManager.load_res(back_path)
-	else:
-		back_texture = preload("res://Images/BlackTexture.png")
-	
-	var back_material = SpatialMaterial.new()
-	back_material.albedo_color = back_entry["color"]
-	back_material.albedo_texture = back_texture
-	sandwich.set_surface_material(1, back_material)
+	var back_sig: String = back_path + "|" + str(back_entry["color"])
+	if back_sig != _last_back_sig or sandwich.get_surface_material(1) == null:
+		var back_texture: Texture
+		if not back_path.empty():
+			back_texture = ResourceManager.load_res(back_path)
+		else:
+			back_texture = preload("res://Images/BlackTexture.png")
+		var back_material = ResourceManager.root_make_sharp_material(back_texture, back_entry["color"])
+		sandwich.set_surface_material(1, back_material)
+		_last_back_sig = back_sig
