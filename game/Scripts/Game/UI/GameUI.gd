@@ -75,6 +75,12 @@ var _room_code: String = ""
 var _room_code_visible: bool = true
 
 var _player_context_menu_id: int = -1
+var _root_selector = null
+var _hts_selector = null
+var _heg_selector = null
+var _ark_selector = null
+var _root_room = null
+var _root_auto_zoom_btn: Button = null
 
 func add_notification_info(message: String) -> void:
 	_chat_box.add_raw_message("[color=aqua][INFO][/color] %s" % message, true)
@@ -169,6 +175,7 @@ func _ready():
 	
 	add_notification_info(tr("Welcome to Tabletop Club!"))
 	add_notification_info(tr("To view a list of commands, type /? or /help in this chat box."))
+	_init_root_zoom_button()
 
 func _unhandled_input(event):
 	if event.is_action_pressed("ui_cancel"):
@@ -471,3 +478,88 @@ func _on_warning_received(function: String, file: String, line: int,
 	
 	if Global.error_reporter != null:
 		Global.error_reporter.connect("warning_received", self, "_on_warning_received")
+
+func _init_root_zoom_button() -> void:
+	var top_panel = $HideableUI/TopPanel
+	if top_panel != null and not top_panel.has_node("RootAutoZoomButton"):
+		var zbtn = Button.new()
+		zbtn.name = "RootAutoZoomButton"
+		zbtn.toggle_mode = true
+		zbtn.pressed = true
+		zbtn.text = "Card Zoom: ON"
+		zbtn.hint_tooltip = "Toggle card hover preview (Hold Alt or Z over any board/card anytime to magnify)"
+		zbtn.connect("toggled", self, "_on_RootAutoZoom_toggled")
+		top_panel.add_child(zbtn)
+		top_panel.move_child(zbtn, 2)
+		_root_auto_zoom_btn = zbtn
+
+func _on_RootAutoZoom_toggled(pressed: bool) -> void:
+	if _root_auto_zoom_btn != null:
+		_root_auto_zoom_btn.text = "Card Zoom: ON" if pressed else "Card Zoom: OFF"
+	if _root_room != null:
+		_root_room.root_set_auto_zoom_cards(pressed)
+
+func init_root_selector(room) -> void:
+	_root_room = room
+	if _root_selector == null:
+		var cls = load("res://Scripts/Game/UI/RootSelector.gd")
+		if cls != null:
+			_root_selector = cls.new()
+			$CanvasLayer.add_child(_root_selector)
+	if _root_selector != null:
+		_root_selector.setup(room)
+	if _hts_selector == null:
+		var hcls = load("res://Scripts/Game/UI/HereToSlaySelector.gd")
+		if hcls != null:
+			_hts_selector = hcls.new()
+			$CanvasLayer.add_child(_hts_selector)
+	if _hts_selector != null:
+		_hts_selector.setup(room)
+	if _heg_selector == null:
+		var heg_cls = load("res://Scripts/Game/UI/HegemonySelector.gd")
+		if heg_cls != null:
+			_heg_selector = heg_cls.new()
+			$CanvasLayer.add_child(_heg_selector)
+	if _heg_selector != null:
+		_heg_selector.setup(room)
+	if _ark_selector == null:
+		var ark_cls = load("res://Scripts/Game/UI/ArkNovaSelector.gd")
+		if ark_cls != null:
+			_ark_selector = ark_cls.new()
+			$CanvasLayer.add_child(_ark_selector)
+	if _ark_selector != null:
+		_ark_selector.setup(room)
+
+func on_root_selector_clicked(entry_path: String, u: float, v: float, board_pos: Vector3) -> void:
+	if entry_path.begins_with("HereToSlay/"):
+		if _hts_selector != null:
+			_hts_selector.handle_3d_board_click(entry_path, u, v, board_pos)
+		return
+	if entry_path.begins_with("Hegemony/"):
+		if _heg_selector != null:
+			_heg_selector.handle_3d_board_click(entry_path, u, v, board_pos)
+		return
+	if entry_path.begins_with("ArkNova/"):
+		if _ark_selector != null:
+			_ark_selector.handle_3d_board_click(entry_path, u, v, board_pos)
+		return
+	if _root_selector == null:
+		return
+	_root_selector.handle_3d_board_click(entry_path, u, v, board_pos)
+
+func on_root_reset_seat_requested(board_pos: Vector3) -> void:
+	if _root_room != null and not _root_room.root_find_by_entry("HereToSlay/boards/Center Playmat").empty():
+		if _hts_selector != null:
+			_hts_selector.reset_seat_near(board_pos)
+		return
+	if _root_room != null and not _root_room.root_find_by_entry("Hegemony/boards/Main Game Board").empty():
+		if _heg_selector != null:
+			_heg_selector.reset_seat_near(board_pos)
+		return
+	if _root_room != null and not _root_room.root_find_by_entry("ArkNova/boards/Main Game Board").empty():
+		if _ark_selector != null:
+			_ark_selector.reset_seat_near(board_pos)
+		return
+	if _root_selector == null:
+		return
+	_root_selector.reset_seat_near(board_pos)

@@ -81,8 +81,9 @@ func srv_add_card(card: Card) -> bool:
 		card.connect("card_exiting_tree", self, "_on_card_exiting_tree")
 		
 		card.rpc("set_collisions_on", false)
-		
-		_srv_set_card_rotation(card)
+		# Always orient cards FACE UP for the owner when drawn/placed into hand (still hidden from opponents!)
+		card.transform.basis = transform.basis
+		card.srv_set_hover_rotation(Quat(transform.basis))
 		
 		rpc("play_hand_sound")
 	
@@ -105,8 +106,9 @@ func srv_remove_card(card: Card, play_sound: bool = true) -> void:
 	card.disconnect("card_exiting_tree", self, "_on_card_exiting_tree")
 	
 	# The card may be removed because the game is exiting!
-	if get_tree().has_network_peer():
-		card.rpc("set_collisions_on", true)
+	if is_inside_tree() and get_tree().has_network_peer():
+		if not card.is_hovering():
+			card.rpc("set_collisions_on", true)
 		if play_sound:
 			rpc("play_hand_sound")
 
@@ -117,11 +119,10 @@ func update_owner_display() -> void:
 	if player.size() == 0:
 		return
 	
-	var material = _mesh_instance.get_surface_material(0)
-	if material:
-		var a = material.albedo_color.a
-		material.albedo_color = player["color"]
-		material.albedo_color.a = a
+	_mesh_instance.visible = false
+	var np_node = get_node_or_null("NamePlate")
+	if np_node != null and is_inside_tree() and get_tree().has_network_peer():
+		np_node.visible = (owner_id() != get_tree().get_network_unique_id())
 	
 	_name_label.bbcode_text = "[center]" + Lobby.get_name_bb_code(owner_id()) + "[/center]"
 
@@ -142,9 +143,10 @@ func _ready():
 	# Each hand should have a different material since they will probably have
 	# different albedo colours because of the players ability to pick different
 	# colours.
-	var material = _mesh_instance.get_surface_material(0)
-	if material:
-		_mesh_instance.set_surface_material(0, material.duplicate())
+	_mesh_instance.visible = false
+	var np_node = get_node_or_null("NamePlate")
+	if np_node != null and is_inside_tree() and get_tree().has_network_peer():
+		np_node.visible = (owner_id() != get_tree().get_network_unique_id())
 	
 	Lobby.connect("player_modified", self, "_on_Lobby_player_modified")
 
@@ -166,6 +168,8 @@ func _set_front_face_visible_recursive(node: Node, visible: bool) -> void:
 		var material = node.get_surface_material(0)
 		if material is SpatialMaterial:
 			material.uv1_scale = Vector3.ONE if visible else Vector3.ZERO
+		elif material is ShaderMaterial:
+			material.set_shader_param("uv_scale", Vector3.ONE if visible else Vector3.ZERO)
 	
 	for child in node.get_children():
 		_set_front_face_visible_recursive(child, visible)
@@ -232,6 +236,8 @@ func _on_Area_body_entered(body: Node):
 	if not this_id in body.over_hands:
 		body.over_hands.append(this_id)
 	
+	if not is_inside_tree():
+		return
 	var player_id = get_tree().get_network_unique_id()
 	_try_set_front_face_visible(body, player_id in body.over_hands)
 
@@ -242,7 +248,7 @@ func _on_Area_body_exited(body: Node):
 	body.over_hands.erase(owner_id())
 	
 	var show_face = true
-	if not body.over_hands.empty():
+	if not body.over_hands.empty() and is_inside_tree():
 		show_face = get_tree().get_network_unique_id() in body.over_hands
 	_try_set_front_face_visible(body, show_face)
 
@@ -253,7 +259,7 @@ func _on_client_set_card_position(card: Card):
 	srv_remove_card(card)
 
 func _on_Hand_tree_exiting():
-	if get_tree().has_network_peer():
+	if is_inside_tree() and get_tree().has_network_peer():
 		if get_tree().is_network_server():
 			for card in _srv_cards:
 				card.rpc_id(1, "request_stop_hovering")

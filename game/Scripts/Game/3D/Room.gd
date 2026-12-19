@@ -22,6 +22,8 @@
 
 extends Spatial
 
+signal root_selector_clicked(entry_path, u, v, board_pos)
+signal root_reset_seat_requested(board_pos)
 signal setting_spawn_point(position)
 signal spawning_piece_at(position)
 signal spawning_piece_in_container(container_name)
@@ -95,6 +97,14 @@ remotesync func add_hand(player: int, transform: Transform) -> void:
 
 	_hands.add_child(hand)
 	hand.update_owner_display()
+	if get_tree().is_network_server() and root_corvid_owner_id == 0:
+		var _hp: Vector3 = transform.origin
+		for _cp in _pieces.get_children():
+			if _cp is Piece and str(_cp.piece_entry.get("entry_path", "")) == "Root/boards/Corvid Conspiracy Board":
+				var _bp: Vector3 = _cp.transform.origin
+				if abs(_bp.x - _hp.x) < 18.0 and ((_bp.z >= 0.0 and _hp.z >= 0.0) or (_bp.z < 0.0 and _hp.z < 0.0)):
+					rpc("root_set_corvid_owner", player)
+					break
 
 # Called by the server to add a piece to the room.
 # name: The name of the new piece.
@@ -143,6 +153,7 @@ remotesync func add_piece(name: String, transform: Transform,
 	# wants to absorb or release a piece.
 	if piece is PieceContainer:
 		piece.connect("absorbing_hovered", self, "_on_container_absorbing_hovered")
+		piece.connect("absorbing_dropped", self, "_on_container_absorbing_dropped")
 		piece.connect("releasing_random_piece", self, "_on_container_releasing_random_piece")
 
 	_pieces.add_child(piece)
@@ -198,6 +209,20 @@ remotesync func add_piece_to_container(container_name: String, piece_name: Strin
 		remove_pieces([piece_name])
 		_srv_undo_state_creation_enable()
 
+func _flatten_flat_basis(b: Basis) -> Basis:
+	var bo: Basis = b.orthonormalized()
+	var is_up: bool = (bo.y.y >= 0.0)
+	var fwd: Vector3 = Vector3(bo.z.x, 0.0, bo.z.z)
+	if fwd.length_squared() < 1e-6:
+		fwd = Vector3(0.0, 0.0, 1.0)
+	else:
+		fwd = fwd.normalized()
+	var yaw: float = atan2(fwd.x, fwd.z)
+	var flat: Basis = Basis(Vector3.UP, yaw)
+	if not is_up:
+		flat = flat * Basis(Vector3.FORWARD, PI)
+	return flat
+
 # Called by the server to add a piece to a stack.
 # piece_name: The name of the piece.
 # stack_name: The name of the stack.
@@ -243,6 +268,9 @@ remotesync func add_piece_to_stack(piece_name: String, stack_name: String,
 	_srv_undo_state_creation_disable()
 	remove_pieces([piece_name])
 	stack.add_piece(piece.piece_entry, piece.transform, on, flip)
+	if stack.is_card_stack() and not stack.is_hovering() and abs(stack.transform.basis.y.y) > 0.90:
+		var _flat_xf: Transform = Transform(_flatten_flat_basis(stack.transform.basis), stack.transform.origin)
+		stack.snap_flat_transform_now(_flat_xf)
 	_srv_undo_state_creation_enable()
 
 # Called by the server to add a stack to the room with 2 initial pieces.
@@ -252,7 +280,8 @@ remotesync func add_piece_to_stack(piece_name: String, stack_name: String,
 # piece1_transform: The server's transform of the first piece.
 # piece2_transform: The server's transform of the second piece.
 remotesync func add_stack(name: String, piece1_name: String, piece2_name: String,
-	piece1_transform: Transform, piece2_transform: Transform) -> void:
+	piece1_transform: Transform, piece2_transform: Transform,
+	p1_on_top_hint: int = -1) -> void:
 
 	if get_tree().get_rpc_sender_id() != 1:
 		return
@@ -277,21 +306,46 @@ remotesync func add_stack(name: String, piece1_name: String, piece2_name: String
 		return
 
 	var sandwich_stack = (piece1.piece_entry["scene_path"] == "res://Pieces/Card.tscn")
-	var stack = add_stack_empty(name, piece2_transform, sandwich_stack)
+	# Determine which piece is resting on the bottom vs dropped on top so the newly dropped
+	# card ALWAYS lands on the visual top regardless of which body fired _on_body_entered!
+	var _p1_on_top: bool = false
+	if p1_on_top_hint == 1:
+		_p1_on_top = true
+	elif p1_on_top_hint == 0:
+		_p1_on_top = false
+	else:
+		var _dy: float = piece1_transform.origin.y - piece2_transform.origin.y
+		if abs(_dy) > 0.005:
+			_p1_on_top = (_dy > 0.0)
+		else:
+			_p1_on_top = (piece1.linear_velocity.length_squared() >= piece2.linear_velocity.length_squared())
+	var bot_piece = piece2 if _p1_on_top else piece1
+	var top_piece = piece1 if _p1_on_top else piece2
+	var bot_xform: Transform = piece2_transform if _p1_on_top else piece1_transform
+	var top_xform: Transform = piece1_transform if _p1_on_top else piece2_transform
 	
-	var new_angular_velocity: Vector3 = piece1.angular_velocity
-	if piece2.angular_velocity.length_squared() < piece1.angular_velocity.length_squared():
-		new_angular_velocity = piece2.angular_velocity
+	if sandwich_stack and abs(bot_xform.basis.y.y) > 0.90:
+		bot_xform.basis = _flatten_flat_basis(bot_xform.basis)
+	var stack = add_stack_empty(name, bot_xform, sandwich_stack)
 	
-	var new_linear_velocity: Vector3 = piece1.linear_velocity
-	if piece2.linear_velocity.length_squared() < piece1.linear_velocity.length_squared():
-		new_angular_velocity = piece2.linear_velocity
+	if sandwich_stack and abs(bot_xform.basis.y.y) > 0.90:
+		stack.angular_velocity = Vector3.ZERO
+		stack.linear_velocity = Vector3.ZERO
+	else:
+		var new_angular_velocity: Vector3 = piece1.angular_velocity
+		if piece2.angular_velocity.length_squared() < piece1.angular_velocity.length_squared():
+			new_angular_velocity = piece2.angular_velocity
+		
+		var new_linear_velocity: Vector3 = piece1.linear_velocity
+		if piece2.linear_velocity.length_squared() < piece1.linear_velocity.length_squared():
+			new_linear_velocity = piece2.linear_velocity
+		
+		stack.angular_velocity = new_angular_velocity
+		stack.linear_velocity = new_linear_velocity
 	
-	stack.angular_velocity = new_angular_velocity
-	stack.linear_velocity = new_linear_velocity
-	
-	add_piece_to_stack(piece1.name, name, piece1_transform, piece2_transform)
-	add_piece_to_stack(piece2.name, name, piece2_transform, piece2_transform)
+	var _world_top_on: int = Stack.STACK_TOP if bot_xform.basis.y.y >= 0.0 else Stack.STACK_BOTTOM
+	add_piece_to_stack(bot_piece.name, name, bot_xform, bot_xform, Stack.STACK_TOP)
+	add_piece_to_stack(top_piece.name, name, top_xform, bot_xform, _world_top_on)
 
 # Called by the server to add an empty stack to the room.
 # name: The name of the new stack.
@@ -358,7 +412,8 @@ remotesync func add_stack_filled(name: String, transform: Transform,
 # stack1_transform: The server's transform for the first stack.
 # stack2_transform: The server's transform for the second stack.
 remotesync func add_stack_to_stack(stack1_name: String, stack2_name: String,
-	stack1_transform: Transform, stack2_transform: Transform) -> void:
+	stack1_transform: Transform, stack2_transform: Transform,
+	s1_on_top_hint: int = -1) -> void:
 	
 	if get_tree().get_rpc_sender_id() != 1:
 		return
@@ -392,14 +447,25 @@ remotesync func add_stack_to_stack(stack1_name: String, stack2_name: String,
 	# We need to determine in which order to add the children of the first stack
 	# to the second stack.
 	# NOTE: In stacks, children are stored bottom-first.
-	var reverse = false
-
-	if stack1.transform.origin.y > stack2.transform.origin.y:
-		reverse = stack1.transform.basis.y.y < 0
+	var _s1_on_top: bool = false
+	if s1_on_top_hint == 1:
+		_s1_on_top = true
+	elif s1_on_top_hint == 0:
+		_s1_on_top = false
+	elif stack2.is_card_stack():
+		var _s2_bot_y: float = stack2.transform.origin.y - stack2.get_total_height() * 0.5
+		_s1_on_top = (stack1.transform.origin.y >= _s2_bot_y - 0.02)
 	else:
-		reverse = stack1.transform.basis.y.y > 0
+		_s1_on_top = (stack1.transform.origin.y > stack2.transform.origin.y)
 
-	var pieces = stack1.get_pieces()
+	var reverse = (stack1.transform.basis.y.y < 0.0) if _s1_on_top else (stack1.transform.basis.y.y >= 0.0)
+	var _on_mode: int
+	if _s1_on_top:
+		_on_mode = Stack.STACK_TOP if stack2.transform.basis.y.y >= 0.0 else Stack.STACK_BOTTOM
+	else:
+		_on_mode = Stack.STACK_BOTTOM if stack2.transform.basis.y.y >= 0.0 else Stack.STACK_TOP
+
+	var pieces = stack1.get_pieces().duplicate()
 	if reverse:
 		pieces.invert()
 
@@ -413,7 +479,11 @@ remotesync func add_stack_to_stack(stack1_name: String, stack2_name: String,
 			new_basis = new_basis.rotated(new_basis.z, PI)
 			piece_transform.basis = new_basis
 
-		stack2.add_piece(piece_entry, piece_transform)
+		stack2.add_piece(piece_entry, piece_transform, _on_mode)
+
+	if stack2.is_card_stack() and not stack2.is_hovering() and abs(stack2.transform.basis.y.y) > 0.90:
+		var _flat_xf2: Transform = Transform(_flatten_flat_basis(stack2.transform.basis), stack2.transform.origin)
+		stack2.snap_flat_transform_now(_flat_xf2)
 
 	# Don't push an undo state here, since it would be saved just before the
 	# first stack gets removed.
@@ -789,6 +859,8 @@ remotesync func remove_hand(player: int) -> void:
 		var hand = _hands.get_node(node_name)
 		_hands.remove_child(hand)
 		hand.queue_free()
+		if get_tree().is_network_server() and root_corvid_owner_id == player:
+			rpc("root_set_corvid_owner", 0)
 
 # Called by the server to remove a hidden area from the table.
 # area_name: The name of the hidden area to remove.
@@ -1135,6 +1207,10 @@ master func request_container_release_random(container_name: String, n: int, hov
 		push_error("Piece " + container_name + " is not a container!")
 		return
 
+	if _is_infinite_container(container) and not container.root_allowed_entry_path.empty():
+		while container.get_piece_count() < n + 4:
+			request_add_piece_in_container(container.root_allowed_entry_path, container_name)
+
 	var names = container.get_piece_names()
 	if names.size() == 0:
 		return
@@ -1180,6 +1256,10 @@ master func request_container_release_these(container_name: String,
 
 			if hover:
 				hover_name_arr.append(piece_name)
+
+	if _is_infinite_container(container) and not container.root_allowed_entry_path.empty():
+		while container.get_piece_count() < 6:
+			request_add_piece_in_container(container.root_allowed_entry_path, container_name)
 	
 	var calc_box_pos   = Vector3.ZERO
 	var calc_box_size  = Vector3.ZERO
@@ -1341,6 +1421,7 @@ remotesync func request_hover_piece_accepted(piece_name: String) -> void:
 		push_error("Object " + piece_name + " is not a piece!")
 		return
 
+	piece.visible = true
 	_camera_controller.append_selected_pieces([piece])
 	_camera_controller.set_is_hovering(true)
 
@@ -1864,6 +1945,10 @@ func set_state(state: Dictionary, first_name: String) -> void:
 		_srv_hand_setup_frames = 5
 		
 		_srv_undo_state_creation_enable()
+		if state.get("heg_fresh_setup", false):
+			call_deferred("_heg_randomize_fresh_setup")
+		if state.get("ark_fresh_setup", false):
+			call_deferred("_ark_randomize_fresh_setup")
 
 # Set the room state with a compressed version of a state.
 # compressed_state: The compressed state from get_state_compressed().
@@ -1956,6 +2041,15 @@ remotesync func set_table(table_entry_path: String) -> void:
 					_table_body = PieceBuilder.build_table(table_entry)
 				
 				_table_body.name = "TableBody"
+				for _tcs in _table_body.get_children():
+					if _tcs is CollisionShape and _tcs.shape != null:
+						if table_entry_path == "Root/tables/Root Table" and table_entry.has("bounding_box") and _tcs.shape is ConvexPolygonShape:
+							var _tb = BoxShape.new()
+							_tb.extents = (table_entry["bounding_box"][1] - table_entry["bounding_box"][0]) * 0.5
+							_tb.margin = 0.04
+							_tcs.shape = _tb
+						elif "margin" in _tcs.shape:
+							_tcs.shape.margin = 0.012
 				_table.add_child(_table_body)
 
 				for hand_meta in table_entry["hands"]:
@@ -2110,6 +2204,10 @@ func _ready():
 	_srv_undo_state_creation_disable()
 
 	Lobby.connect("player_added", self, "_on_Lobby_player_added")
+	_camera_controller.connect("root_selector_clicked", self, "_on_CameraController_root_selector_clicked")
+	_camera_controller.connect("root_draw_one_card_requested", self, "_on_CameraController_root_draw_one_card")
+	_camera_controller.connect("root_reset_seat_requested", self, "_on_CameraController_root_reset_seat")
+	_camera_controller.connect("root_corvid_claim_requested", self, "_on_CameraController_root_corvid_claim")
 	
 	var skybox = AssetDB.random_asset("TabletopClub", "skyboxes", true)
 	if not skybox.empty():
@@ -2353,6 +2451,12 @@ func _extract_piece_states_type(state: Dictionary, parent: Node, new_names: bool
 					new_names)
 			if piece is PieceContainer:
 				piece.recalculate_mass()
+				var _ce_ep: String = str(piece.piece_entry.get("entry_path", ""))
+				if (_ce_ep.begins_with("Root/containers/") or _ce_ep.begins_with("BrassBirmingham/containers/") or _ce_ep.begins_with("Hegemony/containers/") or _ce_ep.begins_with("ArkNova/containers/")) and not _ce_ep.ends_with("Voting Bag"):
+					if piece.root_allowed_entry_path.empty() and piece.get_piece_count() > 0:
+						var _fc = piece.get_node("Pieces").get_child(0)
+						if _fc is Piece and _fc.piece_entry.has("entry_path"):
+							piece.root_allowed_entry_path = str(_fc.piece_entry["entry_path"])
 
 		elif type_key == "pieces":
 			if piece is Card:
@@ -2598,10 +2702,12 @@ func _on_container_absorbing_hovered(container: PieceContainer, player_id: int) 
 		# TODO: Optimize this by using groups?
 		for piece in _pieces.get_children():
 			if piece is Piece:
-				if piece.hover_player == player_id:
+				if piece.hover_player == player_id and container.root_accepts_piece(piece):
 					names.append(piece.name)
 					if piece.hover_offset == Vector3.ZERO:
 						main = piece
+		if names.empty():
+			return
 
 		if main != null:
 			# If there is a lot of space inbetween the container and the main
@@ -2632,18 +2738,57 @@ func _on_stack_requested(piece1: StackablePiece, piece2: StackablePiece) -> void
 	if piece1.is_in_group("limbo") or piece2.is_in_group("limbo"):
 		return
 	
+	var _now_ms: int = OS.get_ticks_msec()
+	var _p1_recent: bool = (piece1.last_drop_msec > 0 and (_now_ms - piece1.last_drop_msec) < 3000)
+	var _p2_recent: bool = (piece2.last_drop_msec > 0 and (_now_ms - piece2.last_drop_msec) < 3000)
+	var _p1_newer_drop: bool = (_p1_recent and (not _p2_recent or piece1.last_drop_msec > piece2.last_drop_msec + 50))
+	var _p2_newer_drop: bool = (_p2_recent and (not _p1_recent or piece2.last_drop_msec > piece1.last_drop_msec + 50))
+
 	if piece1 is Stack and piece2 is Stack:
-		rpc("add_stack_to_stack", piece1.name, piece2.name, piece1.transform,
-				piece2.transform)
-	elif piece1 is Stack:
-		rpc("add_piece_to_stack", piece2.name, piece1.name, piece2.transform,
-				piece1.transform)
-	elif piece2 is Stack:
-		rpc("add_piece_to_stack", piece1.name, piece2.name, piece1.transform,
-				piece2.transform)
+		var _p1_is_src: bool = false
+		var _s1_hint: int = -1
+		if _p1_newer_drop:
+			_p1_is_src = true
+			_s1_hint = 1
+		elif _p2_newer_drop:
+			_p1_is_src = false
+			_s1_hint = 1
+		else:
+			var _sdy: float = piece1.transform.origin.y - piece2.transform.origin.y
+			if abs(_sdy) > 0.05:
+				_p1_is_src = (_sdy > 0.0)
+			else:
+				var _v1: float = piece1.linear_velocity.length_squared()
+				var _v2: float = piece2.linear_velocity.length_squared()
+				if abs(_v1 - _v2) > 0.05:
+					_p1_is_src = (_v1 > _v2)
+				else:
+					_p1_is_src = (piece1.get_piece_count() <= piece2.get_piece_count())
+		var _src_s = piece1 if _p1_is_src else piece2
+		var _dst_s = piece2 if _p1_is_src else piece1
+		rpc("add_stack_to_stack", _src_s.name, _dst_s.name, _src_s.transform,
+				_dst_s.transform, _s1_hint)
+	elif piece1 is Stack or piece2 is Stack:
+		var _st = piece1 if (piece1 is Stack) else piece2
+		var _pc = piece2 if (piece1 is Stack) else piece1
+		var _pc_newer: bool = _p2_newer_drop if (piece1 is Stack) else _p1_newer_drop
+		var _st_newer: bool = _p1_newer_drop if (piece1 is Stack) else _p2_newer_drop
+		var _on_mode: int = Stack.STACK_AUTO
+		if _st.is_card_stack():
+			if _pc_newer:
+				_on_mode = Stack.STACK_TOP if _st.transform.basis.y.y >= 0.0 else Stack.STACK_BOTTOM
+			elif _st_newer:
+				_on_mode = Stack.STACK_BOTTOM if _st.transform.basis.y.y >= 0.0 else Stack.STACK_TOP
+		rpc("add_piece_to_stack", _pc.name, _st.name, _pc.transform,
+				_st.transform, _on_mode)
 	else:
+		var _p1_hint: int = -1
+		if _p1_newer_drop:
+			_p1_hint = 1
+		elif _p2_newer_drop:
+			_p1_hint = 0
 		rpc("add_stack", srv_get_next_piece_name(), piece1.name, piece2.name,
-				piece1.transform, piece2.transform)
+				piece1.transform, piece2.transform, _p1_hint)
 
 # Called by the server when the undo stack is empty.
 remotesync func _on_undo_stack_empty():
@@ -2820,7 +2965,701 @@ func _on_Lobby_player_added(incoming_id: int):
 		for player_id in _client_hover_pieces:
 			rpc_id(incoming_id, "set_client_hover_pieces", player_id,
 					_client_hover_pieces[player_id])
+		if root_corvid_owner_id != 0:
+			rpc_id(incoming_id, "root_set_corvid_owner", root_corvid_owner_id)
 
 func _on_Room_tree_exiting():
 	if not _paint_plane.get_parent():
 		_paint_plane.free()
+
+var root_corvid_owner_id: int = 0
+
+func _on_CameraController_root_selector_clicked(entry_path: String, u: float, v: float, board_pos: Vector3) -> void:
+	emit_signal("root_selector_clicked", entry_path, u, v, board_pos)
+
+func _on_CameraController_root_reset_seat(board_pos: Vector3) -> void:
+	emit_signal("root_reset_seat_requested", board_pos)
+
+func _on_CameraController_root_corvid_claim(claim: bool) -> void:
+	rpc_id(1, "request_set_corvid_owner", claim)
+
+func root_assign_corvid_owner_for_seat(sx: float, sz: float) -> void:
+	if not get_tree().is_network_server():
+		return
+	var matched_owner: int = 0
+	for h in _hands.get_children():
+		var hp: Vector3 = h.transform.origin
+		var same_side: bool = (sz >= 0.0 and hp.z >= 0.0) or (sz < 0.0 and hp.z < 0.0)
+		if same_side and abs(hp.x - sx) < 18.0:
+			matched_owner = h.owner_id()
+			break
+	rpc("root_set_corvid_owner", matched_owner)
+
+func root_clear_corvid_owner_if_gone() -> void:
+	if not get_tree().is_network_server():
+		return
+	for c in _pieces.get_children():
+		if c is Piece and str(c.piece_entry.get("entry_path", "")) == "Root/boards/Corvid Conspiracy Board":
+			return
+	if root_corvid_owner_id != 0:
+		rpc("root_set_corvid_owner", 0)
+
+func root_claim_corvid_owner() -> void:
+	if get_tree().is_network_server():
+		if root_corvid_owner_id == 0:
+			rpc("root_set_corvid_owner", get_tree().get_network_unique_id())
+	else:
+		rpc_id(1, "request_set_corvid_owner", true)
+
+master func request_set_corvid_owner(claim: bool) -> void:
+	var sender_id = get_tree().get_rpc_sender_id()
+	if sender_id == 0:
+		sender_id = get_tree().get_network_unique_id()
+	if claim:
+		# Prevent opponents from stealing Corvid Secret Peek while another player owns it!
+		if root_corvid_owner_id == 0 or root_corvid_owner_id == sender_id:
+			rpc("root_set_corvid_owner", sender_id)
+	else:
+		if root_corvid_owner_id == sender_id:
+			rpc("root_set_corvid_owner", 0)
+
+remotesync func root_set_corvid_owner(peer_id: int) -> void:
+	if get_tree().get_rpc_sender_id() != 1 and not get_tree().is_network_server():
+		return
+	root_corvid_owner_id = peer_id
+	if _camera_controller != null:
+		_camera_controller.root_corvid_owner_id = peer_id
+
+func _on_CameraController_root_draw_one_card(stack: Stack) -> void:
+	if stack != null and is_instance_valid(stack):
+		rpc_id(1, "request_draw_one_card", stack.name)
+
+master func request_draw_one_card(stack_name: String) -> void:
+	var sender_id = get_tree().get_rpc_sender_id()
+	if sender_id == 0:
+		sender_id = get_tree().get_network_unique_id()
+	if not _pieces.has_node(stack_name):
+		return
+	var stack = _pieces.get_node(stack_name)
+	if not (stack is Stack) or not stack.is_card_stack() or stack.empty():
+		return
+	var last_name = ""
+	if stack.get_piece_count() == 2:
+		last_name = srv_get_next_piece_name()
+	var card_name = request_pop_stack(stack_name, 1, false, 1.0, last_name)
+	if not card_name.empty():
+		if _hands.has_node(str(sender_id)):
+			request_add_cards_to_hand([card_name], sender_id)
+		else:
+			request_hover_piece(card_name, stack.transform.origin + Vector3(0.0, 2.5, 0.0), Vector3.ZERO)
+
+func root_set_auto_zoom_cards(enabled: bool) -> void:
+	if _camera_controller != null:
+		_camera_controller.root_auto_zoom_cards = enabled
+
+master func request_heg_claim_role(seat_idx: int) -> void:
+	var sender_id = get_tree().get_rpc_sender_id()
+	if sender_id == 0:
+		sender_id = get_tree().get_network_unique_id()
+	if seat_idx < 0 or seat_idx >= _hand_positions.get_child_count():
+		return
+	var target_xf: Transform = _hand_positions.get_child(seat_idx).transform
+	var my_hand = _hands.get_node_or_null(str(sender_id))
+	if my_hand == null:
+		rpc("add_hand", sender_id, target_xf)
+		my_hand = _hands.get_node_or_null(str(sender_id))
+	var old_xf: Transform = my_hand.transform if my_hand != null else target_xf
+	# If another player holds that seat, swap them cleanly to our previous seat
+	for h in _hands.get_children():
+		if h != my_hand and h.transform.origin.distance_to(target_xf.origin) < 5.0:
+			h.rpc("update_transform", old_xf)
+	if my_hand != null:
+		my_hand.rpc("update_transform", target_xf)
+	if sender_id == get_tree().get_network_unique_id():
+		heg_focus_role_seat(seat_idx)
+	else:
+		rpc_id(sender_id, "heg_focus_role_seat", seat_idx)
+
+puppet func heg_focus_role_seat(seat_idx: int) -> void:
+	if _camera_controller == null:
+		return
+	# Seat 0=WC(-76,66), 1=MC(-76,-66), 2=CC(76,66), 3=State(76,-66)
+	var seats = [
+		[Vector3(-74.0, 0.0, 62.0), 0.0],
+		[Vector3(-74.0, 0.0, -62.0), 180.0],
+		[Vector3(74.0, 0.0, 62.0), 0.0],
+		[Vector3(74.0, 0.0, -62.0), 180.0],
+	]
+	if seat_idx >= 0 and seat_idx < seats.size():
+		_camera_controller.heg_focus_seat(seats[seat_idx][0], seats[seat_idx][1], 56.0)
+
+master func request_heg_draw_starting_hand(seat_idx: int, count: int) -> void:
+	var sender_id = get_tree().get_rpc_sender_id()
+	if sender_id == 0:
+		sender_id = get_tree().get_network_unique_id()
+	# Action deck centers: 0=WC(-49,60), 1=MC(-49,-60), 2=CC(49,60), 3=ST(49,-60)
+	var deck_pos = [
+		Vector2(-49.0, 60.0),
+		Vector2(-49.0, -60.0),
+		Vector2(49.0, 60.0),
+		Vector2(49.0, -60.0),
+	]
+	if seat_idx < 0 or seat_idx >= deck_pos.size():
+		return
+	var target_p: Vector2 = deck_pos[seat_idx]
+	var best_stack = null
+	var best_d2: float = 100.0
+	for ch in _pieces.get_children():
+		if ch is Stack and ch.is_card_stack() and not ch.empty():
+			var dx: float = ch.transform.origin.x - target_p.x
+			var dz: float = ch.transform.origin.z - target_p.y
+			var d2: float = dx * dx + dz * dz
+			if d2 < best_d2:
+				best_d2 = d2
+				best_stack = ch
+	if best_stack == null:
+		return
+	var dealt: Array = []
+	var n_draw: int = min(count, best_stack.get_piece_count())
+	for _i in range(n_draw):
+		if best_stack.empty():
+			break
+		var last_name = srv_get_next_piece_name() if best_stack.get_piece_count() == 2 else ""
+		var cname = request_pop_stack(best_stack.name, 1, false, 1.0, last_name)
+		if not cname.empty():
+			dealt.append(cname)
+	if not dealt.empty() and _hands.has_node(str(sender_id)):
+		request_add_cards_to_hand(dealt, sender_id)
+
+func _is_infinite_container(container: PieceContainer) -> bool:
+	if container == null or not container.piece_entry.has("entry_path"):
+		return false
+	var ep: String = str(container.piece_entry["entry_path"])
+	return ep.begins_with("BrassBirmingham/containers/Coin ") or ep.begins_with("Hegemony/containers/Coin ") or ep.begins_with("ArkNova/containers/Supply - Money ") or ep == "ArkNova/containers/Supply - X-Tokens" or ep == "ArkNova/containers/Supply - 2x Multiplier" or ep == "ArkNova/containers/Supply - Venom" or ep == "ArkNova/containers/Supply - Constriction"
+
+func _on_container_absorbing_dropped(container: PieceContainer, piece_name: String) -> void:
+	if get_tree().is_network_server():
+		if _pieces.has_node(piece_name):
+			var p = _pieces.get_node(piece_name)
+			if p is Piece and container.root_accepts_piece(p):
+				request_add_pieces_to_container(container.name, [piece_name])
+
+func root_spawn_piece(entry_path: String, xform: Transform, lock_it: bool = false) -> String:
+	if not get_tree().is_network_server():
+		return ""
+	if AssetDB.search_path(entry_path).empty():
+		push_warning("Root spawn skipped, missing entry: %s" % entry_path)
+		return ""
+	var pname: String = srv_get_next_piece_name()
+	rpc("add_piece", pname, xform, entry_path)
+	if lock_it and _pieces.has_node(pname):
+		var p = _pieces.get_node(pname)
+		if p is Piece:
+			p.srv_lock()
+	return pname
+
+
+remotesync func hts_add_card_stack(name: String, transform: Transform, entry_paths: Array, face_down: bool) -> void:
+	if not (get_tree().is_network_server() or get_tree().get_rpc_sender_id() == 1):
+		return
+	if entry_paths.empty():
+		return
+	var stack = add_stack_empty(name, transform, true)
+	if stack == null:
+		return
+	var flip_mode = Stack.FLIP_YES if face_down else Stack.FLIP_NO
+	for ep in entry_paths:
+		var pe = AssetDB.search_path(str(ep))
+		if not pe.empty():
+			stack.add_piece(pe, Transform.IDENTITY, Stack.STACK_TOP, flip_mode)
+	stack.transform.origin.y += stack.get_size().y / 2.0 + 0.08
+
+
+func hts_spawn_card_stack(entry_paths: Array, xform: Transform, face_down: bool = true, do_shuffle: bool = true) -> String:
+	if not get_tree().is_network_server():
+		return ""
+	var valid: Array = []
+	for ep in entry_paths:
+		if not AssetDB.search_path(str(ep)).empty():
+			valid.append(str(ep))
+	if valid.empty():
+		return ""
+	if do_shuffle:
+		randomize()
+		valid.shuffle()
+	if valid.size() == 1:
+		var fx: Transform = xform
+		fx.origin.y += 0.06
+		if face_down:
+			fx.basis = fx.basis * Basis(Vector3.FORWARD, PI)
+		return root_spawn_piece(valid[0], fx, false)
+	var sname: String = srv_get_next_piece_name()
+	rpc("hts_add_card_stack", sname, xform, valid, face_down)
+	return sname
+
+func root_spawn_stack(stack_ep: String, xform: Transform, face_down: bool = true, do_shuffle: bool = true) -> String:
+	if not get_tree().is_network_server():
+		return ""
+	var sname: String = request_add_stack_filled(xform, stack_ep)
+	if not sname.empty() and _pieces.has_node(sname):
+		var st = _pieces.get_node(sname)
+		if st is Stack:
+			st.rpc("orient_pieces", not face_down)
+			if do_shuffle and face_down and st.get_piece_count() >= 2:
+				var order = []
+				for i in range(st.get_piece_count()):
+					order.append(i)
+				randomize()
+				order.shuffle()
+				st.rpc("set_piece_order", order)
+	return sname
+
+func root_spawn_container(bag_ep: String, inner_ep: String, count: int, xform: Transform) -> String:
+	var cname: String = root_spawn_piece(bag_ep, xform, false)
+	if cname.empty():
+		return cname
+	if not inner_ep.empty() and _pieces.has_node(cname):
+		var c = _pieces.get_node(cname)
+		if c is PieceContainer:
+			c.root_allowed_entry_path = inner_ep
+			if bag_ep.begins_with("Hegemony/containers/") or bag_ep.begins_with("ArkNova/containers/"):
+				c.srv_lock()
+	if inner_ep.empty() or count <= 0:
+		return cname
+	for _i in range(count):
+		request_add_piece_in_container(inner_ep, cname)
+	return cname
+
+func root_remove_names(names: Array) -> void:
+	if not get_tree().is_network_server():
+		return
+	var valid: Array = []
+	for n in names:
+		if n is String and _pieces.has_node(n):
+			valid.append(n)
+	if not valid.empty():
+		request_remove_pieces(valid)
+
+func root_find_by_entry(entry_path: String) -> Array:
+	var res: Array = []
+	for c in _pieces.get_children():
+		if c is Piece and c.piece_entry.get("entry_path", "") == entry_path:
+			res.append(c.name)
+	return res
+
+func root_find_by_prefix(prefix: String) -> Array:
+	var res: Array = []
+	for c in _pieces.get_children():
+		if c is Piece and str(c.piece_entry.get("entry_path", "")).begins_with(prefix):
+			res.append(c.name)
+	return res
+
+func root_find_map_tokens_in_center() -> Array:
+	var res: Array = []
+	for c in _pieces.get_children():
+		if c is Piece and not (c is PieceContainer) and not (c is Stack):
+			var ep: String = str(c.piece_entry.get("entry_path", ""))
+			if ep.begins_with("Root/boards/Selector - "):
+				continue
+			if ep.begins_with("Root/dice/"):
+				continue
+			var pos: Vector3 = c.transform.origin
+			if abs(pos.x) < 33.0 and abs(pos.z) < 30.0:
+				res.append(c.name)
+	return res
+
+func root_find_near_xz(cx: float, cz: float, radius: float, exclude_prefix: String = "") -> Array:
+	var res: Array = []
+	var r2 = radius * radius
+	for c in _pieces.get_children():
+		if c is Piece:
+			var ep: String = str(c.piece_entry.get("entry_path", ""))
+			if not exclude_prefix.empty() and ep.begins_with(exclude_prefix):
+				continue
+			var dx = c.transform.origin.x - cx
+			var dz = c.transform.origin.z - cz
+			if dx * dx + dz * dz <= r2:
+				res.append(c.name)
+	return res
+
+func root_find_in_seat_box(cx: float, cz: float, half_w: float, half_d: float) -> Array:
+	var res: Array = []
+	for c in _pieces.get_children():
+		if c is Piece:
+			var ep: String = str(c.piece_entry.get("entry_path", ""))
+			if ep.begins_with("Root/boards/Map - ") or ep == "Root/boards/Selector - Map and Setup":
+				continue
+			var p: Vector3 = c.transform.origin
+			if abs(p.x - cx) <= half_w and abs(p.z - cz) <= half_d:
+				res.append(c.name)
+	return res
+
+func root_set_knaves_pick_markers(seat_id: int, board_name: String, buttons: Array) -> void:
+	var group_name = "RootKnavesMarkers_%d" % seat_id
+	var old = get_node_or_null(group_name)
+	if old != null:
+		remove_child(old)
+		old.queue_free()
+	if buttons.empty() or board_name.empty() or not _pieces.has_node(board_name):
+		return
+	var board: Piece = _pieces.get_node(board_name)
+	var bsz: Vector3 = board.get_size()
+	var holder = Spatial.new()
+	holder.name = group_name
+	add_child(holder)
+	for b in buttons:
+		var mi = MeshInstance.new()
+		if "physics_interpolation_mode" in mi:
+			mi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		var qm = PlaneMesh.new()
+		qm.size = Vector2(1.0, 1.0)
+		mi.mesh = qm
+		var mat = SpatialMaterial.new()
+		mat.flags_unshaded = true
+		mat.flags_transparent = true
+		mat.albedo_color = Color(0.28, 0.96, 0.42, 0.36)
+		mat.params_cull_mode = SpatialMaterial.CULL_DISABLED
+		mi.material_override = mat
+		var u0 = float(b["u0"]); var u1 = float(b["u1"])
+		var v0 = float(b["v0"]); var v1 = float(b["v1"])
+		var cx = ((u0 + u1) * 0.5 - 0.5) * bsz.x
+		var cz = ((v0 + v1) * 0.5 - 0.5) * bsz.z
+		var bw = (u1 - u0) * bsz.x
+		var bh = (v1 - v0) * bsz.z
+		var local_xf = Transform(Basis().scaled(Vector3(bw, 1.0, bh)), Vector3(cx, bsz.y * 0.5 + 0.06, cz))
+		holder.add_child(mi)
+		mi.global_transform = board.global_transform * local_xf
+
+func root_shuffle_ruin_items_on_table() -> void:
+	if not get_tree().is_network_server():
+		return
+	var ruins: Array = []
+	var all_ritems: Array = []
+	for c in _pieces.get_children():
+		if c is Piece:
+			var ep: String = str(c.piece_entry.get("entry_path", ""))
+			if ep == "Root/pieces/RUIN":
+				ruins.append(c)
+			elif ep.begins_with("Root/pieces/Ruin Item - "):
+				all_ritems.append(c)
+	if ruins.empty() or all_ritems.empty():
+		return
+	# Pair each RUIN strictly with the Ruin Item directly underneath it (ignoring the 7 craftable supply items!)
+	var paired_items: Array = []
+	var slot_ruins: Array = []
+	var used: Dictionary = {}
+	for r in ruins:
+		var best = null
+		var best_d2: float = 9.0 # within 3.0 cm XZ
+		for it in all_ritems:
+			if used.has(it.get_instance_id()):
+				continue
+			var dx: float = it.transform.origin.x - r.transform.origin.x
+			var dz: float = it.transform.origin.z - r.transform.origin.z
+			var d2: float = dx * dx + dz * dz
+			if d2 < best_d2:
+				best_d2 = d2
+				best = it
+		if best != null:
+			used[best.get_instance_id()] = true
+			slot_ruins.append(r)
+			paired_items.append(best)
+	if paired_items.size() < 2:
+		return
+	# Record exact clean resting slots (Ruin Item flush on map at y=0.482, RUIN dead-centered on top at y=0.686)
+	var item_slots: Array = []
+	var ruin_slots: Array = []
+	for i in range(slot_ruins.size()):
+		var r: Piece = slot_ruins[i]
+		var rx: float = r.transform.origin.x
+		var rz: float = r.transform.origin.z
+		var ryaw: float = atan2(r.transform.basis.z.x, r.transform.basis.z.z)
+		var b_flat: Basis = Basis(Vector3.UP, ryaw)
+		item_slots.append(Transform(b_flat, Vector3(rx, 0.482, rz)))
+		ruin_slots.append(Transform(b_flat, Vector3(rx, 0.686, rz)))
+	randomize()
+	item_slots.shuffle()
+	for i in range(paired_items.size()):
+		var it: Piece = paired_items[i]
+		it.linear_velocity = Vector3.ZERO
+		it.angular_velocity = Vector3.ZERO
+		it.rpc("set_transform", item_slots[i])
+		var r: Piece = slot_ruins[i]
+		r.linear_velocity = Vector3.ZERO
+		r.angular_velocity = Vector3.ZERO
+		r.rpc("set_transform", ruin_slots[i])
+
+master func tts_take_card_from_hand(card_name: String, world_pos: Vector3, yaw_rad: float) -> void:
+	var sender_id = get_tree().get_rpc_sender_id()
+	if sender_id == 0:
+		sender_id = get_tree().get_network_unique_id()
+	if not _pieces.has_node(card_name):
+		return
+	var piece = _pieces.get_node(card_name)
+	if not (piece is Card):
+		return
+	var hand = _hands.get_node_or_null(str(sender_id))
+	if hand != null:
+		hand.srv_remove_card(piece, true)
+	var is_flipped: bool = (Basis(piece.hover_quat).y.y < -0.1) if piece.is_hovering() else (piece.transform.basis.y.y < -0.1)
+	var new_basis: Basis = Basis(Vector3.UP, yaw_rad)
+	if is_flipped:
+		new_basis = new_basis * Basis(Vector3.FORWARD, PI)
+	var new_xf: Transform = Transform(new_basis, world_pos)
+	piece.global_transform = new_xf
+	piece.rpc("set_transform", new_xf)
+	piece.rpc("set_collisions_on", true)
+	if piece.srv_start_hovering(sender_id, world_pos, Vector3.ZERO):
+		piece.srv_set_hover_rotation(Quat(new_basis))
+		_client_hover_pieces[sender_id] = [card_name]
+		rpc("set_client_hover_pieces", sender_id, [card_name])
+		push_undo_state("request_hover_piece")
+		rpc_id(sender_id, "request_hover_piece_accepted", card_name)
+
+master func tts_play_card_to_table(card_name: String, world_pos: Vector3, yaw_rad: float) -> void:
+	var sender_id = get_tree().get_rpc_sender_id()
+	if sender_id == 0:
+		sender_id = get_tree().get_network_unique_id()
+	if not _pieces.has_node(card_name):
+		return
+	var piece = _pieces.get_node(card_name)
+	if not (piece is Card):
+		return
+	var hand = _hands.get_node_or_null(str(sender_id))
+	if hand != null:
+		hand.srv_remove_card(piece, true)
+	var is_flipped: bool = (Basis(piece.hover_quat).y.y < -0.1) if piece.is_hovering() else (piece.transform.basis.y.y < -0.1)
+	var new_basis: Basis = Basis(Vector3.UP, yaw_rad)
+	if is_flipped:
+		new_basis = new_basis * Basis(Vector3.FORWARD, PI)
+	var new_xf: Transform = Transform(new_basis, world_pos)
+	piece.global_transform = new_xf
+	piece.rpc("set_transform", new_xf)
+	piece.rpc("set_collisions_on", true)
+	piece.rpc("stop_hovering")
+	push_undo_state("request_hover_piece")
+
+master func tts_flip_hand_card(card_name: String) -> void:
+	var sender_id = get_tree().get_rpc_sender_id()
+	if sender_id == 0:
+		sender_id = get_tree().get_network_unique_id()
+	if not _pieces.has_node(card_name):
+		return
+	var piece = _pieces.get_node(card_name)
+	if not (piece is Card):
+		return
+	if not (piece.over_hands.has(sender_id) or piece.hover_player == sender_id):
+		return
+	var cur_b: Basis = Basis(piece.hover_quat) if piece.is_hovering() else piece.transform.basis
+	var flipped_b: Basis = cur_b * Basis(Vector3.FORWARD, PI)
+	piece.srv_set_hover_rotation(Quat(flipped_b))
+
+remotesync func heg_consume_one_from_container(container_name: String) -> void:
+	if not (get_tree().is_network_server() or get_tree().get_rpc_sender_id() == 1):
+		return
+	var cont = _pieces.get_node_or_null(container_name)
+	if cont == null or not (cont is PieceContainer):
+		return
+	var names: Array = cont.get_piece_names()
+	if names.empty():
+		return
+	var removed = cont.remove_piece(names[0])
+	if removed != null:
+		ResourceManager.queue_free_object(removed)
+
+func _heg_imm_workers(imm_id: int) -> Array:
+	if imm_id <= 3:
+		return ["Worker WC Unskilled", "Worker MC Farm"]
+	elif imm_id <= 6:
+		return ["Worker WC Unskilled", "Worker MC Luxury"]
+	elif imm_id <= 9:
+		return ["Worker WC Unskilled", "Worker MC Health"]
+	elif imm_id <= 12:
+		return ["Worker WC Unskilled", "Worker MC Education"]
+	elif imm_id <= 15:
+		return ["Worker WC Unskilled", "Worker MC Media"]
+	elif imm_id <= 17:
+		return ["Worker WC Farm", "Worker MC Unskilled"]
+	elif imm_id <= 19:
+		return ["Worker WC Luxury", "Worker MC Unskilled"]
+	elif imm_id <= 21:
+		return ["Worker WC Health", "Worker MC Unskilled"]
+	elif imm_id <= 23:
+		return ["Worker WC Education", "Worker MC Unskilled"]
+	else:
+		return ["Worker WC Media", "Worker MC Unskilled"]
+
+func _heg_pull_worker_from_tray(worker_name: String, target_pos: Vector3) -> void:
+	var cont_ep: String = "Hegemony/containers/" + worker_name + " Supply"
+	for ch in _pieces.get_children():
+		if ch is PieceContainer and str(ch.piece_entry.get("entry_path", "")) == cont_ep:
+			if ch.get_piece_count() > 0:
+				rpc("heg_consume_one_from_container", ch.name)
+			break
+	root_spawn_piece("Hegemony/pieces/" + worker_name, Transform(Basis.IDENTITY, target_pos), false)
+
+func _heg_randomize_fresh_setup() -> void:
+	if not get_tree().is_network_server():
+		return
+	_srv_undo_state_creation_disable()
+	randomize()
+
+	# 1. Remove baked Business Deals, Exports, face-down Public Sector (3,4,7,8,11,12), and Immigration stacks/cards
+	var fd_pub_eps: Dictionary = {
+		"Hegemony/cards/ST_Company_03": true,
+		"Hegemony/cards/ST_Company_04": true,
+		"Hegemony/cards/ST_Company_07": true,
+		"Hegemony/cards/ST_Company_08": true,
+		"Hegemony/cards/ST_Company_11": true,
+		"Hegemony/cards/ST_Company_12": true,
+	}
+	var to_remove: Array = []
+	for ch in _pieces.get_children():
+		if ch is Card:
+			var ep: String = str(ch.piece_entry.get("entry_path", ""))
+			if ep.begins_with("Hegemony/cards/Business_Deal_") or ep.begins_with("Hegemony/cards/Export_") or ep.begins_with("Hegemony/cards/Immigration_") or fd_pub_eps.has(ep):
+				to_remove.append(ch.name)
+		elif ch is Stack and ch.is_card_stack():
+			var plist: Array = ch.get_pieces()
+			if not plist.empty():
+				var ep0: String = str(plist[0].get("piece_entry", {}).get("entry_path", ""))
+				if ep0.begins_with("Hegemony/cards/Business_Deal_") or ep0.begins_with("Hegemony/cards/Export_") or ep0.begins_with("Hegemony/cards/Immigration_"):
+					to_remove.append(ch.name)
+	if not to_remove.empty():
+		root_remove_names(to_remove)
+
+	var main_top: float = 0.30
+	var tray_top: float = 0.24
+	var card_y: float = main_top + 0.036
+
+	# 2. Freshly shuffle all 20 Business Deals -> 1 face-up on 6B/6C + 19 shuffled face-down on Right Tray
+	var deals: Array = []
+	for i in range(1, 21):
+		deals.append("Hegemony/cards/Business_Deal_%02d" % i)
+	deals.shuffle()
+	root_spawn_piece(deals[0], Transform(Basis.IDENTITY, Vector3((0.098 - 0.5) * 58.0, card_y, (0.343 - 0.5) * 87.0)), false)
+	hts_spawn_card_stack(deals.slice(1, deals.size() - 1), Transform(Basis.IDENTITY, Vector3(46.5, tray_top, 1.8)), true, false)
+
+	# 3. Freshly shuffle all 16 Exports -> 1 face-up on EXPORT + 15 shuffled face-down on Right Tray
+	var exports_arr: Array = []
+	for i in range(1, 17):
+		exports_arr.append("Hegemony/cards/Export_%02d" % i)
+	exports_arr.shuffle()
+	root_spawn_piece(exports_arr[0], Transform(Basis.IDENTITY, Vector3((0.3278 - 0.5) * 58.0, card_y, (0.343 - 0.5) * 87.0)), false)
+	hts_spawn_card_stack(exports_arr.slice(1, exports_arr.size() - 1), Transform(Basis.IDENTITY, Vector3(58.0, tray_top, 1.8)), true, false)
+
+	# 4. Freshly shuffle each of the 3 face-down Public Sector columns (Health, Education, Media)
+	var fd_basis: Basis = Basis(Vector3.FORWARD, PI)
+	var pub_r2_z: float = (0.68525 - 0.5) * 87.0
+	var pub_r3_z: float = (0.79675 - 0.5) * 87.0
+	var pub_cols: Array = [
+		[0.6388, [3, 4]],
+		[0.7618, [7, 8]],
+		[0.8848, [11, 12]],
+	]
+	for pc in pub_cols:
+		var cx: float = (float(pc[0]) - 0.5) * 58.0
+		var pair: Array = pc[1]
+		pair.shuffle()
+		root_spawn_piece("Hegemony/cards/ST_Company_%02d" % int(pair[0]), Transform(fd_basis, Vector3(cx, card_y, pub_r2_z)), false)
+		root_spawn_piece("Hegemony/cards/ST_Company_%02d" % int(pair[1]), Transform(fd_basis, Vector3(cx, card_y, pub_r3_z)), false)
+
+	# 5. Freshly shuffle all 25 Immigration cards -> draw top 2 to spawn exact matching 2 WC + 2 MC Unemployed Workers, then place those 2 cards at the bottom!
+	var imm_ids: Array = []
+	for i in range(1, 26):
+		imm_ids.append(i)
+	imm_ids.shuffle()
+	var drawn0: int = int(imm_ids[0])
+	var drawn1: int = int(imm_ids[1])
+	var imm_deck_order: Array = [
+		"Hegemony/cards/Immigration_%02d" % drawn0,
+		"Hegemony/cards/Immigration_%02d" % drawn1,
+	]
+	for i in range(2, imm_ids.size()):
+		imm_deck_order.append("Hegemony/cards/Immigration_%02d" % int(imm_ids[i]))
+	hts_spawn_card_stack(imm_deck_order, Transform(Basis.IDENTITY, Vector3((0.8800 - 0.5) * 58.0, main_top, (0.9090 - 0.5) * 87.0)), true, false)
+
+	var draw_list: Array = [drawn0, drawn1]
+	for k in range(2):
+		var wpair: Array = _heg_imm_workers(draw_list[k])
+		_heg_pull_worker_from_tray(str(wpair[0]), Vector3(10.0 + k * 3.0, main_top + 0.12, 34.4))
+		_heg_pull_worker_from_tray(str(wpair[1]), Vector3(8.5 + k * 3.5, main_top + 0.12, 37.0))
+
+	_srv_undo_state_creation_enable()
+
+func _ark_randomize_fresh_setup() -> void:
+	if not get_tree().is_network_server():
+		return
+	var layout: Dictionary = {}
+	for p in [ProjectSettings.globalize_path("res://../assets/ArkNova/ark_nova_layout.json"), OS.get_executable_path().get_base_dir() + "/assets/ArkNova/ark_nova_layout.json", OS.get_user_data_dir() + "/assets/ArkNova/ark_nova_layout.json", "assets/ArkNova/ark_nova_layout.json"]:
+		var f = File.new()
+		if f.file_exists(p) and f.open(p, File.READ) == OK:
+			var r = JSON.parse(f.get_as_text())
+			f.close()
+			if r.error == OK and r.result is Dictionary:
+				layout = r.result
+				break
+	if layout.empty():
+		return
+	randomize()
+	# Remove baked Zoo/Cons/Final cards & stacks + Bonus tiles so every fresh load deals a unique randomized board!
+	var to_del: Array = []
+	for ch in _pieces.get_children():
+		var ep: String = str(ch.piece_entry.get("entry_path", "")) if ch.piece_entry is Dictionary else ""
+		if ep.empty() and ch is Stack:
+			var pl: Array = ch.get_pieces()
+			if not pl.empty() and pl[0] is Dictionary:
+				ep = str(pl[0].get("piece_entry", {}).get("entry_path", ""))
+		if ep.begins_with("ArkNova/cards/Zoo") or ep.begins_with("ArkNova/cards/Cons") or ep.begins_with("ArkNova/cards/Final") or ep.begins_with("ArkNova/pieces/Bonus "):
+			to_del.append(ch.name)
+	if not to_del.empty():
+		root_remove_names(to_del)
+
+	var decks: Dictionary = layout.get("decks", {})
+	var pcs: Dictionary = layout.get("pieces", {})
+
+	# Fresh Base Zoo Deck (212 cards) -> 6 face-up Display + 206 shuffled Draw Deck
+	var zoo_pool: Array = []
+	for c in decks.get("zoo_base_core", []):
+		zoo_pool.append(str(c))
+	for c in decks.get("zoo_base_rep", []):
+		zoo_pool.append(str(c))
+	zoo_pool.shuffle()
+	var dslots: Array = layout.get("display_slots", [])
+	for k in range(min(6, min(dslots.size(), zoo_pool.size()))):
+		root_spawn_piece(zoo_pool[k], Transform(Basis.IDENTITY, Vector3(float(dslots[k][0]), 0.30, float(dslots[k][1]))), false)
+	if zoo_pool.size() > 6:
+		var zp = layout.get("zoo_draw_pos", [21.8, 0.0])
+		hts_spawn_card_stack(zoo_pool.slice(6, zoo_pool.size() - 1), Transform(Basis.IDENTITY, Vector3(float(zp[0]), 0.30, float(zp[1]))), true, false)
+
+	# Fresh Base Conservation Projects (12 cards) -> 4 face-up + 8 shuffled Draw Deck
+	var cons_pool: Array = []
+	for c in decks.get("cons_base_core", []):
+		cons_pool.append(str(c))
+	for c in decks.get("cons_base_rep", []):
+		cons_pool.append(str(c))
+	cons_pool.shuffle()
+	var cslots: Array = layout.get("cons_project_slots", [])
+	for k in range(min(4, min(cslots.size(), cons_pool.size()))):
+		root_spawn_piece(cons_pool[k], Transform(Basis.IDENTITY, Vector3(float(cslots[k][0]), 0.05, float(cslots[k][1]))), false)
+	if cons_pool.size() > 4:
+		var cdp = layout.get("cons_deck_pos", [68.5, -5.5])
+		hts_spawn_card_stack(cons_pool.slice(4, cons_pool.size() - 1), Transform(Basis.IDENTITY, Vector3(float(cdp[0]), 0.06, float(cdp[1]))), true, false)
+
+	# Fresh Final Scoring Deck (11 cards)
+	var fin_pool: Array = []
+	for c in decks.get("final_base_core", []):
+		fin_pool.append(str(c))
+	for c in decks.get("final_base_rep", []):
+		fin_pool.append(str(c))
+	var fdp = layout.get("final_deck_pos", [68.5, 3.0])
+	hts_spawn_card_stack(fin_pool, Transform(Basis.IDENTITY, Vector3(float(fdp[0]), 0.06, float(fdp[1]))), true, true)
+
+	# Fresh 5 Random Base Bonus Tiles
+	var bpool: Array = []
+	for b in pcs.get("base_bonus_tiles", []):
+		bpool.append(str(b))
+	bpool.shuffle()
+	var bslots: Array = layout.get("bonus_slots", [])
+	for k in range(min(bslots.size(), bpool.size())):
+		root_spawn_piece(bpool[k], Transform(Basis.IDENTITY, Vector3(float(bslots[k][0]), 0.36, float(bslots[k][1]))), false)

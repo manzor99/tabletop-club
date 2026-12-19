@@ -1004,6 +1004,47 @@ master func stop_sending_asset_chunks() -> void:
 	_transfer_clients_stopping.append(client_id)
 	_transfer_mutex.unlock()
 
+func _is_fresh_game_preset_path(path: String) -> bool:
+	var norm: String = path.replace("\\", "/").to_lower()
+	if "/saves/" in norm:
+		return false
+	return ("/games/" in norm) and norm.ends_with(".tc")
+
+func _should_shuffle_stack_on_load(sm: Dictionary) -> bool:
+	if not sm.has("pieces") or not (sm["pieces"] is Array):
+		return false
+	var plist: Array = sm["pieces"]
+	if plist.size() < 2:
+		return false
+	var uniq: Dictionary = {}
+	for item in plist:
+		if not (item is Dictionary):
+			return false
+		var ep: String = str(item.get("entry_path", ""))
+		if not ("/cards/" in ep):
+			return false
+		uniq[ep] = true
+	return uniq.size() >= 2
+
+func _shuffle_game_decks_in_state(state: Dictionary) -> void:
+	# Hegemony handles its own rulebook-exact randomization on load (including placing
+	# the 2 drawn Immigration cards at the bottom of the Immigration deck).
+	if state.get("heg_fresh_setup", false):
+		return
+	if not state.has("stacks") or not (state["stacks"] is Dictionary):
+		return
+	var stacks: Dictionary = state["stacks"]
+	var did_rand: bool = false
+	for sname in stacks:
+		var sm = stacks[sname]
+		if sm is Dictionary and _should_shuffle_stack_on_load(sm):
+			if not did_rand:
+				randomize()
+				did_rand = true
+			var plist: Array = sm["pieces"].duplicate()
+			plist.shuffle()
+			sm["pieces"] = plist
+
 # Load a table state from the given file path.
 # path: The file path of the state to load.
 func load_state(path: String) -> void:
@@ -1013,6 +1054,8 @@ func load_state(path: String) -> void:
 		file.close()
 		
 		if state is Dictionary:
+			if _is_fresh_game_preset_path(path):
+				_shuffle_game_decks_in_state(state)
 			var our_version = ProjectSettings.get_setting("application/config/version")
 			if state.has("version") and state["version"] == our_version:
 				var compressed_state = _room.compress_state(state)
@@ -1091,6 +1134,12 @@ func _ready():
 	Lobby.connect("players_synced", self, "_on_Lobby_players_synced")
 	
 	Lobby.clear_players()
+	get_viewport().fxaa = false
+	if get_viewport().msaa == Viewport.MSAA_DISABLED:
+		get_viewport().msaa = Viewport.MSAA_4X
+	_ui.init_root_selector(_room)
+	_room.connect("root_selector_clicked", _ui, "on_root_selector_clicked")
+	_room.connect("root_reset_seat_requested", _ui, "on_root_reset_seat_requested")
 
 func _process(delta):
 	if _master_connect_wait_frames > 0:
@@ -2098,6 +2147,8 @@ func _on_GameUI_lighting_requested(lamp_color: Color, lamp_intensity: float,
 
 func _on_GameUI_load_table(path: String):
 	load_state(path)
+	if _is_fresh_game_preset_path(path):
+		_room.call_deferred("root_shuffle_ruin_items_on_table")
 
 func _on_GameUI_piece_requested(piece_entry: Dictionary, position: Vector3):
 	var entry_path = piece_entry["entry_path"]

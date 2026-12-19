@@ -67,6 +67,10 @@ enum {
 
 signal adding_cards_to_hand(cards, id) # If id is 0, add to nearest hand.
 signal adding_pieces_to_container(container, pieces)
+signal root_selector_clicked(entry_path, u, v, board_pos)
+signal root_draw_one_card_requested(stack)
+signal root_reset_seat_requested(board_pos)
+signal root_corvid_claim_requested(claim)
 signal clipboard_paste(position)
 signal clipboard_yank(pieces)
 signal collect_pieces_requested(pieces)
@@ -193,11 +197,36 @@ var _hidden_area_mouse_is_over: HiddenArea = null
 var _hidden_area_placing_point2 = false
 var _hidden_area_point1 = Vector3()
 var _hidden_area_point2 = Vector3()
-var _hover_y_pos_base = 7.0
+var _hover_y_pos_base = 3.8
 var _hover_y_pos_offset = 0.0
 var _initial_transform = Transform.IDENTITY
 var _initial_zoom = 0.0
+const CONTEXT_DICE_ROLL = 9901
+const CONTEXT_ROOT_RESET_SEAT = 9902
+const CONTEXT_ROOT_CORVID_CLAIM = 9903
+const CONTEXT_ROOT_CORVID_RELEASE = 9904
 var _is_box_selecting = false
+var root_auto_zoom_cards: bool = true
+var root_corvid_owner_id: int = 0
+var _root_zoom_panel: PanelContainer = null
+var _root_zoom_vbox: VBoxContainer = null
+var _root_zoom_label: Label = null
+var _root_zoom_rect: TextureRect = null
+var _root_card_2d_mat: ShaderMaterial = null
+var _root_zoom_last_piece = null
+var _root_zoom_last_manual: bool = false
+var _root_hover_piece = null
+var _root_hover_time: float = 0.0
+var _root_btn_layout: Dictionary = {}
+var _root_btn_layout_loaded: bool = false
+var _root_btn_hl: MeshInstance = null
+var _root_btn_last_key: String = ""
+var _root_btn_cursor_hand: bool = false
+var _hts_btn_layout: Dictionary = {}
+var _heg_btn_layout: Dictionary = {}
+var _ark_btn_layout: Dictionary = {}
+var _root_lmb_press_pos: Vector2 = Vector2.ZERO
+var _root_lmb_press_stack = null
 var _is_dragging_camera = false
 var _is_erasing = false
 var _is_grabbing_selected = false
@@ -235,6 +264,37 @@ var _timer_last_time_update = 0
 var _tool = TOOL_CURSOR
 var _use_last_paint_position = false
 var _viewport_size_original = Vector2()
+var _tts_hand_enabled: bool = true
+var _tts_hand_root: Control = null
+var _tts_hand_cards_layer: Control = null
+var _tts_hand_preview_shadow: Panel = null
+var _tts_hand_preview_rect: TextureRect = null
+var _tts_drop_banner: PanelContainer = null
+var _tts_drop_label: Label = null
+var _tts_hidden_pill: Button = null
+var _tts_hand_ctx: PopupMenu = null
+var _tts_hand_order: Array = []
+var _tts_card_widgets: Dictionary = {}
+var _tts_hidden_hand_cards: Array = []
+var _tts_hover_card: Card = null
+var _tts_drag_card: Card = null
+var _tts_drag_widget_name: String = ""
+var _tts_drag_start_pos: Vector2 = Vector2.ZERO
+var _tts_drag_mouse_x: float = 0.0
+var _tts_drag_active: bool = false
+var _tts_drag_started_3d: bool = false
+var _tts_drag_started_ms: int = 0
+var _tts_drag_press_ms: int = 0
+var _tts_drag_reordered: bool = false
+var _tts_click_pickup_3d: bool = false
+var _tts_swallow_next_lmb_release: bool = false
+var _tts_tex_cache: Dictionary = {}
+var _tts_ctx_card: Card = null
+var _tts_rmb_pressed: bool = false
+var _tts_rmb_press_pos: Vector2 = Vector2.ZERO
+var _tts_rmb_card: Card = null
+var _tts_exiting_names: Dictionary = {}
+var _tts_entering_names: Dictionary = {}
 
 # Append an array of pieces to the list of selected pieces.
 # pieces: The array of pieces to now be selected.
@@ -307,9 +367,9 @@ func erase_selected_pieces(piece: Piece) -> void:
 # Returns: The position that hovering pieces should hover at.
 func get_hover_position() -> Vector3:
 	var mouse_pos = get_viewport().get_mouse_position()
-	var hover_pos = _calculate_hover_position(mouse_pos, _hover_y_pos_base)
-	hover_pos.y += _hover_y_pos_offset
-	return hover_pos
+	var hover_y = min(_hover_y_pos_base + _hover_y_pos_offset, _camera.global_transform.origin.y - HOVER_Y_MIN)
+	hover_y = max(hover_y, HOVER_Y_MIN)
+	return _calculate_hover_position(mouse_pos, hover_y)
 
 # Get the list of selected pieces.
 # Returns: The list of selected pieces.
@@ -336,6 +396,17 @@ func remove_piece_ref(ref: Piece) -> void:
 		_stackable_piece_multi_context = null
 	if _timer_connected == ref:
 		_timer_connected = null
+	if _tts_hover_card == ref:
+		_tts_hover_card = null
+	if _tts_drag_card == ref:
+		_tts_drag_card = null
+		_tts_drag_active = false
+	if _tts_ctx_card == ref:
+		_tts_ctx_card = null
+	if _tts_rmb_card == ref:
+		_tts_rmb_card = null
+		_tts_rmb_pressed = false
+	_tts_hidden_hand_cards.erase(ref)
 
 # Request the server to set your cursor image on all other clients.
 # cursor_type: The shape of the cursor to set, e.g. Input.CURSOR_ARROW.
@@ -480,7 +551,7 @@ func _process(delta):
 	_piece_mouse_is_over_last = _piece_mouse_is_over
 	
 	_hand_preview_rect.visible = false
-	if hand_preview_enabled:
+	if hand_preview_enabled and not _tts_hand_enabled:
 		if _piece_mouse_is_over_time > hand_preview_delay:
 			if _piece_mouse_is_over is Card:
 				if _piece_mouse_is_over.over_hands == [ get_tree().get_network_unique_id() ]:
@@ -500,10 +571,20 @@ func _process(delta):
 			if _hand_preview_rect.texture.resource_path == texture_path:
 				texture_changed = false
 		
+		if _hand_preview_rect.material == null:
+			_hand_preview_rect.material = _get_root_card_2d_mat()
 		if texture_changed:
-			_hand_preview_rect.texture = ResourceManager.load_res(texture_path)
+			var _hp_tex = ResourceManager.load_res(texture_path)
+			if _hp_tex is Texture:
+				_hand_preview_rect.texture = ResourceManager.root_get_2d_preview_texture(_hp_tex)
+			else:
+				_hand_preview_rect.texture = _hp_tex
 		
 		var preview_height = _hand_preview_rect.rect_size.y
+		var _hp_ep: String = str(_piece_mouse_is_over.piece_entry.get("entry_path", ""))
+		if _hp_ep.begins_with("Hegemony/cards/"):
+			preview_height = min(max(preview_height, 260.0), get_viewport().size.y * 0.34)
+			_hand_preview_rect.rect_size.y = preview_height
 		var card_scale = card_entry["scale"]
 		var aspect_ratio = card_scale.x / card_scale.z
 		_hand_preview_rect.rect_size.x = aspect_ratio * preview_height
@@ -575,6 +656,16 @@ func _process(delta):
 			if _timer_last_time_update > TIMER_UPDATE_INTERVAL:
 				_timer_time_label.text = _timer_connected.get_time_string()
 				_timer_last_time_update -= TIMER_UPDATE_INTERVAL
+	if _is_hovering_selected and not _moved_piece_this_frame and not _selected_pieces.empty():
+		var _max_y = _camera.global_transform.origin.y - HOVER_Y_MIN
+		_hover_y_pos_base = min(_hover_y_pos_base, _max_y)
+		if _selected_pieces.size() == 1 and is_instance_valid(_selected_pieces[0]):
+			_selected_pieces[0].rpc_unreliable_id(1, "request_set_hover_position", get_hover_position())
+		elif _selected_pieces.size() > 1:
+			emit_signal("setting_hover_position_multiple", get_hover_position())
+	_tts_update_hand_hud(delta)
+	_update_root_zoom_preview(delta)
+	_update_root_button_hover()
 
 func _physics_process(_delta):
 	# Perform a raycast out into the world from the camera.
@@ -583,7 +674,7 @@ func _physics_process(_delta):
 	var to = from + _camera.project_ray_normal(mouse_pos) * RAY_LENGTH
 	
 	var space_state = get_world().direct_space_state
-	var result = space_state.intersect_ray(from, to)
+	var result = space_state.intersect_ray(from, to, _tts_hidden_hand_cards)
 	
 	_cursor_on_table = result.has("collider")
 	_hidden_area_mouse_is_over = null
@@ -763,7 +854,18 @@ func _unhandled_input(event):
 			_unlock_selected_pieces()
 		else:
 			_lock_selected_pieces()
+	elif event is InputEventKey and event.pressed and not event.echo and event.scancode == KEY_H and not event.control and not event.alt and not event.meta:
+		var _fo = _mouse_grab.get_focus_owner()
+		if not (_fo is LineEdit or _fo is TextEdit):
+			_on_tts_toggle_hand_visible()
+			get_tree().set_input_as_handled()
 	elif event.is_action_pressed("game_flip_piece"):
+		if _tts_hand_enabled and _tts_hover_card != null and is_instance_valid(_tts_hover_card) and _selected_pieces.empty():
+			var _froom = get_parent()
+			if _froom != null:
+				_froom.rpc_id(1, "tts_flip_hand_card", _tts_hover_card.name)
+			get_tree().set_input_as_handled()
+			return
 		if _selected_pieces.empty():
 			if _piece_mouse_is_over != null:
 				if is_piece_allowed_modify(_piece_mouse_is_over):
@@ -905,20 +1007,14 @@ func is_piece_allowed_modify( piece: Piece, in_hand: bool = true ) -> bool:
 # mouse_position: The mouse position on the screen.
 # y_position: The y-position of the hover position.
 func _calculate_hover_position(mouse_position: Vector2, y_position: float) -> Vector3:
-	# Get vectors representing a raycast from the camera.
 	var from = _camera.project_ray_origin(mouse_position)
-	var to = from + _camera.project_ray_normal(mouse_position) * RAY_LENGTH
-	
-	# Figure out at which point along this line the piece should hover at,
-	# given we want it to hover at a particular Y-level.
-	if to.y == from.y:
-		return Vector3.ZERO
-	var lambda = (y_position - from.y) / (to.y - from.y)
-	
-	var x = from.x + lambda * (to.x - from.x)
-	var z = from.z + lambda * (to.z - from.z)
-	
-	return Vector3(x, y_position, z)
+	var dir = _camera.project_ray_normal(mouse_position)
+	# Guard against near-horizon or upward rays shooting pieces behind the camera!
+	if dir.y > -0.05:
+		dir.y = -0.05
+		dir = dir.normalized()
+	var t = clamp((y_position - from.y) / dir.y, 0.0, 250.0)
+	return Vector3(from.x + t * dir.x, y_position, from.z + t * dir.z)
 
 # Create a cursor texture representing a given player.
 # Returns: A cursor texture representing a given player.
@@ -1020,6 +1116,22 @@ func _get_cursor_scale() -> Vector2:
 # always represent the Piece class.
 # Returns: The array of inheritance of the piece.
 # piece: The piece to get the inheritance of.
+func _is_here_to_slay_table() -> bool:
+	var room = get_parent()
+	if room != null and room.has_method("get_table"):
+		var te = room.get_table()
+		if te is Dictionary and str(te.get("entry_path", "")).begins_with("HereToSlay/"):
+			return true
+	return false
+
+func _all_selected_are_dice() -> bool:
+	if _selected_pieces.empty():
+		return false
+	for p in _selected_pieces:
+		if not is_instance_valid(p) or not (p is Dice):
+			return false
+	return true
+
 func _get_piece_inheritance(piece: Piece) -> Array:
 	var inheritance = []
 	var script = piece.get_script()
@@ -1256,6 +1368,7 @@ func _popup_piece_context_menu() -> void:
 	prev_num_items = _piece_context_menu.get_item_count()
 	
 	if _inheritance_has(inheritance, "Dice"):
+		_piece_context_menu.add_item("Roll Dice" if _selected_pieces.size() > 1 else "Roll Die", CONTEXT_DICE_ROLL)
 		var single_dice_value := ""
 		var total := 0.0
 		var available_values := []
@@ -1307,7 +1420,16 @@ func _popup_piece_context_menu() -> void:
 	
 	elif _inheritance_has(inheritance, "PieceContainer"):
 		if _selected_pieces.size() == 1:
-			_piece_context_menu.add_item(tr("Add objects..."), CONTEXT_PIECE_CONTAINER_ADD)
+			var _c_ep: String = str(_selected_pieces[0].piece_entry.get("entry_path", ""))
+			var _is_supply_cont: bool = (_c_ep.begins_with("Root/containers/") or _c_ep.begins_with("BrassBirmingham/containers/") or _c_ep.begins_with("Hegemony/containers/") or _c_ep.begins_with("ArkNova/containers/"))
+			if not _is_supply_cont:
+				_piece_context_menu.add_item(tr("Add objects..."), CONTEXT_PIECE_CONTAINER_ADD)
+			elif _c_ep.begins_with("BrassBirmingham/containers/Coin ") or _c_ep.begins_with("Hegemony/containers/Coin ") or _c_ep.begins_with("ArkNova/containers/Supply - Money ") or _c_ep == "ArkNova/containers/Supply - X-Tokens" or _c_ep == "ArkNova/containers/Supply - 2x Multiplier" or _c_ep == "ArkNova/containers/Supply - Venom" or _c_ep == "ArkNova/containers/Supply - Constriction":
+				_piece_context_menu.add_item("Supply Remaining: Unlimited", 0)
+			elif _c_ep.ends_with("Voting Bag"):
+				_piece_context_menu.add_item("Cubes in Bag: %d" % _selected_pieces[0].get_piece_count(), 0)
+			else:
+				_piece_context_menu.add_item("Supply Remaining: %d" % _selected_pieces[0].get_piece_count(), 0)
 			_piece_context_menu.add_item(tr("Peek inside"), CONTEXT_PIECE_CONTAINER_PEEK)
 			
 			_piece_context_menu.add_submenu_item(tr("Take objects out"), "TakeOutMenu")
@@ -1338,7 +1460,37 @@ func _popup_piece_context_menu() -> void:
 	prev_num_items = _piece_context_menu.get_item_count()
 	
 	if _inheritance_has(inheritance, "Piece"):
-		_piece_context_menu.add_item(tr("Details…"), CONTEXT_PIECE_DETAILS)
+		var _hide_plot_details: bool = false
+		for _sp_chk in _selected_pieces:
+			if _is_corvid_plot(_sp_chk) and _sp_chk.global_transform.basis.y.y < 0.0 and not _is_local_corvid_owner():
+				_hide_plot_details = true
+				break
+		if _selected_pieces.size() == 1:
+			var _b_ep: String = str(_selected_pieces[0].piece_entry.get("entry_path", ""))
+			if _b_ep == "Root/boards/Corvid Conspiracy Board":
+				if _is_local_corvid_owner():
+					_piece_context_menu.add_item("Release Corvid Secret Peek (Opponent View)", CONTEXT_ROOT_CORVID_RELEASE)
+				elif root_corvid_owner_id == 0:
+					_piece_context_menu.add_item("Claim Corvid Conspiracy (Secret Plot Peek)", CONTEXT_ROOT_CORVID_CLAIM)
+				else:
+					var _c_owner_name: String = "Player %d" % root_corvid_owner_id
+					if Lobby.player_exists(root_corvid_owner_id):
+						_c_owner_name = str(Lobby.get_player(root_corvid_owner_id).get("name", _c_owner_name))
+					_piece_context_menu.add_item("Corvid Secret Peek: %s Only" % _c_owner_name, 0)
+			if _b_ep.begins_with("Root/boards/") and not _b_ep.begins_with("Root/boards/Map - ") and not _b_ep.begins_with("Root/boards/Selector - "):
+				_piece_context_menu.add_item("Return to Faction Selector (Reset Seat)", CONTEXT_ROOT_RESET_SEAT)
+				_piece_context_menu.add_separator()
+			elif _b_ep.begins_with("HereToSlay/boards/Player Mat - "):
+				_piece_context_menu.add_item("Return to Leader Selector (Reset Seat)", CONTEXT_ROOT_RESET_SEAT)
+				_piece_context_menu.add_separator()
+			elif _b_ep.begins_with("Hegemony/boards/Player Board - "):
+				_piece_context_menu.add_item("Return to Class Selector (Reset Seat)", CONTEXT_ROOT_RESET_SEAT)
+				_piece_context_menu.add_separator()
+			elif _b_ep.begins_with("ArkNova/boards/Zoo Map - "):
+				_piece_context_menu.add_item("Return to Zoo Map Selector (Reset Seat)", CONTEXT_ROOT_RESET_SEAT)
+				_piece_context_menu.add_separator()
+		if not _hide_plot_details:
+			_piece_context_menu.add_item(tr("Details…"), CONTEXT_PIECE_DETAILS)
 		
 		var all_albedo_color_exposed = true
 		for piece in _selected_pieces:
@@ -1405,6 +1557,14 @@ func _popup_table_context_menu() -> void:
 	_table_context_menu.popup()
 
 # Reset the camera transform and zoom to their initial states.
+func heg_focus_seat(pos: Vector3, yaw_deg: float, zoom_dist: float = 56.0) -> void:
+	translation = pos
+	var euler = _initial_transform.basis.get_euler()
+	var yaw_rad = deg2rad(yaw_deg)
+	_rotation = Vector2(yaw_rad, euler.x)
+	transform.basis = Basis(Vector3.UP, yaw_rad) * Basis(Vector3.RIGHT, euler.x)
+	_target_zoom = zoom_dist
+
 func _reset_camera() -> void:
 	transform = _initial_transform
 	var euler = transform.basis.get_euler()
@@ -1511,9 +1671,15 @@ func _set_control_hint_label() -> void:
 	if _tool == TOOL_CURSOR and (not hovering):
 		
 		if _piece_mouse_is_over:
-			text += _set_control_hint_label_row(tr("Object menu"), rmb)
+			if _is_here_to_slay_table() and _piece_mouse_is_over is Dice:
+				text += _set_control_hint_label_row(tr("Roll dice") if (_selected_pieces.size() > 1 and _all_selected_are_dice()) else tr("Roll die"), rmb)
+				text += _set_control_hint_label_row(tr("Object menu"), rmb, "Shift + %s")
+			else:
+				text += _set_control_hint_label_row(tr("Object menu"), rmb)
 		elif _cursor_on_table:
 			text += _set_control_hint_label_row(tr("Table menu"), rmb)
+	elif _tool == TOOL_CURSOR and hovering and _is_here_to_slay_table() and _all_selected_are_dice():
+		text += _set_control_hint_label_row(tr("Roll dice") if _selected_pieces.size() > 1 else tr("Roll die"), rmb)
 	
 	elif _tool == TOOL_FLICK:
 		if _flick_placing_point2:
@@ -1728,6 +1894,8 @@ func _set_debug_info_label() -> void:
 				if not get_tree().get_network_unique_id() in hand_id_arr:
 					entry_path = "???"
 		
+		if _is_corvid_plot(_piece_mouse_is_over) and _piece_mouse_is_over.global_transform.basis.y.y < 0.0 and not _is_local_corvid_owner():
+			entry_path = "Root/pieces/Corvid Plot (Secret)"
 		cursor_over = "Piece %s (%s)" % [piece_name, entry_path]
 	elif _hidden_area_mouse_is_over:
 		var area_name = _hidden_area_mouse_is_over.name
@@ -1910,10 +2078,8 @@ func _start_hovering_grabbed_piece(fast: bool) -> void:
 					origin_piece = _piece_mouse_is_over
 			var origin = origin_piece.transform.origin
 			
-			# Keep the X and the Z positions of the origin piece the same to
-			# start off with.
-			var origin_offset = origin - get_hover_position()
-			origin_offset.y = 0.0
+			# Center picked-up piece cleanly under cursor so fast drags NEVER trail behind!
+			var origin_offset = Vector3.ZERO
 			
 			if selected.size() == 1:
 				var piece = selected[0]
@@ -1950,8 +2116,10 @@ func _unlock_selected_pieces() -> void:
 func _on_moving(mouse_speed_sq: float = 0.0) -> bool:
 	# If we were grabbing a piece while moving...
 	if _is_grabbing_selected:
-		# ... and the mouse moved at a big enough speed ...
-		if mouse_speed_sq > GRABBING_FAST_MIN_MOUSE_SPEED_SQ:
+		var _drag_dist = get_viewport().get_mouse_position().distance_to(_root_lmb_press_pos)
+		var _is_single_normal = (_selected_pieces.size() == 1 and not (_selected_pieces[0] is Stack) and not (_selected_pieces[0] is PieceContainer))
+		# Start dragging immediately once moved >6px on regular pieces, or on fast drag for stacks/containers
+		if mouse_speed_sq > GRABBING_FAST_MIN_MOUSE_SPEED_SQ or (_is_single_normal and _drag_dist > 6.0):
 			# ... then send out a signal to start hovering the piece fast.
 			_start_hovering_grabbed_piece(true)
 			return true
@@ -2151,7 +2319,38 @@ func _on_MouseGrab_gui_input(event):
 			
 			if _tool == TOOL_CURSOR:
 				if event.is_pressed():
+					if _tts_click_pickup_3d and _is_hovering_selected:
+						_tts_click_pickup_3d = false
+						var _drop_ev = InputEventMouseButton.new()
+						_drop_ev.button_index = BUTTON_LEFT
+						_drop_ev.pressed = false
+						_drop_ev.position = event.position
+						_on_MouseGrab_gui_input(_drop_ev)
+						_tts_swallow_next_lmb_release = true
+						get_tree().set_input_as_handled()
+						return
+					_root_lmb_press_pos = event.position
+					_root_lmb_press_stack = null
+					var _r_from = _camera.project_ray_origin(event.position)
+					var _r_to = _r_from + _camera.project_ray_normal(event.position) * RAY_LENGTH
+					var _r_hit = get_world().direct_space_state.intersect_ray(_r_from, _r_to, _tts_hidden_hand_cards)
+					if _r_hit.has("collider") and _r_hit["collider"] is Piece:
+						var _hp: Piece = _r_hit["collider"]
+						var _root_ep: String = str(_hp.piece_entry.get("entry_path", ""))
+						if _root_ep.begins_with("Root/boards/Selector - ") or _root_ep.begins_with("HereToSlay/boards/Selector - ") or _root_ep.begins_with("Hegemony/boards/Selector - ") or _root_ep.begins_with("ArkNova/boards/Selector - "):
+							var _bsz: Vector3 = _hp.get_size()
+							var _lp: Vector3 = _hp.global_transform.affine_inverse().xform(_r_hit["position"])
+							var _bu: float = clamp(0.5 + _lp.x / max(_bsz.x, 0.1), 0.0, 1.0)
+							var _bv: float = clamp(0.5 + _lp.z / max(_bsz.z, 0.1), 0.0, 1.0)
+							emit_signal("root_selector_clicked", _root_ep, _bu, _bv, _hp.global_transform.origin)
+							get_tree().set_input_as_handled()
+							return
+						_piece_mouse_is_over = _hp
+					else:
+						_piece_mouse_is_over = null
 					if _piece_mouse_is_over:
+						if not ctrl and _piece_mouse_is_over is Stack and _piece_mouse_is_over.is_card_stack():
+							_root_lmb_press_stack = _piece_mouse_is_over
 						if ctrl:
 							if _piece_mouse_is_over in _selected_pieces:
 								erase_selected_pieces(_piece_mouse_is_over)
@@ -2179,22 +2378,41 @@ func _on_MouseGrab_gui_input(event):
 							_box_selection_rect.rect_size = Vector2()
 							_box_selection_rect.visible = true
 				else:
+					if _tts_swallow_next_lmb_release:
+						_tts_swallow_next_lmb_release = false
+						return
+					var _clicked_deck = _root_lmb_press_stack
+					_root_lmb_press_stack = null
+					if _clicked_deck != null and is_instance_valid(_clicked_deck) and not _is_hovering_selected and not _is_box_selecting and not ctrl:
+						if _grabbing_time < 0.30 and event.position.distance_to(_root_lmb_press_pos) < 8.0:
+							emit_signal("root_draw_one_card_requested", _clicked_deck)
+							clear_selected_pieces()
 					_is_dragging_camera = false
 					_is_grabbing_selected = false
 					
 					if _is_hovering_selected:
+						var my_uid: int = get_tree().get_network_unique_id()
 						var cards = []
-						var adding_card_to_hand = false
+						var adding_card_to_other_hand = false
 						for piece in _selected_pieces:
 							if piece is Card or (piece is Stack and piece.is_card_stack()):
 								cards.append(piece)
 								if not piece.over_hands.empty():
-									adding_card_to_hand = true
+									if (not _tts_hand_enabled) or piece.over_hands != [my_uid]:
+										adding_card_to_other_hand = true
 							piece.rpc_id(1, "request_stop_hovering")
 						
 						set_is_hovering(false)
 						
-						if adding_card_to_hand:
+						var in_tts_drop: bool = (_tts_hand_enabled and not cards.empty() and event.position.y >= _tts_get_canvas_size().y - _tts_get_drop_zone_h())
+						if in_tts_drop:
+							var _tnow: int = OS.get_ticks_msec()
+							for _cc in cards:
+								if _cc is Card:
+									_tts_entering_names[_cc.name] = _tnow
+									_tts_exiting_names.erase(_cc.name)
+							emit_signal("adding_cards_to_hand", cards, my_uid)
+						elif adding_card_to_other_hand:
 							emit_signal("adding_cards_to_hand", cards, 0)
 					
 					# Stop box selecting.
@@ -2268,11 +2486,15 @@ func _on_MouseGrab_gui_input(event):
 		
 		elif event.button_index == BUTTON_RIGHT:
 			if _is_hovering_selected:
-				# TODO: Consider doing something here, like randomizing dice
-				# or shuffling stacks?
-				pass
+				if event.is_pressed():
+					_right_click_pos = event.position
+				elif _tool == TOOL_CURSOR and _is_here_to_slay_table() and _all_selected_are_dice() and event.position.distance_to(_right_click_pos) < 6.0:
+					set_is_hovering(false)
+					for _hd in _selected_pieces:
+						if is_instance_valid(_hd) and _hd is Dice:
+							_hd.rpc_id(1, "root_roll_in_place")
 			else:
-				# Only bring up the context menu if the mouse didn't move
+				# Only bring up the context menu (or roll dice) if the mouse didn't drag
 				# between the press and the release of the RMB.
 				if event.is_pressed():
 					_right_click_pos = event.position
@@ -2288,13 +2510,17 @@ func _on_MouseGrab_gui_input(event):
 							clear_selected_pieces()
 				else:
 					if _tool == TOOL_CURSOR:
-						if _cursor_on_table:
-							if event.position == _right_click_pos:
-								if _selected_pieces.empty():
-									_popup_table_context_menu()
-									_spawn_point_position = _cursor_position
-								else:
-									_popup_piece_context_menu()
+						var _rmb_click: bool = (event.position.distance_to(_right_click_pos) < 6.0)
+						if _rmb_click and _is_here_to_slay_table() and _all_selected_are_dice() and (not event.shift) and (not event.control) and (not event.alt):
+							for _rd in _selected_pieces:
+								if is_instance_valid(_rd) and _rd is Dice:
+									_rd.rpc_id(1, "root_roll_in_place")
+						elif _cursor_on_table and _rmb_click:
+							if _selected_pieces.empty():
+								_popup_table_context_menu()
+								_spawn_point_position = _cursor_position
+							else:
+								_popup_piece_context_menu()
 					
 					elif _tool == TOOL_FLICK:
 						if event.position == _right_click_pos:
@@ -2478,6 +2704,17 @@ func _on_PieceContextMenu_id_pressed(id: int):
 					pieces_to_collect.push_front(_stackable_piece_multi_context)
 				emit_signal("collect_pieces_requested", pieces_to_collect)
 		
+		CONTEXT_DICE_ROLL:
+			for piece in _selected_pieces:
+				if piece is Dice:
+					piece.rpc_id(1, "root_roll_in_place")
+		CONTEXT_ROOT_RESET_SEAT:
+			if _selected_pieces.size() == 1 and is_instance_valid(_selected_pieces[0]):
+				emit_signal("root_reset_seat_requested", _selected_pieces[0].global_transform.origin)
+		CONTEXT_ROOT_CORVID_CLAIM:
+			emit_signal("root_corvid_claim_requested", true)
+		CONTEXT_ROOT_CORVID_RELEASE:
+			emit_signal("root_corvid_claim_requested", false)
 		0: # Labels.
 			pass
 		
@@ -2696,3 +2933,1133 @@ func _on_Viewport_size_changed():
 	for cursor in _cursors.get_children():
 		if cursor is TextureRect:
 			cursor.rect_scale = _get_cursor_scale()
+
+func _get_root_card_2d_mat() -> ShaderMaterial:
+	if _root_card_2d_mat == null:
+		var sh = Shader.new()
+		sh.code = """shader_type canvas_item;
+uniform float corner_radius = 0.055;
+uniform float uv_inset = 0.025;
+void fragment() {
+	float aspect = clamp(TEXTURE_PIXEL_SIZE.x / max(TEXTURE_PIXEL_SIZE.y, 0.00001), 0.25, 4.0);
+	vec2 sz = vec2(1.0, aspect);
+	vec2 p = (UV - 0.5) * sz;
+	vec2 b = 0.5 * sz - vec2(corner_radius);
+	vec2 q = abs(p) - b;
+	float dist = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - corner_radius;
+	if (dist > 0.0) {
+		discard;
+	}
+	vec2 iuv = vec2(uv_inset) + UV * (1.0 - 2.0 * uv_inset);
+	COLOR = texture(TEXTURE, iuv);
+}
+"""
+		_root_card_2d_mat = ShaderMaterial.new()
+		_root_card_2d_mat.shader = sh
+	return _root_card_2d_mat
+
+func _load_root_btn_layout() -> void:
+	if _root_btn_layout_loaded:
+		return
+	_root_btn_layout_loaded = true
+	var candidates = [
+		ProjectSettings.globalize_path("res://../assets/Root/root_layout.json"),
+		OS.get_executable_path().get_base_dir() + "/assets/Root/root_layout.json",
+		OS.get_user_data_dir() + "/assets/Root/root_layout.json",
+		"assets/Root/root_layout.json",
+		OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS) + "/TabletopClub/assets/Root/root_layout.json",
+	]
+	for p in candidates:
+		var f = File.new()
+		if f.file_exists(p) and f.open(p, File.READ) == OK:
+			var parsed = JSON.parse(f.get_as_text())
+			f.close()
+			if parsed.error == OK and parsed.result is Dictionary:
+				_root_btn_layout = parsed.result
+				return
+
+func _ensure_root_btn_hl() -> void:
+	if _root_btn_hl != null and is_instance_valid(_root_btn_hl):
+		return
+	_root_btn_hl = MeshInstance.new()
+	_root_btn_hl.name = "RootButtonHoverHighlight"
+	if "physics_interpolation_mode" in _root_btn_hl:
+		_root_btn_hl.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	var qm = PlaneMesh.new()
+	qm.size = Vector2(1.0, 1.0)
+	_root_btn_hl.mesh = qm
+	var mat = SpatialMaterial.new()
+	mat.flags_unshaded = true
+	mat.flags_transparent = true
+	mat.albedo_color = Color(1.0, 0.90, 0.52, 0.24)
+	mat.params_cull_mode = SpatialMaterial.CULL_DISABLED
+	_root_btn_hl.material_override = mat
+	_root_btn_hl.visible = false
+	var par = get_parent()
+	if par != null:
+		par.add_child(_root_btn_hl)
+
+func _update_root_button_hover() -> void:
+	var over_btn: Dictionary = {}
+	var board: Piece = null
+	var hit_key: String = ""
+	if not _is_hovering_selected and _piece_mouse_is_over != null and is_instance_valid(_piece_mouse_is_over):
+		var ep: String = str(_piece_mouse_is_over.piece_entry.get("entry_path", ""))
+		if ep.begins_with("HereToSlay/boards/Selector - "):
+			if _hts_btn_layout.empty():
+				for _hp in [ProjectSettings.globalize_path("res://../assets/HereToSlay/hts_layout.json"), OS.get_executable_path().get_base_dir() + "/assets/HereToSlay/hts_layout.json", OS.get_user_data_dir() + "/assets/HereToSlay/hts_layout.json", "assets/HereToSlay/hts_layout.json"]:
+					var _hf = File.new()
+					if _hf.file_exists(_hp) and _hf.open(_hp, File.READ) == OK:
+						var _hr = JSON.parse(_hf.get_as_text())
+						_hf.close()
+						if _hr.error == OK and _hr.result is Dictionary:
+							_hts_btn_layout = _hr.result
+							break
+			var _hbsz: Vector3 = _piece_mouse_is_over.get_size()
+			var _hlp: Vector3 = _piece_mouse_is_over.global_transform.affine_inverse().xform(_cursor_position)
+			var _hbu: float = clamp(0.5 + _hlp.x / max(_hbsz.x, 0.1), 0.0, 1.0)
+			var _hbv: float = clamp(0.5 + _hlp.z / max(_hbsz.z, 0.1), 0.0, 1.0)
+			if ep.begins_with("HereToSlay/boards/Selector - Seat "):
+				var _hbtns: Array = _hts_btn_layout.get("seat_plaque_buttons", [])
+				for idx in range(_hbtns.size()):
+					var b = _hbtns[idx]
+					if _hbu >= float(b["u0"]) and _hbu <= float(b["u1"]) and _hbv >= float(b["v0"]) and _hbv <= float(b["v1"]):
+						over_btn = b
+						board = _piece_mouse_is_over
+						hit_key = ep + ":" + str(idx)
+						break
+			elif ep == "HereToSlay/boards/Selector - Setup and Expansions":
+				over_btn = {"u0": 0.02, "v0": 0.04, "u1": 0.98, "v1": 0.96}
+				board = _piece_mouse_is_over
+				hit_key = ep + ":full"
+		elif ep == "Hegemony/boards/Selector - Expansions":
+			over_btn = {"u0": 0.02, "v0": 0.04, "u1": 0.98, "v1": 0.96}
+			board = _piece_mouse_is_over
+			hit_key = ep + ":full"
+		elif ep == "ArkNova/boards/Selector - Setup and Expansions":
+			over_btn = {"u0": 0.02, "v0": 0.04, "u1": 0.98, "v1": 0.96}
+			board = _piece_mouse_is_over
+			hit_key = ep + ":full"
+		elif ep.begins_with("ArkNova/boards/Selector - Seat "):
+			if _ark_btn_layout.empty():
+				for _akp in [ProjectSettings.globalize_path("res://../assets/ArkNova/ark_nova_layout.json"), OS.get_executable_path().get_base_dir() + "/assets/ArkNova/ark_nova_layout.json", OS.get_user_data_dir() + "/assets/ArkNova/ark_nova_layout.json", "assets/ArkNova/ark_nova_layout.json"]:
+					var _akf = File.new()
+					if _akf.file_exists(_akp) and _akf.open(_akp, File.READ) == OK:
+						var _akr = JSON.parse(_akf.get_as_text())
+						_akf.close()
+						if _akr.error == OK and _akr.result is Dictionary:
+							_ark_btn_layout = _akr.result
+							break
+			var _akbsz: Vector3 = _piece_mouse_is_over.get_size()
+			var _aklp: Vector3 = _piece_mouse_is_over.global_transform.affine_inverse().xform(_cursor_position)
+			var _akbu: float = clamp(0.5 + _aklp.x / max(_akbsz.x, 0.1), 0.0, 1.0)
+			var _akbv: float = clamp(0.5 + _aklp.z / max(_akbsz.z, 0.1), 0.0, 1.0)
+			var _akbtns: Array = _ark_btn_layout.get("seat_plaque_buttons", [])
+			for idx in range(_akbtns.size()):
+				var b = _akbtns[idx]
+				if _akbu >= float(b["u0"]) and _akbu <= float(b["u1"]) and _akbv >= float(b["v0"]) and _akbv <= float(b["v1"]):
+					over_btn = b
+					board = _piece_mouse_is_over
+					hit_key = ep + ":" + str(idx)
+					break
+		elif ep.begins_with("Hegemony/boards/Selector - Seat "):
+			if _heg_btn_layout.empty():
+				for _hgp in [ProjectSettings.globalize_path("res://../assets/Hegemony/heg_layout.json"), OS.get_executable_path().get_base_dir() + "/assets/Hegemony/heg_layout.json", OS.get_user_data_dir() + "/assets/Hegemony/heg_layout.json", "assets/Hegemony/heg_layout.json"]:
+					var _hgf = File.new()
+					if _hgf.file_exists(_hgp) and _hgf.open(_hgp, File.READ) == OK:
+						var _hgr = JSON.parse(_hgf.get_as_text())
+						_hgf.close()
+						if _hgr.error == OK and _hgr.result is Dictionary:
+							_heg_btn_layout = _hgr.result
+							break
+			var _rgbsz: Vector3 = _piece_mouse_is_over.get_size()
+			var _rglp: Vector3 = _piece_mouse_is_over.global_transform.affine_inverse().xform(_cursor_position)
+			var _rgbu: float = clamp(0.5 + _rglp.x / max(_rgbsz.x, 0.1), 0.0, 1.0)
+			var _rgbv: float = clamp(0.5 + _rglp.z / max(_rgbsz.z, 0.1), 0.0, 1.0)
+			var _rgbtns: Array = _heg_btn_layout.get("seat_plaque_buttons", [])
+			for idx in range(_rgbtns.size()):
+				var b = _rgbtns[idx]
+				if _rgbu >= float(b["u0"]) and _rgbu <= float(b["u1"]) and _rgbv >= float(b["v0"]) and _rgbv <= float(b["v1"]):
+					over_btn = b
+					board = _piece_mouse_is_over
+					hit_key = ep + ":" + str(idx)
+					break
+		elif ep.begins_with("Root/boards/Selector - "):
+			_load_root_btn_layout()
+			var bsz: Vector3 = _piece_mouse_is_over.get_size()
+			var lp: Vector3 = _piece_mouse_is_over.global_transform.affine_inverse().xform(_cursor_position)
+			var bu: float = clamp(0.5 + lp.x / max(bsz.x, 0.1), 0.0, 1.0)
+			var bv: float = clamp(0.5 + lp.z / max(bsz.z, 0.1), 0.0, 1.0)
+			var btns: Array = []
+			if ep.begins_with("Root/boards/Selector - Seat "):
+				btns = _root_btn_layout.get("seat_plaque_buttons", [])
+			elif ep == "Root/boards/Selector - Vagabond Picker":
+				btns = _root_btn_layout.get("vag_plaque_buttons", [])
+			elif ep == "Root/boards/Selector - Knaves Picker":
+				btns = _root_btn_layout.get("knaves_plaque_buttons", [])
+			elif ep == "Root/boards/Selector - Map and Setup":
+				btns = _root_btn_layout.get("setup_board_buttons", [])
+			for idx in range(btns.size()):
+				var b = btns[idx]
+				if bu >= float(b["u0"]) and bu <= float(b["u1"]) and bv >= float(b["v0"]) and bv <= float(b["v1"]):
+					over_btn = b
+					board = _piece_mouse_is_over
+					hit_key = ep + ":" + str(idx)
+					break
+
+	if not over_btn.empty() and board != null:
+		_ensure_root_btn_hl()
+		if _root_btn_hl != null:
+			if hit_key != _root_btn_last_key or not _root_btn_hl.visible:
+				_root_btn_last_key = hit_key
+				var bsz: Vector3 = board.get_size()
+				var u0 = float(over_btn["u0"]); var u1 = float(over_btn["u1"])
+				var v0 = float(over_btn["v0"]); var v1 = float(over_btn["v1"])
+				var cx = ((u0 + u1) * 0.5 - 0.5) * bsz.x
+				var cz = ((v0 + v1) * 0.5 - 0.5) * bsz.z
+				var bw = (u1 - u0) * bsz.x
+				var bh = (v1 - v0) * bsz.z
+				var local_xf = Transform(Basis().scaled(Vector3(bw, 1.0, bh)), Vector3(cx, bsz.y * 0.5 + 0.04, cz))
+				_root_btn_hl.global_transform = board.global_transform * local_xf
+				_root_btn_hl.visible = true
+				if _root_btn_hl.has_method("reset_physics_interpolation"):
+					_root_btn_hl.reset_physics_interpolation()
+		if not _root_btn_cursor_hand:
+			Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+			_root_btn_cursor_hand = true
+	else:
+		_root_btn_last_key = ""
+		if _root_btn_hl != null and is_instance_valid(_root_btn_hl) and _root_btn_hl.visible:
+			_root_btn_hl.visible = false
+		if _root_btn_cursor_hand:
+			Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+			_root_btn_cursor_hand = false
+
+func _is_corvid_plot(piece) -> bool:
+	if piece == null or not is_instance_valid(piece) or not (piece is Piece):
+		return false
+	var ep: String = str(piece.piece_entry.get("entry_path", ""))
+	return ep == "Root/pieces/Plot" or ep == "Root/pieces/Plot 2" or ep == "Root/pieces/Plot 3" or ep == "Root/pieces/Plot 4"
+
+func _corvid_plot_title(ep: String) -> String:
+	match ep:
+		"Root/pieces/Plot":
+			return "RAID"
+		"Root/pieces/Plot 2":
+			return "SNARE"
+		"Root/pieces/Plot 3":
+			return "BOMB"
+		"Root/pieces/Plot 4":
+			return "EXTORTION"
+	return "PLOT"
+
+func _is_local_corvid_owner() -> bool:
+	var tree = get_tree()
+	if tree == null:
+		return false
+	var my_id: int = tree.get_network_unique_id()
+	return root_corvid_owner_id != 0 and root_corvid_owner_id == my_id
+
+func _ensure_root_zoom_ui() -> void:
+	if _root_zoom_panel != null:
+		return
+	var cl = get_node_or_null("CanvasLayer")
+	if cl == null:
+		return
+	_root_zoom_panel = PanelContainer.new()
+	_root_zoom_panel.name = "RootZoomPreview"
+	_root_zoom_panel.visible = false
+	_root_zoom_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root_zoom_panel.anchor_left = 1.0
+	_root_zoom_panel.anchor_right = 1.0
+	_root_zoom_panel.anchor_top = 0.0
+	_root_zoom_panel.anchor_bottom = 0.0
+	_root_zoom_panel.add_stylebox_override("panel", StyleBoxEmpty.new())
+	_root_zoom_vbox = VBoxContainer.new()
+	_root_zoom_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root_zoom_panel.add_child(_root_zoom_vbox)
+	_root_zoom_label = Label.new()
+	_root_zoom_label.align = Label.ALIGN_CENTER
+	_root_zoom_label.visible = false
+	_root_zoom_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root_zoom_label.add_color_override("font_color", Color(0.98, 0.88, 1.0, 1.0))
+	_root_zoom_label.add_color_override("font_color_shadow", Color(0.10, 0.04, 0.16, 0.95))
+	_root_zoom_label.add_constant_override("shadow_offset_x", 1)
+	_root_zoom_label.add_constant_override("shadow_offset_y", 1)
+	_root_zoom_vbox.add_child(_root_zoom_label)
+	_root_zoom_rect = TextureRect.new()
+	_root_zoom_rect.expand = true
+	_root_zoom_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_root_zoom_rect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_root_zoom_rect.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_root_zoom_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root_zoom_vbox.add_child(_root_zoom_rect)
+	cl.add_child(_root_zoom_panel)
+
+func _extract_piece_preview_texture(piece: Piece, allow_back: bool = true, secret_corvid_peek: bool = false) -> Texture:
+	if piece == null:
+		return null
+	var flipped = (piece.global_transform.basis.y.y < 0.0)
+	if _is_corvid_plot(piece) and flipped:
+		if not secret_corvid_peek:
+			return null
+		# Corvid owner secret peek: show the hidden Plot front face (Surface 0)!
+		var p_meshes = piece.get_mesh_instances()
+		for mi in p_meshes:
+			if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+				var pmat = mi.get_surface_material(0)
+				if pmat == null:
+					pmat = mi.mesh.surface_get_material(0)
+				if pmat is ShaderMaterial:
+					var pst = pmat.get_shader_param("albedo_tex")
+					if pst is Texture:
+						return ResourceManager.root_get_2d_preview_texture(pst)
+				elif pmat is SpatialMaterial and pmat.albedo_texture != null:
+					return ResourceManager.root_get_2d_preview_texture(pmat.albedo_texture)
+		return null
+	if piece is Stack:
+		var plist = piece.get_pieces()
+		if plist.empty():
+			return null
+		var top_meta = plist[0] if flipped else plist[plist.size() - 1]
+		var pe: Dictionary = top_meta.get("piece_entry", {})
+		var top_flip = bool(top_meta.get("flip_y", false))
+		var showing_back = (flipped != top_flip)
+		if showing_back and not allow_back:
+			return null
+		var tp = str(pe.get("texture_path_1", "")) if showing_back else str(pe.get("texture_path", ""))
+		if not tp.empty():
+			var stex = ResourceManager.load_res(tp)
+			if stex is Texture:
+				return ResourceManager.root_get_2d_preview_texture(stex)
+		return null
+	if piece.piece_entry.has("texture_path") and piece.piece_entry["texture_path"] is String:
+		if flipped and not allow_back:
+			return null
+		var tpath: String = str(piece.piece_entry["texture_path"])
+		if flipped:
+			var back_p: String = str(piece.piece_entry.get("texture_path_1", ""))
+			if back_p.empty():
+				return null
+			tpath = back_p
+		if not tpath.empty():
+			var tex = ResourceManager.load_res(tpath)
+			if tex is Texture:
+				return ResourceManager.root_get_2d_preview_texture(tex)
+		return null
+	var meshes = piece.get_mesh_instances()
+	for mi in meshes:
+		if mi.mesh != null:
+			var scount = mi.mesh.get_surface_count()
+			var surf_idx = 1 if (flipped and scount > 1) else 0
+			var mat = mi.get_surface_material(surf_idx)
+			if mat == null:
+				mat = mi.mesh.surface_get_material(surf_idx)
+			if mat is ShaderMaterial:
+				var st = mat.get_shader_param("albedo_tex")
+				if st is Texture:
+					return ResourceManager.root_get_2d_preview_texture(st)
+			elif mat is SpatialMaterial and mat.albedo_texture != null:
+				return ResourceManager.root_get_2d_preview_texture(mat.albedo_texture)
+	return null
+
+func _update_root_zoom_preview(delta: float) -> void:
+	if _tts_hand_enabled and _tts_hover_card != null and is_instance_valid(_tts_hover_card):
+		if _root_zoom_panel != null and _root_zoom_panel.visible:
+			_root_zoom_panel.visible = false
+		_root_zoom_last_piece = null
+		return
+	if _piece_mouse_is_over != _root_hover_piece:
+		_root_hover_piece = _piece_mouse_is_over
+		_root_hover_time = 0.0
+	elif _piece_mouse_is_over != null:
+		_root_hover_time += delta
+
+	var manual_zoom = Input.is_key_pressed(KEY_ALT) or Input.is_key_pressed(KEY_Z) or Input.is_key_pressed(KEY_SPACE)
+	var valid_over = (_piece_mouse_is_over != null and is_instance_valid(_piece_mouse_is_over))
+	var in_my_hand = (valid_over and _piece_mouse_is_over is Card and _piece_mouse_is_over.over_hands == [get_tree().get_network_unique_id()])
+	var _hov_ep: String = str(_piece_mouse_is_over.piece_entry.get("entry_path", "")) if valid_over else ""
+	var is_heg_aid = (valid_over and _hov_ep.begins_with("Hegemony/boards/Player Aid - "))
+	var is_heg_card = (valid_over and (_hov_ep.begins_with("Hegemony/cards/") or _hov_ep.begins_with("ArkNova/cards/")))
+	var is_card_like = (valid_over and (_piece_mouse_is_over is Card or (_piece_mouse_is_over is Stack and _piece_mouse_is_over.is_card_stack())))
+	var is_secret_plot_peek = (valid_over and _is_corvid_plot(_piece_mouse_is_over) and _piece_mouse_is_over.global_transform.basis.y.y < 0.0 and _is_local_corvid_owner() and not _is_hovering_selected and _root_hover_time >= 0.06)
+	var auto_zoom = (root_auto_zoom_cards and (is_card_like or is_heg_aid) and not in_my_hand and not _is_hovering_selected and _root_hover_time >= 0.22)
+
+	if (not manual_zoom and not auto_zoom and not is_secret_plot_peek) or not valid_over:
+		if _root_zoom_panel != null and _root_zoom_panel.visible:
+			_root_zoom_panel.visible = false
+		_root_zoom_last_piece = null
+		return
+
+	_ensure_root_zoom_ui()
+	if _root_zoom_panel == null:
+		return
+
+	if _piece_mouse_is_over != _root_zoom_last_piece or manual_zoom != _root_zoom_last_manual or not _root_zoom_panel.visible:
+		var tex = _extract_piece_preview_texture(_piece_mouse_is_over, manual_zoom, is_secret_plot_peek)
+		if tex == null:
+			_root_zoom_panel.visible = false
+			return
+		_root_zoom_last_piece = _piece_mouse_is_over
+		_root_zoom_last_manual = manual_zoom
+		_root_zoom_rect.texture = tex
+		_root_zoom_rect.material = _get_root_card_2d_mat() if is_card_like else null
+		var vp_sz = get_viewport().get_visible_rect().size
+		var tw = max(1.0, float(tex.get_width()))
+		var th = max(1.0, float(tex.get_height()))
+		var pw: float = 0.0
+		var ph: float = 0.0
+		var extra_h: float = 0.0
+		if is_secret_plot_peek:
+			var ep_plot: String = str(_piece_mouse_is_over.piece_entry.get("entry_path", ""))
+			_root_zoom_label.text = "SECRET PLOT (Corvid Only): " + _corvid_plot_title(ep_plot)
+			_root_zoom_label.visible = true
+			pw = 156.0
+			ph = 156.0
+			extra_h = 28.0
+		else:
+			_root_zoom_label.visible = false
+			if manual_zoom:
+				var max_w = min(620.0 if (is_heg_aid or is_heg_card) else 540.0, vp_sz.x * 0.46)
+				var max_h = min(580.0 if (is_heg_aid or is_heg_card) else 500.0, max(200.0, vp_sz.y - 88.0))
+				var sc = min(max_w / tw, max_h / th)
+				pw = tw * sc
+				ph = th * sc
+			elif is_heg_aid:
+				var aid_max = min(380.0, vp_sz.y * 0.44, vp_sz.x * 0.32, max(180.0, vp_sz.y - 88.0))
+				var sc_a = min(aid_max / tw, aid_max / th)
+				pw = tw * sc_a
+				ph = th * sc_a
+			elif is_heg_card:
+				var hc_h = min(310.0, vp_sz.y * 0.36, max(160.0, vp_sz.y - 88.0))
+				var hc_w = min(380.0, vp_sz.x * 0.28)
+				var sc_c = min(hc_w / tw, hc_h / th)
+				pw = tw * sc_c
+				ph = th * sc_c
+			else:
+				# Match the EXACT height & card size of Tabletop Club's native Hand Card Preview!
+				var hand_h: float = _hand_preview_rect.rect_size.y if _hand_preview_rect != null else 175.0
+				if hand_h < 60.0:
+					hand_h = 175.0
+				if tw > th:
+					# Landscape Hireling card: keep proportional area matching hand preview
+					pw = min(hand_h * 1.15, vp_sz.x * 0.24)
+					ph = pw * (th / tw)
+				else:
+					ph = hand_h
+					pw = ph * (tw / th)
+		_root_zoom_panel.margin_left = -max(pw, 210.0 if is_secret_plot_peek else pw) - 18.0
+		_root_zoom_panel.margin_right = -18.0
+		_root_zoom_panel.margin_top = 56.0
+		_root_zoom_panel.margin_bottom = 56.0 + ph + extra_h
+		_root_zoom_panel.visible = true
+
+# ==============================================================================
+# TABLETOP SIMULATOR-STYLE SCREEN-BOTTOM HAND HUD (NO GRAY BOX, ABOVE-CARD ZOOM)
+# ==============================================================================
+func _tts_get_canvas_size() -> Vector2:
+	if _tts_hand_root != null and is_instance_valid(_tts_hand_root) and _tts_hand_root.rect_size.x > 10.0 and _tts_hand_root.rect_size.y > 10.0:
+		return _tts_hand_root.rect_size
+	return get_viewport().get_visible_rect().size
+
+func _tts_get_drop_zone_h() -> float:
+	var vp: Vector2 = _tts_get_canvas_size()
+	return clamp(vp.y * 0.22, 115.0, 155.0)
+
+func _tts_get_bar_card_h() -> float:
+	var vp: Vector2 = _tts_get_canvas_size()
+	return clamp(vp.y * 0.21, 108.0, 148.0)
+
+func _tts_ensure_ui() -> void:
+	if _tts_hand_root != null and is_instance_valid(_tts_hand_root):
+		return
+	var cl = get_node_or_null("CanvasLayer")
+	if cl == null:
+		return
+	_tts_hand_root = Control.new()
+	_tts_hand_root.name = "TTSHandHUD"
+	_tts_hand_root.anchor_left = 0.0
+	_tts_hand_root.anchor_top = 0.0
+	_tts_hand_root.anchor_right = 1.0
+	_tts_hand_root.anchor_bottom = 1.0
+	_tts_hand_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cl.add_child(_tts_hand_root)
+	# Place behind PieceContextMenu & dialogs so popups always appear on top!
+	var ctx_node = cl.get_node_or_null("PieceContextMenu")
+	if ctx_node != null:
+		cl.move_child(_tts_hand_root, int(max(0, ctx_node.get_index())))
+
+	_tts_hand_cards_layer = Control.new()
+	_tts_hand_cards_layer.name = "CardsLayer"
+	_tts_hand_cards_layer.anchor_right = 1.0
+	_tts_hand_cards_layer.anchor_bottom = 1.0
+	_tts_hand_cards_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tts_hand_root.add_child(_tts_hand_cards_layer)
+
+	# Hover preview directly ABOVE the hovered hand card (no gray box, soft drop shadow only!)
+	_tts_hand_preview_shadow = Panel.new()
+	_tts_hand_preview_shadow.name = "PreviewShadow"
+	_tts_hand_preview_shadow.visible = false
+	_tts_hand_preview_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var psh = StyleBoxFlat.new()
+	psh.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	psh.shadow_color = Color(0.0, 0.0, 0.0, 0.58)
+	psh.shadow_size = 12
+	psh.shadow_offset = Vector2(0.0, 4.0)
+	psh.set_corner_radius_all(12)
+	_tts_hand_preview_shadow.add_stylebox_override("panel", psh)
+	_tts_hand_root.add_child(_tts_hand_preview_shadow)
+
+	_tts_hand_preview_rect = TextureRect.new()
+	_tts_hand_preview_rect.name = "PreviewCard"
+	_tts_hand_preview_rect.visible = false
+	_tts_hand_preview_rect.expand = true
+	_tts_hand_preview_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_tts_hand_preview_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tts_hand_preview_rect.material = _get_root_card_2d_mat()
+	_tts_hand_root.add_child(_tts_hand_preview_rect)
+
+	# Subtle floating drop indicator ONLY while dragging a card down to the bottom edge
+	_tts_drop_banner = PanelContainer.new()
+	_tts_drop_banner.name = "DropBanner"
+	_tts_drop_banner.visible = false
+	_tts_drop_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var dsb = StyleBoxFlat.new()
+	dsb.bg_color = Color(0.08, 0.11, 0.16, 0.78)
+	dsb.border_color = Color(0.95, 0.80, 0.36, 0.92)
+	dsb.set_border_width_all(2)
+	dsb.set_corner_radius_all(14)
+	dsb.content_margin_left = 18
+	dsb.content_margin_right = 18
+	dsb.content_margin_top = 6
+	dsb.content_margin_bottom = 6
+	_tts_drop_banner.add_stylebox_override("panel", dsb)
+	_tts_drop_label = Label.new()
+	_tts_drop_label.text = "Drop to add to hand"
+	_tts_drop_label.align = Label.ALIGN_CENTER
+	_tts_drop_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tts_drop_label.add_color_override("font_color", Color(1.0, 0.94, 0.74, 1.0))
+	_tts_drop_banner.add_child(_tts_drop_label)
+	_tts_hand_root.add_child(_tts_drop_banner)
+
+	# Minimal unobtrusive pill shown ONLY when the user explicitly hides hand with [H]
+	_tts_hidden_pill = Button.new()
+	_tts_hidden_pill.name = "ShowHandPill"
+	_tts_hidden_pill.visible = false
+	_tts_hidden_pill.focus_mode = Control.FOCUS_NONE
+	_tts_hidden_pill.text = "Show Hand [H]"
+	var hsb = StyleBoxFlat.new()
+	hsb.bg_color = Color(0.09, 0.11, 0.15, 0.72)
+	hsb.border_color = Color(0.82, 0.76, 0.58, 0.55)
+	hsb.set_border_width_all(1)
+	hsb.set_corner_radius_all(10)
+	hsb.content_margin_left = 12
+	hsb.content_margin_right = 12
+	hsb.content_margin_top = 4
+	hsb.content_margin_bottom = 4
+	_tts_hidden_pill.add_stylebox_override("normal", hsb)
+	var hsb_h = hsb.duplicate()
+	hsb_h.bg_color = Color(0.15, 0.18, 0.24, 0.88)
+	_tts_hidden_pill.add_stylebox_override("hover", hsb_h)
+	_tts_hidden_pill.add_stylebox_override("pressed", hsb_h)
+	_tts_hidden_pill.add_color_override("font_color", Color(0.95, 0.92, 0.84, 1.0))
+	_tts_hidden_pill.connect("pressed", self, "_on_tts_toggle_hand_visible")
+	_tts_hand_root.add_child(_tts_hidden_pill)
+
+	# Clean right-click menu for cards in the bottom hand
+	_tts_hand_ctx = PopupMenu.new()
+	_tts_hand_ctx.name = "TTSHandContextMenu"
+	_tts_hand_ctx.add_item("Play to Table", 1)
+	_tts_hand_ctx.add_item("Flip Card (F)", 2)
+	_tts_hand_ctx.add_separator()
+	_tts_hand_ctx.add_item("Sort Hand", 3)
+	_tts_hand_ctx.add_item("Hide Hand (H)", 4)
+	_tts_hand_ctx.connect("id_pressed", self, "_on_tts_hand_ctx_id_pressed")
+	cl.add_child(_tts_hand_ctx)
+
+func _on_tts_toggle_hand_visible() -> void:
+	_tts_hand_enabled = not _tts_hand_enabled
+	if not _tts_hand_enabled:
+		for c in _tts_hidden_hand_cards:
+			if is_instance_valid(c):
+				c.visible = true
+		_tts_hidden_hand_cards.clear()
+		_tts_hover_card = null
+
+func _on_tts_hand_ctx_id_pressed(id: int) -> void:
+	var room = get_parent()
+	if id == 1:
+		if _tts_ctx_card != null and is_instance_valid(_tts_ctx_card) and room != null:
+			var vp: Vector2 = _tts_get_canvas_size()
+			var wpos: Vector3 = _calculate_hover_position(vp * 0.5, 3.0)
+			_tts_exiting_names[_tts_ctx_card.name] = OS.get_ticks_msec()
+			_tts_ctx_card.visible = true
+			room.rpc_id(1, "tts_play_card_to_table", _tts_ctx_card.name, wpos, _rotation.x)
+	elif id == 2:
+		if _tts_ctx_card != null and is_instance_valid(_tts_ctx_card) and room != null:
+			room.rpc_id(1, "tts_flip_hand_card", _tts_ctx_card.name)
+	elif id == 3:
+		_tts_sort_hand_order()
+	elif id == 4:
+		_on_tts_toggle_hand_visible()
+	_tts_ctx_card = null
+
+func _tts_sort_hand_order() -> void:
+	var room = get_parent()
+	if room == null:
+		return
+	var pieces_node = room.get_node_or_null("Pieces")
+	if pieces_node == null:
+		return
+	var pairs: Array = []
+	for nm in _tts_hand_order:
+		var c = pieces_node.get_node_or_null(nm)
+		if c != null and is_instance_valid(c) and c is Card:
+			var ep: String = str(c.piece_entry.get("entry_path", nm))
+			pairs.append([ep, nm])
+	pairs.sort_custom(self, "_tts_sort_pair_cmp")
+	var new_order: Array = []
+	for pr in pairs:
+		new_order.append(pr[1])
+	_tts_hand_order = new_order
+
+func _tts_sort_pair_cmp(a, b) -> bool:
+	return str(a[0]) < str(b[0])
+
+func _tts_sort_num_cmp(a, b) -> bool:
+	return float(a[0]) < float(b[0])
+
+func _tts_get_card_texture(card: Card) -> Texture:
+	if card == null or not is_instance_valid(card):
+		return null
+	var entry: Dictionary = card.piece_entry
+	var is_back: bool = (Basis(card.hover_quat).y.y < -0.1) if card.is_hovering() else (card.transform.basis.y.y < -0.1)
+	var tkey: String = "texture_path_1" if is_back else "texture_path"
+	if not entry.has(tkey):
+		tkey = "texture_path"
+	var tpath: String = str(entry.get(tkey, ""))
+	if tpath.empty():
+		return null
+	if _tts_tex_cache.has(tpath):
+		var cached = _tts_tex_cache[tpath]
+		if cached is Texture:
+			return cached
+	var raw_tex = ResourceManager.load_res(tpath)
+	if raw_tex is Texture:
+		var prev_tex = ResourceManager.root_get_2d_preview_texture(raw_tex)
+		_tts_tex_cache[tpath] = prev_tex
+		return prev_tex
+	return null
+
+func _tts_create_card_widget(card_name: String) -> Dictionary:
+	var wrap = Control.new()
+	wrap.name = "TTSCard_" + card_name
+	wrap.mouse_filter = Control.MOUSE_FILTER_STOP
+	wrap.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+	var sh = Panel.new()
+	sh.name = "Shadow"
+	sh.anchor_right = 1.0
+	sh.anchor_bottom = 1.0
+	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sbox = StyleBoxFlat.new()
+	sbox.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	sbox.shadow_color = Color(0.0, 0.0, 0.0, 0.50)
+	sbox.shadow_size = 7
+	sbox.shadow_offset = Vector2(0.0, 3.0)
+	sbox.set_corner_radius_all(9)
+	sh.add_stylebox_override("panel", sbox)
+	wrap.add_child(sh)
+
+	var tr = TextureRect.new()
+	tr.name = "CardTex"
+	tr.anchor_right = 1.0
+	tr.anchor_bottom = 1.0
+	tr.expand = true
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.material = _get_root_card_2d_mat()
+	wrap.add_child(tr)
+
+	var hl = Panel.new()
+	hl.name = "Highlight"
+	hl.anchor_right = 1.0
+	hl.anchor_bottom = 1.0
+	hl.visible = false
+	hl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hbox = StyleBoxFlat.new()
+	hbox.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	hbox.border_color = Color(1.0, 0.87, 0.44, 0.92)
+	hbox.set_border_width_all(2)
+	hbox.set_corner_radius_all(9)
+	hl.add_stylebox_override("panel", hbox)
+	wrap.add_child(hl)
+
+	wrap.connect("mouse_entered", self, "_on_tts_card_mouse_entered", [card_name])
+	wrap.connect("mouse_exited", self, "_on_tts_card_mouse_exited", [card_name])
+	wrap.connect("gui_input", self, "_on_tts_card_gui_input", [card_name])
+	_tts_hand_cards_layer.add_child(wrap)
+
+	return {
+		"wrap": wrap,
+		"shadow": sh,
+		"tex": tr,
+		"hl": hl,
+		"lift": 0.0,
+		"cur_x": 0.0,
+		"inited": false,
+		"cx": 0.0,
+		"top_y": 0.0,
+	}
+
+func _tts_find_card_by_name(card_name: String) -> Card:
+	var room = get_parent()
+	if room == null:
+		return null
+	var pieces_node = room.get_node_or_null("Pieces")
+	if pieces_node == null:
+		return null
+	var n = pieces_node.get_node_or_null(card_name)
+	if n != null and is_instance_valid(n) and n is Card:
+		return n
+	return null
+
+func _on_tts_card_mouse_entered(card_name: String) -> void:
+	if _tts_drag_active or _tts_drag_started_3d or _is_hovering_selected:
+		return
+	var c: Card = _tts_find_card_by_name(card_name)
+	if c != null:
+		_tts_hover_card = c
+
+func _on_tts_card_mouse_exited(card_name: String) -> void:
+	if _tts_hover_card != null and is_instance_valid(_tts_hover_card) and _tts_hover_card.name == card_name:
+		_tts_hover_card = null
+
+func _on_tts_card_gui_input(event: InputEvent, card_name: String) -> void:
+	# If this press already promoted into a live 3D drag, forward motion & release straight to MouseGrab!
+	if _tts_drag_started_3d:
+		if event is InputEventMouseMotion:
+			_on_moving(event.speed.length_squared())
+			return
+		if event is InputEventMouseButton and event.button_index == BUTTON_LEFT and not event.is_pressed():
+			_tts_drag_started_3d = false
+			_tts_drag_active = false
+			_tts_drag_card = null
+			_tts_drag_widget_name = ""
+			if _is_hovering_selected:
+				var fwd: InputEventMouseButton = event.duplicate()
+				fwd.position = get_viewport().get_mouse_position()
+				_on_MouseGrab_gui_input(fwd)
+			return
+
+	if event is InputEventMouseButton:
+		var ctrl = event.command if OS.get_name() == "OSX" else event.control
+		if event.button_index == BUTTON_WHEEL_UP or event.button_index == BUTTON_WHEEL_DOWN:
+			if event.is_pressed():
+				var d = 1.0 if event.button_index == BUTTON_WHEEL_DOWN else -1.0
+				var alt = event.control if OS.get_name() == "OSX" else event.alt
+				_on_scroll(d, ctrl, alt)
+			return
+		if event.button_index == BUTTON_LEFT:
+			if event.is_pressed():
+				var c: Card = _tts_find_card_by_name(card_name)
+				if c != null:
+					_tts_drag_card = c
+					_tts_drag_widget_name = card_name
+					_tts_drag_start_pos = get_viewport().get_mouse_position()
+					_tts_drag_press_ms = OS.get_ticks_msec()
+					_tts_drag_reordered = false
+					_tts_drag_mouse_x = _tts_drag_start_pos.x
+					_tts_drag_active = true
+					_tts_drag_started_3d = false
+					_tts_hover_card = c
+					get_tree().set_input_as_handled()
+			else:
+				var was_active: bool = _tts_drag_active
+				var click_card: Card = _tts_drag_card
+				var mp_rel: Vector2 = get_viewport().get_mouse_position()
+				var elapsed: int = OS.get_ticks_msec() - _tts_drag_press_ms
+				var was_reordered: bool = _tts_drag_reordered
+				_tts_drag_active = false
+				_tts_drag_card = null
+				_tts_drag_widget_name = ""
+				_tts_drag_reordered = false
+				# Quick Left-Click (without dragging/reordering) -> pick card up onto cursor; Left-Click again to drop!
+				if was_active and not _tts_drag_started_3d and not was_reordered and click_card != null and is_instance_valid(click_card):
+					if elapsed < 350 and mp_rel.distance_to(_tts_drag_start_pos) < 8.0:
+						var room_c = get_parent()
+						if room_c != null:
+							_tts_exiting_names[click_card.name] = OS.get_ticks_msec()
+							_tts_entering_names.erase(click_card.name)
+							click_card.visible = true
+							_tts_hidden_hand_cards.erase(click_card)
+							clear_selected_pieces()
+							_hover_y_pos_base = 3.0
+							_hover_y_pos_offset = 0.0
+							var wpos_c: Vector3 = _calculate_hover_position(mp_rel, _hover_y_pos_base)
+							_tts_click_pickup_3d = true
+							_tts_hover_card = null
+							if _tts_card_widgets.has(click_card.name):
+								_tts_card_widgets[click_card.name]["wrap"].visible = false
+							room_c.rpc_id(1, "tts_take_card_from_hand", click_card.name, wpos_c, _rotation.x)
+				get_tree().set_input_as_handled()
+		elif event.button_index == BUTTON_RIGHT:
+			if event.is_pressed():
+				_tts_rmb_pressed = true
+				_tts_rmb_press_pos = get_viewport().get_mouse_position()
+				_tts_rmb_card = _tts_find_card_by_name(card_name)
+			else:
+				var was_rmb: bool = _tts_rmb_pressed
+				_tts_rmb_pressed = false
+				var mp2: Vector2 = get_viewport().get_mouse_position()
+				if was_rmb and mp2.distance_to(_tts_rmb_press_pos) < 6.0:
+					var c2: Card = _tts_rmb_card if (_tts_rmb_card != null and is_instance_valid(_tts_rmb_card)) else _tts_find_card_by_name(card_name)
+					if c2 != null and _tts_hand_ctx != null:
+						_tts_ctx_card = c2
+						var sz: Vector2 = _tts_hand_ctx.rect_size
+						if sz.x < 120.0:
+							sz = Vector2(150.0, 120.0)
+						var vp: Vector2 = _tts_get_canvas_size()
+						var pop_pos = Vector2(clamp(mp2.x, 8.0, vp.x - sz.x - 8.0), max(8.0, mp2.y - sz.y - 8.0))
+						_tts_hand_ctx.rect_position = pop_pos
+						_tts_hand_ctx.popup()
+						get_tree().set_input_as_handled()
+				_tts_rmb_card = null
+
+	elif event is InputEventMouseMotion:
+		if _tts_rmb_pressed and Input.is_action_pressed("game_rotate"):
+			_on_MouseGrab_gui_input(event)
+			return
+		if _tts_drag_active and _tts_drag_card != null and is_instance_valid(_tts_drag_card):
+			var mp: Vector2 = get_viewport().get_mouse_position()
+			_tts_drag_mouse_x = mp.x
+			var vp: Vector2 = _tts_get_canvas_size()
+			var bar_h: float = _tts_get_bar_card_h()
+			var exit_y: float = vp.y - bar_h - 18.0
+			# Dragged UPWARD out of the bottom hand bar -> immediately pull card onto 3D table under cursor!
+			if mp.y <= exit_y and mp.distance_to(_tts_drag_start_pos) > 10.0:
+				var card: Card = _tts_drag_card
+				var room = get_parent()
+				if room != null:
+					_tts_exiting_names[card.name] = OS.get_ticks_msec()
+					_tts_entering_names.erase(card.name)
+					card.visible = true
+					_tts_hidden_hand_cards.erase(card)
+					clear_selected_pieces()
+					_hover_y_pos_base = 3.0
+					_hover_y_pos_offset = 0.0
+					var wpos: Vector3 = _calculate_hover_position(mp, _hover_y_pos_base)
+					_tts_drag_active = false
+					_tts_drag_started_3d = true
+					_tts_drag_started_ms = OS.get_ticks_msec()
+					_tts_hover_card = null
+					if _tts_card_widgets.has(card.name):
+						_tts_card_widgets[card.name]["wrap"].visible = false
+					room.rpc_id(1, "tts_take_card_from_hand", card.name, wpos, _rotation.x)
+					get_tree().set_input_as_handled()
+					return
+			else:
+				# Reorder smoothly left/right inside the bottom hand bar!
+				var cur_idx: int = _tts_hand_order.find(_tts_drag_card.name)
+				if cur_idx >= 0:
+					if cur_idx > 0:
+						var left_nm: String = _tts_hand_order[cur_idx - 1]
+						if _tts_card_widgets.has(left_nm) and mp.x < float(_tts_card_widgets[left_nm]["cx"]):
+							_tts_hand_order[cur_idx] = left_nm
+							_tts_hand_order[cur_idx - 1] = _tts_drag_card.name
+							_tts_drag_reordered = true
+					if cur_idx < _tts_hand_order.size() - 1:
+						var right_nm: String = _tts_hand_order[cur_idx + 1]
+						if _tts_card_widgets.has(right_nm) and mp.x > float(_tts_card_widgets[right_nm]["cx"]):
+							_tts_hand_order[cur_idx] = right_nm
+							_tts_hand_order[cur_idx + 1] = _tts_drag_card.name
+							_tts_drag_reordered = true
+			get_tree().set_input_as_handled()
+
+func _tts_has_hovered_cards() -> bool:
+	if not _is_hovering_selected:
+		return false
+	for p in _selected_pieces:
+		if is_instance_valid(p) and (p is Card or (p is Stack and p.is_card_stack())):
+			return true
+	return false
+
+func _tts_update_hand_hud(delta: float) -> void:
+	_tts_ensure_ui()
+	if _tts_hand_root == null:
+		return
+
+	var tree = get_tree()
+	if tree == null or not tree.has_network_peer():
+		return
+	var my_id: int = tree.get_network_unique_id()
+	var room = get_parent()
+	if room == null:
+		return
+	var pieces_node = room.get_node_or_null("Pieces")
+	if pieces_node == null:
+		return
+
+	var now_ms: int = OS.get_ticks_msec()
+	for ek in _tts_exiting_names.keys():
+		if now_ms - int(_tts_exiting_names[ek]) > 400:
+			_tts_exiting_names.erase(ek)
+	for ik in _tts_entering_names.keys():
+		if now_ms - int(_tts_entering_names[ik]) > 500:
+			_tts_entering_names.erase(ik)
+
+	# If user released LMB anywhere after starting a drag (even after widget hid / lost gui_mouse_focus!), drop cleanly right away!
+	if _tts_drag_active and not Input.is_mouse_button_pressed(BUTTON_LEFT):
+		_tts_drag_active = false
+		_tts_drag_card = null
+		_tts_drag_widget_name = ""
+	if _tts_drag_started_3d and not Input.is_mouse_button_pressed(BUTTON_LEFT):
+		if _is_hovering_selected:
+			_tts_drag_started_3d = false
+			_tts_drag_active = false
+			_tts_drag_card = null
+			_tts_drag_widget_name = ""
+			var _rel_ev = InputEventMouseButton.new()
+			_rel_ev.button_index = BUTTON_LEFT
+			_rel_ev.pressed = false
+			_rel_ev.position = get_viewport().get_mouse_position()
+			_on_MouseGrab_gui_input(_rel_ev)
+			return
+		elif now_ms - _tts_drag_started_ms > 500:
+			_tts_drag_started_3d = false
+			_tts_drag_card = null
+			_tts_drag_widget_name = ""
+
+	if _tts_click_pickup_3d and not _is_hovering_selected and now_ms - _tts_drag_press_ms > 500:
+		_tts_click_pickup_3d = false
+
+	# 1. Discover every Card currently belonging to our hand
+	var active_map: Dictionary = {}
+	for ch in pieces_node.get_children():
+		if ch is Card and is_instance_valid(ch):
+			var nm: String = ch.name
+			if _tts_exiting_names.has(nm):
+				continue
+			if _is_hovering_selected and _selected_pieces.has(ch):
+				continue
+			var is_mine: bool = false
+			if ch.hover_player == my_id and not ch.is_collisions_on():
+				is_mine = true
+			elif _tts_entering_names.has(nm):
+				is_mine = true
+			if is_mine:
+				active_map[nm] = ch
+
+	# 2. Sync ordered list (preserve user's drag-reordered positions; append newly drawn cards on right)
+	var pruned: Array = []
+	for nm in _tts_hand_order:
+		if active_map.has(nm):
+			pruned.append(nm)
+	var newly_added: Array = []
+	for nm in active_map.keys():
+		if not (nm in pruned):
+			newly_added.append(active_map[nm])
+	if newly_added.size() > 1:
+		var my_hand = room.get_node_or_null("Hands/" + str(my_id))
+		if my_hand != null:
+			var h_right: Vector3 = my_hand.transform.basis.x
+			var h_org: Vector3 = my_hand.global_transform.origin
+			var keyed: Array = []
+			for nc in newly_added:
+				keyed.append([(nc.transform.origin - h_org).dot(h_right), nc.name])
+			keyed.sort_custom(self, "_tts_sort_num_cmp")
+			for kv in keyed:
+				pruned.append(kv[1])
+		else:
+			for nc in newly_added:
+				pruned.append(nc.name)
+	elif newly_added.size() == 1:
+		pruned.append(newly_added[0].name)
+	_tts_hand_order = pruned
+
+	# 3. Hide local player's 3D hand duplicates cleanly while bottom HUD is active (multiplayer still sees 3D backs!)
+	var next_hidden: Array = []
+	for prev_c in _tts_hidden_hand_cards:
+		if is_instance_valid(prev_c):
+			if not _tts_hand_enabled or not active_map.has(prev_c.name):
+				prev_c.visible = true
+	if _tts_hand_enabled:
+		for nm in _tts_hand_order:
+			var c: Card = active_map[nm]
+			if c.visible:
+				c.visible = false
+			next_hidden.append(c)
+	_tts_hidden_hand_cards = next_hidden
+
+	# 4. Handle hidden-mode toggle pill
+	var vp: Vector2 = _tts_get_canvas_size()
+	if not _tts_hand_enabled:
+		_tts_hand_cards_layer.visible = false
+		_tts_hand_preview_rect.visible = false
+		_tts_hand_preview_shadow.visible = false
+		_tts_drop_banner.visible = false
+		if _tts_hand_order.size() > 0:
+			_tts_hidden_pill.text = "Hand (%d) [H]" % _tts_hand_order.size()
+			var psize: Vector2 = _tts_hidden_pill.get_combined_minimum_size()
+			_tts_hidden_pill.rect_size = psize
+			_tts_hidden_pill.rect_position = Vector2((vp.x - psize.x) * 0.5, vp.y - psize.y - 6.0)
+			_tts_hidden_pill.visible = true
+		else:
+			_tts_hidden_pill.visible = false
+		return
+
+	_tts_hidden_pill.visible = false
+	_tts_hand_cards_layer.visible = true
+
+	# 5. Clean up removed widgets (never free an active 3D-dragged widget until mouse release!)
+	for wnm in _tts_card_widgets.keys():
+		if not active_map.has(wnm):
+			if _tts_drag_started_3d and wnm == _tts_drag_widget_name:
+				_tts_card_widgets[wnm]["wrap"].visible = false
+				continue
+			var wd: Dictionary = _tts_card_widgets[wnm]
+			if is_instance_valid(wd["wrap"]):
+				wd["wrap"].queue_free()
+			_tts_card_widgets.erase(wnm)
+
+	if _tts_hover_card != null and (not is_instance_valid(_tts_hover_card) or not active_map.has(_tts_hover_card.name)):
+		_tts_hover_card = null
+
+	# 6. Show subtle drop indicator when dragging 3D cards down to the bottom edge
+	var mp: Vector2 = get_viewport().get_mouse_position()
+	var drop_h: float = _tts_get_drop_zone_h()
+	var dragging_cards: bool = _tts_has_hovered_cards()
+	if dragging_cards and mp.y >= vp.y - drop_h:
+		var dsz: Vector2 = _tts_drop_banner.get_combined_minimum_size()
+		_tts_drop_banner.rect_size = dsz
+		_tts_drop_banner.rect_position = Vector2((vp.x - dsz.x) * 0.5, vp.y - dsz.y - 16.0)
+		_tts_drop_banner.visible = true
+	else:
+		_tts_drop_banner.visible = false
+
+	# 7. Layout every card in the bottom-center strip (NO gray box!)
+	var n: int = _tts_hand_order.size()
+	var bar_h: float = _tts_get_bar_card_h()
+	var pass_through: bool = (_is_hovering_selected or _is_dragging_camera or _is_box_selecting)
+
+	var widths: Array = []
+	var heights: Array = []
+	var total_w: float = 0.0
+	var gap: float = 8.0
+	for i in range(n):
+		var c: Card = active_map[_tts_hand_order[i]]
+		var csc: Vector3 = c.piece_entry.get("scale", Vector3(5.8, 1.0, 8.1))
+		var asp: float = clamp(csc.x / max(csc.z, 0.01), 0.45, 1.65)
+		var ch: float = bar_h
+		var cw: float = ch * asp
+		if cw > bar_h * 1.18:
+			cw = bar_h * 1.18
+			ch = cw / asp
+		widths.append(cw)
+		heights.append(ch)
+		total_w += cw
+
+	var max_span: float = vp.x * 0.68
+	var xs: Array = []
+	if n == 1:
+		xs.append((vp.x - widths[0]) * 0.5)
+	elif n > 1:
+		var full_w: float = total_w + gap * float(n - 1)
+		if full_w <= max_span:
+			var curx: float = (vp.x - full_w) * 0.5
+			for i in range(n):
+				xs.append(curx)
+				curx += widths[i] + gap
+		else:
+			var avail: float = max(40.0, max_span - widths[n - 1])
+			var step_x: float = avail / float(n - 1)
+			var span_actual: float = step_x * float(n - 1) + widths[n - 1]
+			var startx: float = (vp.x - span_actual) * 0.5
+			for i in range(n):
+				xs.append(startx + step_x * float(i))
+
+	var hov_idx: int = -1
+	var hov_cx: float = vp.x * 0.5
+	var hov_top_y: float = vp.y - bar_h
+	var hov_card: Card = null
+
+	for i in range(n):
+		var nm: String = _tts_hand_order[i]
+		var c: Card = active_map[nm]
+		if not _tts_card_widgets.has(nm):
+			_tts_card_widgets[nm] = _tts_create_card_widget(nm)
+		var wd: Dictionary = _tts_card_widgets[nm]
+		var wrap: Control = wd["wrap"]
+		wrap.visible = true
+		wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE if pass_through else Control.MOUSE_FILTER_STOP
+
+		var tex: Texture = _tts_get_card_texture(c)
+		if tex != null and wd["tex"].texture != tex:
+			wd["tex"].texture = tex
+
+		var cw: float = widths[i]
+		var ch: float = heights[i]
+		var is_dragged: bool = (_tts_drag_active and _tts_drag_card == c)
+		var is_hov: bool = (not pass_through and not _tts_drag_active and _tts_hover_card == c)
+		var target_lift: float = 22.0 if (is_hov or is_dragged) else 0.0
+		wd["lift"] = lerp(float(wd["lift"]), target_lift, clamp(18.0 * delta, 0.0, 1.0))
+
+		var target_x: float = clamp(_tts_drag_mouse_x - cw * 0.5, 16.0, vp.x - cw - 16.0) if is_dragged else xs[i]
+		if not bool(wd["inited"]):
+			wd["cur_x"] = target_x
+			wd["inited"] = true
+		else:
+			wd["cur_x"] = lerp(float(wd["cur_x"]), target_x, clamp(22.0 * delta, 0.0, 1.0))
+
+		var rest_y: float = vp.y - ch * 0.86
+		var py: float = rest_y - float(wd["lift"])
+		wrap.rect_size = Vector2(cw, ch)
+		wrap.rect_position = Vector2(float(wd["cur_x"]), py)
+		wd["cx"] = float(wd["cur_x"]) + cw * 0.5
+		wd["top_y"] = py
+		wd["hl"].visible = (is_hov or is_dragged)
+
+		_tts_hand_cards_layer.move_child(wrap, i)
+		if is_hov:
+			hov_idx = i
+			hov_cx = float(wd["cx"])
+			hov_top_y = py
+			hov_card = c
+		elif is_dragged:
+			hov_idx = i
+
+	# Raise hovered or dragged card cleanly to the front above neighbors
+	if hov_idx >= 0 and hov_idx < n:
+		var top_nm: String = _tts_hand_order[hov_idx]
+		if _tts_card_widgets.has(top_nm):
+			_tts_hand_cards_layer.move_child(_tts_card_widgets[top_nm]["wrap"], _tts_hand_cards_layer.get_child_count() - 1)
+
+	# 8. Show slightly bigger, crystal-clear preview directly ABOVE the hovered card!
+	var ctx_open: bool = (_tts_hand_ctx != null and _tts_hand_ctx.visible)
+	if hov_card != null and not pass_through and not _tts_drag_active and not ctx_open:
+		var ptex: Texture = _tts_get_card_texture(hov_card)
+		if ptex != null:
+			var csc2: Vector3 = hov_card.piece_entry.get("scale", Vector3(5.8, 1.0, 8.1))
+			var asp2: float = clamp(csc2.x / max(csc2.z, 0.01), 0.45, 1.85)
+			var zoom_held: bool = (Input.is_key_pressed(KEY_ALT) or Input.is_key_pressed(KEY_Z))
+			var prev_h: float = clamp(vp.y * 0.68, 340.0, 440.0) if zoom_held else clamp(vp.y * 0.48, 240.0, 320.0)
+			var max_pw: float = min(560.0, vp.x * 0.50) if zoom_held else min(420.0, vp.x * 0.38)
+			var prev_w: float = prev_h * asp2
+			if prev_w > max_pw:
+				prev_w = max_pw
+				prev_h = prev_w / asp2
+			var px: float = clamp(hov_cx - prev_w * 0.5, 12.0, vp.x - prev_w - 12.0)
+			var py2: float = max(12.0, hov_top_y - prev_h - 10.0)
+			_tts_hand_preview_rect.texture = ptex
+			_tts_hand_preview_rect.rect_size = Vector2(prev_w, prev_h)
+			_tts_hand_preview_rect.rect_position = Vector2(px, py2)
+			_tts_hand_preview_rect.visible = true
+			_tts_hand_preview_shadow.rect_size = Vector2(prev_w, prev_h)
+			_tts_hand_preview_shadow.rect_position = Vector2(px, py2)
+			_tts_hand_preview_shadow.visible = true
+		else:
+			_tts_hand_preview_rect.visible = false
+			_tts_hand_preview_shadow.visible = false
+	else:
+		_tts_hand_preview_rect.visible = false
+		_tts_hand_preview_shadow.visible = false
