@@ -437,6 +437,7 @@ func _import_all(_userdata) -> void:
 	for pack in catalog["packs"]:
 		var pack_catalog = catalog["packs"][pack]
 		var pack_path = pack_catalog["path"]
+		_root_check_pack_version(pack, pack_path)
 		
 		for type in pack_catalog["types"]:
 			var type_catalog = pack_catalog["types"][type]
@@ -2257,3 +2258,43 @@ func _log_warning(error: String):
 			_import_err_dict[_import_err_source] = []
 		_import_err_dict[_import_err_source].push_back(err)
 	_import_err_mutex.unlock()
+
+func _root_delete_dir_recursive(path: String) -> void:
+	var d = Directory.new()
+	if d.open(path) != OK:
+		return
+	d.list_dir_begin(true, false)
+	var fn = d.get_next()
+	while fn != "":
+		var full = path + "/" + fn
+		if d.current_is_dir():
+			_root_delete_dir_recursive(full)
+			d.remove(fn)
+		else:
+			d.remove(fn)
+		fn = d.get_next()
+	d.list_dir_end()
+
+func _root_check_pack_version(pack: String, pack_path: String) -> void:
+	var src_v = pack_path + "/.root_pack_version"
+	var f = File.new()
+	if not f.file_exists(src_v):
+		return
+	if f.open(src_v, File.READ) != OK:
+		return
+	var want_ver = f.get_as_text().strip_edges()
+	f.close()
+	var user_pack_dir = "user://assets/" + pack
+	var dst_v = user_pack_dir + "/.root_pack_version"
+	var cur_ver = ""
+	if f.file_exists(dst_v) and f.open(dst_v, File.READ) == OK:
+		cur_ver = f.get_as_text().strip_edges()
+		f.close()
+	if cur_ver != want_ver:
+		print("Root pack version changed (%s -> %s), refreshing %s..." % [cur_ver, want_ver, user_pack_dir])
+		_root_delete_dir_recursive(user_pack_dir)
+		var md = Directory.new()
+		md.make_dir_recursive(user_pack_dir)
+		if f.open(dst_v, File.WRITE) == OK:
+			f.store_string(want_ver)
+			f.close()

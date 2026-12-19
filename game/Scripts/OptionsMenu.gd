@@ -419,6 +419,7 @@ func _save_override_file(config: ConfigFile) -> void:
 	override_file.set_value("rendering", "quality/directional_shadow/size", shadow_size)
 	override_file.set_value("rendering", "quality/shadow_atlas/size", shadow_size)
 	override_file.set_value("rendering", "quality/shadows/filter_mode", shadow_filter)
+	override_file.set_value("rendering", "quality/filters/anisotropic_filter_level", 16)
 	override_file.save("user://override.cfg")
 
 # Set the current values with the given config file.

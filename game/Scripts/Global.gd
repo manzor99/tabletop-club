@@ -216,6 +216,12 @@ func _ready():
 		error_reporter = ClassDB.instance("ErrorReporter")
 	
 	_profanity_list = preload("res://Text/Profanity.tres").text.split("\n", false)
+	ProjectSettings.set_setting("rendering/quality/filters/anisotropic_filter_level", 16)
+	var _ov_cfg = ConfigFile.new()
+	_ov_cfg.load("user://override.cfg")
+	if int(_ov_cfg.get_value("rendering", "quality/filters/anisotropic_filter_level", 0)) != 16:
+		_ov_cfg.set_value("rendering", "quality/filters/anisotropic_filter_level", 16)
+		_ov_cfg.save("user://override.cfg")
 
 func _process(_delta):
 	if _loader == null:
