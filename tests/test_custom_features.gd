@@ -149,43 +149,64 @@ func _run_unit_tests() -> void:
 		"y=%s" % str(flat_down.y))
 
 	var cont_cls = load("res://Scripts/Game/Pieces/PieceContainer.gd")
-	var inf_eps = [
-		"BrassBirmingham/containers/Coin 1 Supply",
-		"Hegemony/containers/Coin 50 Supply",
-		"ArkNova/containers/Supply - Money 20",
-		"ArkNova/containers/Supply - X-Tokens",
-		"ArkNova/containers/Supply - Venom",
-	]
-	var fin_eps = [
-		"BrassBirmingham/containers/Coal Supply",
-		"Hegemony/containers/Voting Bag",
-		"ArkNova/containers/Supply - Enclosure Size 3",
-		"Root/containers/Marquise Supply",
-	]
-	var cont_ok: bool = true
-	for ep in inf_eps:
-		var c = cont_cls.new()
-		c.piece_entry = {"entry_path": ep}
-		if not _room._is_infinite_container(c):
-			cont_ok = false
-		c.free()
-	for ep in fin_eps:
-		var c = cont_cls.new()
-		c.piece_entry = {"entry_path": ep}
-		if _room._is_infinite_container(c):
-			cont_ok = false
-		c.free()
-	_check("INFINITE_CONTAINER_RULES", cont_ok, "5 infinite + 4 finite checked")
+	var c_inf = cont_cls.new()
+	c_inf.piece_entry = {"entry_path": "AnyPack/containers/Gold Supply", "unlimited": true, "single_type": true, "accept_prefix": ""}
+	var c_fin = cont_cls.new()
+	c_fin.piece_entry = {"entry_path": "AnyPack/containers/Wood Supply", "unlimited": false, "single_type": true, "accept_prefix": ""}
+	var c_bag = cont_cls.new()
+	c_bag.piece_entry = {"entry_path": "AnyPack/containers/Vote Bag", "unlimited": false, "single_type": false, "accept_prefix": "AnyPack/pieces/Vote Cube"}
+	var c_gen = cont_cls.new()
+	c_gen.piece_entry = {"entry_path": "TabletopClub/containers/Bag", "unlimited": false, "single_type": false, "accept_prefix": ""}
+	var piece_cls = load("res://Scripts/Game/Pieces/Piece.gd")
+	var p_vote = piece_cls.new()
+	p_vote.piece_entry = {"entry_path": "AnyPack/pieces/Vote Cube - Red"}
+	var p_other = piece_cls.new()
+	p_other.piece_entry = {"entry_path": "AnyPack/pieces/Worker"}
+	var cont_ok: bool = (
+		_room._is_infinite_container(c_inf)
+		and not _room._is_infinite_container(c_fin)
+		and not _room._is_infinite_container(c_bag)
+		and not _room._is_infinite_container(c_gen)
+		and c_bag.root_accepts_piece(p_vote)
+		and not c_bag.root_accepts_piece(p_other)
+		and c_gen.root_accepts_piece(p_vote)
+		and c_gen.root_accepts_piece(p_other)
+	)
+	for obj in [c_inf, c_fin, c_bag, c_gen, p_vote, p_other]:
+		obj.free()
+	_check("CONFIG_DRIVEN_CONTAINER_RULES", cont_ok, "unlimited, accept_prefix, and generic container filtering verified")
 
 	# ------------------------------------------------------------
-	# 4. All 4 Interactive Selector UIs (Load, Setup, Hit Testing, Seat Rotation)
+	# 3b. AssetDB O(1) Indexed Config Lookup & Wildcard Precedence
+	# ------------------------------------------------------------
+	var adb = get_root().get_node("AssetDB")
+	var cfg = ConfigFile.new()
+	cfg.set_value("*", "box_collider", true)
+	cfg.set_value("*", "mass", 5.0)
+	cfg.set_value("*Tile.obj", "box_collider", false)
+	cfg.set_value("Coin *", "unlimited", true)
+	cfg.set_value("Special Cube.obj", "mass", 12.0)
+	var idx = adb._build_config_index(cfg)
+	var cfg_ok: bool = (
+		adb._get_indexed_config_value(idx, "Bronze Cube.obj", "box_collider", false) == true
+		and adb._get_indexed_config_value(idx, "Ocean Tile.obj", "box_collider", true) == false
+		and adb._get_indexed_config_value(idx, "Coin 5 Supply.obj", "unlimited", false) == true
+		and adb._get_indexed_config_value(idx, "Wood Supply.obj", "unlimited", false) == false
+		and is_equal_approx(adb._get_indexed_config_value(idx, "Special Cube.obj", "mass", 1.0), 12.0)
+		and is_equal_approx(adb._get_indexed_config_value(idx, "Other.obj", "mass", 1.0), 5.0)
+	)
+	_check("ASSETDB_INDEXED_CONFIG_LOOKUP", cfg_ok, "exact, prefix, suffix, and star wildcard precedence verified")
+
+	# ------------------------------------------------------------
+	# 4. All 5 Interactive Selector UIs (Load, Setup, Hit Testing, Seat Rotation)
 	# ------------------------------------------------------------
 	_check("GAMEUI_SELECTORS_MOUNTED",
 		_gui._root_selector != null
 		and _gui._hts_selector != null
 		and _gui._heg_selector != null
-		and _gui._ark_selector != null,
-		"Root, HereToSlay, Hegemony, ArkNova selectors mounted on GameUI")
+		and _gui._ark_selector != null
+		and _gui._tm_selector != null,
+		"Root, HereToSlay, Hegemony, ArkNova, TerraformingMars selectors mounted on GameUI")
 
 	var btns = [{"action": "map", "value": "m1", "u0": 0.1, "u1": 0.4, "v0": 0.2, "v1": 0.5}]
 	var ark = _gui._ark_selector
