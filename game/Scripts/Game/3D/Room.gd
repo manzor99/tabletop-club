@@ -2043,7 +2043,7 @@ remotesync func set_table(table_entry_path: String) -> void:
 				_table_body.name = "TableBody"
 				for _tcs in _table_body.get_children():
 					if _tcs is CollisionShape and _tcs.shape != null:
-						if table_entry_path == "Root/tables/Root Table" and table_entry.has("bounding_box") and _tcs.shape is ConvexPolygonShape:
+						if table_entry.has("bounding_box") and table_entry.get("collision_mode", PieceBuilder.COLLISION_CONVEX) == PieceBuilder.COLLISION_CONVEX and _tcs.shape is ConvexPolygonShape:
 							var _tb = BoxShape.new()
 							_tb.extents = (table_entry["bounding_box"][1] - table_entry["bounding_box"][0]) * 0.5
 							_tb.margin = 0.04
@@ -2451,8 +2451,7 @@ func _extract_piece_states_type(state: Dictionary, parent: Node, new_names: bool
 					new_names)
 			if piece is PieceContainer:
 				piece.recalculate_mass()
-				var _ce_ep: String = str(piece.piece_entry.get("entry_path", ""))
-				if (_ce_ep.begins_with("Root/containers/") or _ce_ep.begins_with("BrassBirmingham/containers/") or _ce_ep.begins_with("Hegemony/containers/") or _ce_ep.begins_with("ArkNova/containers/")) and not _ce_ep.ends_with("Voting Bag"):
+				if bool(piece.piece_entry.get("single_type", false)):
 					if piece.root_allowed_entry_path.empty() and piece.get_piece_count() > 0:
 						var _fc = piece.get_node("Pieces").get_child(0)
 						if _fc is Piece and _fc.piece_entry.has("entry_path"):
@@ -3132,10 +3131,9 @@ master func request_heg_draw_starting_hand(seat_idx: int, count: int) -> void:
 		request_add_cards_to_hand(dealt, sender_id)
 
 func _is_infinite_container(container: PieceContainer) -> bool:
-	if container == null or not container.piece_entry.has("entry_path"):
+	if container == null or not (container.piece_entry is Dictionary):
 		return false
-	var ep: String = str(container.piece_entry["entry_path"])
-	return ep.begins_with("BrassBirmingham/containers/Coin ") or ep.begins_with("Hegemony/containers/Coin ") or ep.begins_with("ArkNova/containers/Supply - Money ") or ep == "ArkNova/containers/Supply - X-Tokens" or ep == "ArkNova/containers/Supply - 2x Multiplier" or ep == "ArkNova/containers/Supply - Venom" or ep == "ArkNova/containers/Supply - Constriction"
+	return bool(container.piece_entry.get("unlimited", false))
 
 func _on_container_absorbing_dropped(container: PieceContainer, piece_name: String) -> void:
 	if get_tree().is_network_server():
@@ -3214,7 +3212,7 @@ func root_spawn_stack(stack_ep: String, xform: Transform, face_down: bool = true
 				st.rpc("set_piece_order", order)
 	return sname
 
-func root_spawn_container(bag_ep: String, inner_ep: String, count: int, xform: Transform) -> String:
+func root_spawn_container(bag_ep: String, inner_ep: String, count: int, xform: Transform, lock_it: bool = false) -> String:
 	var cname: String = root_spawn_piece(bag_ep, xform, false)
 	if cname.empty():
 		return cname
@@ -3222,7 +3220,7 @@ func root_spawn_container(bag_ep: String, inner_ep: String, count: int, xform: T
 		var c = _pieces.get_node(cname)
 		if c is PieceContainer:
 			c.root_allowed_entry_path = inner_ep
-			if bag_ep.begins_with("Hegemony/containers/") or bag_ep.begins_with("ArkNova/containers/"):
+			if lock_it:
 				c.srv_lock()
 	if inner_ep.empty() or count <= 0:
 		return cname

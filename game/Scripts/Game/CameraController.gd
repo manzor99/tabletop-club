@@ -580,17 +580,26 @@ func _process(delta):
 			else:
 				_hand_preview_rect.texture = _hp_tex
 		
+		var vp_size = get_viewport().size
 		var preview_height = _hand_preview_rect.rect_size.y
-		var _hp_ep: String = str(_piece_mouse_is_over.piece_entry.get("entry_path", ""))
-		if _hp_ep.begins_with("Hegemony/cards/"):
-			preview_height = min(max(preview_height, 260.0), get_viewport().size.y * 0.34)
+		if bool(card_entry.get("large_zoom", false)):
+			preview_height = min(max(preview_height, 260.0), vp_size.y * 0.34)
 			_hand_preview_rect.rect_size.y = preview_height
+		preview_height = min(preview_height, max(120.0, vp_size.y - 32.0))
+		_hand_preview_rect.rect_size.y = preview_height
 		var card_scale = card_entry["scale"]
 		var aspect_ratio = card_scale.x / card_scale.z
-		_hand_preview_rect.rect_size.x = aspect_ratio * preview_height
+		var preview_width = aspect_ratio * preview_height
+		if preview_width > vp_size.x * 0.45:
+			preview_width = vp_size.x * 0.45
+			preview_height = preview_width / max(aspect_ratio, 0.01)
+			_hand_preview_rect.rect_size.y = preview_height
+		_hand_preview_rect.rect_size.x = preview_width
 		
 		var position = get_viewport().get_mouse_position()
 		position.y -= preview_height
+		position.x = clamp(position.x, 8.0, max(8.0, vp_size.x - preview_width - 8.0))
+		position.y = clamp(position.y, 8.0, max(8.0, vp_size.y - preview_height - 8.0))
 		_hand_preview_rect.rect_position = position
 	
 	# TODO: Only do this if the state of the camera changes.
@@ -1116,22 +1125,6 @@ func _get_cursor_scale() -> Vector2:
 # always represent the Piece class.
 # Returns: The array of inheritance of the piece.
 # piece: The piece to get the inheritance of.
-func _is_here_to_slay_table() -> bool:
-	var room = get_parent()
-	if room != null and room.has_method("get_table"):
-		var te = room.get_table()
-		if te is Dictionary and str(te.get("entry_path", "")).begins_with("HereToSlay/"):
-			return true
-	return false
-
-func _all_selected_are_dice() -> bool:
-	if _selected_pieces.empty():
-		return false
-	for p in _selected_pieces:
-		if not is_instance_valid(p) or not (p is Dice):
-			return false
-	return true
-
 func _get_piece_inheritance(piece: Piece) -> Array:
 	var inheritance = []
 	var script = piece.get_script()
@@ -1420,14 +1413,17 @@ func _popup_piece_context_menu() -> void:
 	
 	elif _inheritance_has(inheritance, "PieceContainer"):
 		if _selected_pieces.size() == 1:
-			var _c_ep: String = str(_selected_pieces[0].piece_entry.get("entry_path", ""))
-			var _is_supply_cont: bool = (_c_ep.begins_with("Root/containers/") or _c_ep.begins_with("BrassBirmingham/containers/") or _c_ep.begins_with("Hegemony/containers/") or _c_ep.begins_with("ArkNova/containers/"))
-			if not _is_supply_cont:
+			var _c_entry: Dictionary = _selected_pieces[0].piece_entry
+			var _c_unlimited: bool = bool(_c_entry.get("unlimited", false))
+			var _c_single: bool = bool(_c_entry.get("single_type", false))
+			var _c_prefix: String = str(_c_entry.get("accept_prefix", ""))
+			var _c_label: String = str(_c_entry.get("count_label", ""))
+			if not (_c_unlimited or _c_single or not _c_prefix.empty() or not _c_label.empty()):
 				_piece_context_menu.add_item(tr("Add objects..."), CONTEXT_PIECE_CONTAINER_ADD)
-			elif _c_ep.begins_with("BrassBirmingham/containers/Coin ") or _c_ep.begins_with("Hegemony/containers/Coin ") or _c_ep.begins_with("ArkNova/containers/Supply - Money ") or _c_ep == "ArkNova/containers/Supply - X-Tokens" or _c_ep == "ArkNova/containers/Supply - 2x Multiplier" or _c_ep == "ArkNova/containers/Supply - Venom" or _c_ep == "ArkNova/containers/Supply - Constriction":
+			elif _c_unlimited:
 				_piece_context_menu.add_item("Supply Remaining: Unlimited", 0)
-			elif _c_ep.ends_with("Voting Bag"):
-				_piece_context_menu.add_item("Cubes in Bag: %d" % _selected_pieces[0].get_piece_count(), 0)
+			elif not _c_label.empty():
+				_piece_context_menu.add_item("%s: %d" % [_c_label, _selected_pieces[0].get_piece_count()], 0)
 			else:
 				_piece_context_menu.add_item("Supply Remaining: %d" % _selected_pieces[0].get_piece_count(), 0)
 			_piece_context_menu.add_item(tr("Peek inside"), CONTEXT_PIECE_CONTAINER_PEEK)
@@ -1671,15 +1667,9 @@ func _set_control_hint_label() -> void:
 	if _tool == TOOL_CURSOR and (not hovering):
 		
 		if _piece_mouse_is_over:
-			if _is_here_to_slay_table() and _piece_mouse_is_over is Dice:
-				text += _set_control_hint_label_row(tr("Roll dice") if (_selected_pieces.size() > 1 and _all_selected_are_dice()) else tr("Roll die"), rmb)
-				text += _set_control_hint_label_row(tr("Object menu"), rmb, "Shift + %s")
-			else:
-				text += _set_control_hint_label_row(tr("Object menu"), rmb)
+			text += _set_control_hint_label_row(tr("Object menu"), rmb)
 		elif _cursor_on_table:
 			text += _set_control_hint_label_row(tr("Table menu"), rmb)
-	elif _tool == TOOL_CURSOR and hovering and _is_here_to_slay_table() and _all_selected_are_dice():
-		text += _set_control_hint_label_row(tr("Roll dice") if _selected_pieces.size() > 1 else tr("Roll die"), rmb)
 	
 	elif _tool == TOOL_FLICK:
 		if _flick_placing_point2:
@@ -2337,7 +2327,7 @@ func _on_MouseGrab_gui_input(event):
 					if _r_hit.has("collider") and _r_hit["collider"] is Piece:
 						var _hp: Piece = _r_hit["collider"]
 						var _root_ep: String = str(_hp.piece_entry.get("entry_path", ""))
-						if _root_ep.begins_with("Root/boards/Selector - ") or _root_ep.begins_with("HereToSlay/boards/Selector - ") or _root_ep.begins_with("Hegemony/boards/Selector - ") or _root_ep.begins_with("ArkNova/boards/Selector - "):
+						if _root_ep.begins_with("Root/boards/Selector - ") or _root_ep.begins_with("HereToSlay/boards/Selector - ") or _root_ep.begins_with("Hegemony/boards/Selector - ") or _root_ep.begins_with("ArkNova/boards/Selector - ") or _root_ep.begins_with("TerraformingMars/boards/Selector - "):
 							var _bsz: Vector3 = _hp.get_size()
 							var _lp: Vector3 = _hp.global_transform.affine_inverse().xform(_r_hit["position"])
 							var _bu: float = clamp(0.5 + _lp.x / max(_bsz.x, 0.1), 0.0, 1.0)
@@ -2486,15 +2476,11 @@ func _on_MouseGrab_gui_input(event):
 		
 		elif event.button_index == BUTTON_RIGHT:
 			if _is_hovering_selected:
-				if event.is_pressed():
-					_right_click_pos = event.position
-				elif _tool == TOOL_CURSOR and _is_here_to_slay_table() and _all_selected_are_dice() and event.position.distance_to(_right_click_pos) < 6.0:
-					set_is_hovering(false)
-					for _hd in _selected_pieces:
-						if is_instance_valid(_hd) and _hd is Dice:
-							_hd.rpc_id(1, "root_roll_in_place")
+				# TODO: Consider doing something here, like randomizing dice
+				# or shuffling stacks?
+				pass
 			else:
-				# Only bring up the context menu (or roll dice) if the mouse didn't drag
+				# Only bring up the context menu if the mouse didn't drag
 				# between the press and the release of the RMB.
 				if event.is_pressed():
 					_right_click_pos = event.position
@@ -2511,11 +2497,7 @@ func _on_MouseGrab_gui_input(event):
 				else:
 					if _tool == TOOL_CURSOR:
 						var _rmb_click: bool = (event.position.distance_to(_right_click_pos) < 6.0)
-						if _rmb_click and _is_here_to_slay_table() and _all_selected_are_dice() and (not event.shift) and (not event.control) and (not event.alt):
-							for _rd in _selected_pieces:
-								if is_instance_valid(_rd) and _rd is Dice:
-									_rd.rpc_id(1, "root_roll_in_place")
-						elif _cursor_on_table and _rmb_click:
+						if _cursor_on_table and _rmb_click:
 							if _selected_pieces.empty():
 								_popup_table_context_menu()
 								_spawn_point_position = _cursor_position
@@ -3040,6 +3022,10 @@ func _update_root_button_hover() -> void:
 			over_btn = {"u0": 0.02, "v0": 0.04, "u1": 0.98, "v1": 0.96}
 			board = _piece_mouse_is_over
 			hit_key = ep + ":full"
+		elif ep == "TerraformingMars/boards/Selector - Setup and Expansions":
+			over_btn = {"u0": 0.02, "v0": 0.04, "u1": 0.98, "v1": 0.96}
+			board = _piece_mouse_is_over
+			hit_key = ep + ":full"
 		elif ep.begins_with("ArkNova/boards/Selector - Seat "):
 			if _ark_btn_layout.empty():
 				for _akp in [ProjectSettings.globalize_path("res://../assets/ArkNova/ark_nova_layout.json"), OS.get_executable_path().get_base_dir() + "/assets/ArkNova/ark_nova_layout.json", OS.get_user_data_dir() + "/assets/ArkNova/ark_nova_layout.json", "assets/ArkNova/ark_nova_layout.json"]:
@@ -3278,12 +3264,11 @@ func _update_root_zoom_preview(delta: float) -> void:
 	var manual_zoom = Input.is_key_pressed(KEY_ALT) or Input.is_key_pressed(KEY_Z) or Input.is_key_pressed(KEY_SPACE)
 	var valid_over = (_piece_mouse_is_over != null and is_instance_valid(_piece_mouse_is_over))
 	var in_my_hand = (valid_over and _piece_mouse_is_over is Card and _piece_mouse_is_over.over_hands == [get_tree().get_network_unique_id()])
-	var _hov_ep: String = str(_piece_mouse_is_over.piece_entry.get("entry_path", "")) if valid_over else ""
-	var is_heg_aid = (valid_over and _hov_ep.begins_with("Hegemony/boards/Player Aid - "))
-	var is_heg_card = (valid_over and (_hov_ep.begins_with("Hegemony/cards/") or _hov_ep.begins_with("ArkNova/cards/")))
+	var is_auto_zoom_board = (valid_over and bool(_piece_mouse_is_over.piece_entry.get("auto_zoom", false)))
+	var is_large_card = (valid_over and bool(_piece_mouse_is_over.piece_entry.get("large_zoom", false)))
 	var is_card_like = (valid_over and (_piece_mouse_is_over is Card or (_piece_mouse_is_over is Stack and _piece_mouse_is_over.is_card_stack())))
 	var is_secret_plot_peek = (valid_over and _is_corvid_plot(_piece_mouse_is_over) and _piece_mouse_is_over.global_transform.basis.y.y < 0.0 and _is_local_corvid_owner() and not _is_hovering_selected and _root_hover_time >= 0.06)
-	var auto_zoom = (root_auto_zoom_cards and (is_card_like or is_heg_aid) and not in_my_hand and not _is_hovering_selected and _root_hover_time >= 0.22)
+	var auto_zoom = (root_auto_zoom_cards and (is_card_like or is_auto_zoom_board) and not in_my_hand and not _is_hovering_selected and _root_hover_time >= 0.22)
 
 	if (not manual_zoom and not auto_zoom and not is_secret_plot_peek) or not valid_over:
 		if _root_zoom_panel != null and _root_zoom_panel.visible:
@@ -3320,34 +3305,41 @@ func _update_root_zoom_preview(delta: float) -> void:
 		else:
 			_root_zoom_label.visible = false
 			if manual_zoom:
-				var max_w = min(620.0 if (is_heg_aid or is_heg_card) else 540.0, vp_sz.x * 0.46)
-				var max_h = min(580.0 if (is_heg_aid or is_heg_card) else 500.0, max(200.0, vp_sz.y - 88.0))
+				var max_w = min(620.0, vp_sz.x * 0.46)
+				var max_h = min(580.0, max(200.0, vp_sz.y - 88.0))
 				var sc = min(max_w / tw, max_h / th)
 				pw = tw * sc
 				ph = th * sc
-			elif is_heg_aid:
+			elif is_auto_zoom_board:
 				var aid_max = min(380.0, vp_sz.y * 0.44, vp_sz.x * 0.32, max(180.0, vp_sz.y - 88.0))
 				var sc_a = min(aid_max / tw, aid_max / th)
 				pw = tw * sc_a
 				ph = th * sc_a
-			elif is_heg_card:
+			elif is_large_card:
 				var hc_h = min(310.0, vp_sz.y * 0.36, max(160.0, vp_sz.y - 88.0))
 				var hc_w = min(380.0, vp_sz.x * 0.28)
 				var sc_c = min(hc_w / tw, hc_h / th)
 				pw = tw * sc_c
 				ph = th * sc_c
 			else:
-				# Match the EXACT height & card size of Tabletop Club's native Hand Card Preview!
+				# Match Tabletop Club's native Hand Card Preview, safely clamped inside the viewport.
 				var hand_h: float = _hand_preview_rect.rect_size.y if _hand_preview_rect != null else 175.0
 				if hand_h < 60.0:
 					hand_h = 175.0
+				var max_auto_h = max(120.0, vp_sz.y - 88.0)
+				var max_auto_w = vp_sz.x * 0.32
 				if tw > th:
-					# Landscape Hireling card: keep proportional area matching hand preview
-					pw = min(hand_h * 1.15, vp_sz.x * 0.24)
+					pw = min(hand_h * 1.15, vp_sz.x * 0.24, max_auto_w)
 					ph = pw * (th / tw)
+					if ph > max_auto_h:
+						ph = max_auto_h
+						pw = ph * (tw / th)
 				else:
-					ph = hand_h
+					ph = min(hand_h, max_auto_h)
 					pw = ph * (tw / th)
+					if pw > max_auto_w:
+						pw = max_auto_w
+						ph = pw * (th / tw)
 		_root_zoom_panel.margin_left = -max(pw, 210.0 if is_secret_plot_peek else pw) - 18.0
 		_root_zoom_panel.margin_right = -18.0
 		_root_zoom_panel.margin_top = 56.0

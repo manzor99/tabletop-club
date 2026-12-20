@@ -701,7 +701,7 @@ func _ready():
 		contact_monitor = true
 		contacts_reported = 6
 	var _p_ep: String = str(piece_entry.get("entry_path", ""))
-	var _use_exact_box: bool = (_p_ep == "Root/pieces/RUIN" or _p_ep.begins_with("Root/pieces/Ruin Item - ") or _p_ep.begins_with("Root/pieces/Autumn Token") or _p_ep.begins_with("BrassBirmingham/pieces/") or _p_ep.begins_with("HereToSlay/pieces/") or _p_ep.begins_with("Hegemony/pieces/") or _p_ep.begins_with("ArkNova/pieces/"))
+	var _use_exact_box: bool = bool(piece_entry.get("box_collider", false))
 	for _cs in get_collision_shapes():
 		if _cs.shape != null:
 			if _use_exact_box and _cs.shape is ConvexPolygonShape and piece_entry.has("bounding_box"):
@@ -785,7 +785,7 @@ func _integrate_forces(state):
 			state.angular_velocity = Vector3.ZERO
 		if is_inside_tree() and get_tree().is_network_server():
 			# Prevent thin flat tokens, cards, and stacks from tunneling past tables/boards!
-			if state.linear_velocity.y < -8.0 and not self.has_method("get_face_value") and (self.has_method("is_collisions_on") or self.has_method("is_card_stack") or get_size().y < 0.6 or str(piece_entry.get("entry_path", "")).begins_with("BrassBirmingham/pieces/") or str(piece_entry.get("entry_path", "")).begins_with("HereToSlay/pieces/") or str(piece_entry.get("entry_path", "")).begins_with("Hegemony/pieces/") or str(piece_entry.get("entry_path", "")).begins_with("ArkNova/pieces/")):
+			if state.linear_velocity.y < -8.0 and not self.has_method("get_face_value") and (self.has_method("is_collisions_on") or self.has_method("is_card_stack") or get_size().y < 2.5):
 				state.linear_velocity.y = -8.0
 			if (self.has_method("is_collisions_on") or self.has_method("is_card_stack")) and not is_locked():
 				var _is_single_card: bool = self.has_method("is_collisions_on")
@@ -978,7 +978,7 @@ func _on_tree_entered() -> void:
 
 func _root_sync_board_collider_depth(use_deep: bool) -> void:
 	var ep: String = str(piece_entry.get("entry_path", ""))
-	if (not ep.begins_with("Root/boards/") and not ep.begins_with("BrassBirmingham/boards/") and not ep.begins_with("HereToSlay/boards/") and not ep.begins_with("Hegemony/boards/") and not ep.begins_with("ArkNova/boards/")) or not piece_entry.has("bounding_box"):
+	if not ("/boards/" in ep) or not piece_entry.has("bounding_box") or piece_entry.get("collision_mode", PieceBuilder.COLLISION_CONVEX) != PieceBuilder.COLLISION_CONVEX:
 		return
 	var cshapes: Array = get_collision_shapes()
 	if cshapes.size() != 1:

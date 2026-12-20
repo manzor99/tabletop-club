@@ -112,7 +112,7 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 	_adjust_centre_of_mass(piece, piece_entry)
 	var _ep_str: String = str(piece_entry.get("entry_path", ""))
 	var _pb_brass_cyl: bool = false
-	var _pb_exact_box: bool = (_ep_str == "Root/pieces/RUIN" or _ep_str.begins_with("Root/pieces/Ruin Item - ") or _ep_str.begins_with("Root/pieces/Autumn Token") or _ep_str.begins_with("BrassBirmingham/pieces/") or _ep_str.begins_with("HereToSlay/pieces/") or _ep_str.begins_with("Hegemony/pieces/"))
+	var _pb_exact_box: bool = bool(piece_entry.get("box_collider", false))
 	for _pcs in piece.get_collision_shapes():
 		if _pcs.shape != null:
 			if _pb_exact_box and _pcs.shape is ConvexPolygonShape and piece_entry.has("bounding_box"):
@@ -143,7 +143,7 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 				_pcs.shape = _dbx
 			elif "margin" in _pcs.shape:
 				_pcs.shape.margin = 0.012
-	if piece is PieceContainer and (_ep_str.begins_with("Root/containers/") or _ep_str.begins_with("BrassBirmingham/containers/") or _ep_str.begins_with("Hegemony/containers/")) and piece_entry.has("bounding_box"):
+	if piece is PieceContainer and piece_entry.has("bounding_box"):
 		var _cmin: Vector3 = piece_entry["bounding_box"][0]
 		var _cmax: Vector3 = piece_entry["bounding_box"][1]
 		var _csz: Vector3 = _cmax - _cmin
@@ -155,13 +155,13 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 		_area.monitorable = false
 		var _acs = CollisionShape.new()
 		var _abox = BoxShape.new()
-		var _ch: float = max(_csz.y + 2.4, 3.6)
+		var _ch: float = max(_csz.y + 4.5, 6.0)
 		_abox.extents = Vector3(max(_csz.x * 0.5 + 0.65, 1.45), _ch * 0.5, max(_csz.z * 0.5 + 0.65, 1.45))
 		_acs.shape = _abox
 		_acs.transform.origin = Vector3(0.0, _ch * 0.5 - _csz.y * 0.5, 0.0)
 		_area.add_child(_acs)
 		piece.add_child(_area)
-	if (_ep_str.begins_with("Root/boards/") or _ep_str.begins_with("BrassBirmingham/boards/") or _ep_str.begins_with("HereToSlay/boards/") or _ep_str.begins_with("Hegemony/boards/")) and piece_entry.has("bounding_box"):
+	if ("/boards/" in _ep_str) and piece_entry.has("bounding_box") and piece_entry.get("collision_mode", COLLISION_CONVEX) == COLLISION_CONVEX:
 		var bb_min: Vector3 = piece_entry["bounding_box"][0]
 		var bb_max: Vector3 = piece_entry["bounding_box"][1]
 		var bsz: Vector3 = bb_max - bb_min
@@ -295,10 +295,9 @@ func build_table(table_entry: Dictionary) -> RigidBody:
 	table.set_meta("table_entry", table_entry)
 	
 	_adjust_centre_of_mass(table, table_entry, true)
-	var _t_ep: String = str(table_entry.get("entry_path", ""))
 	for _tcs in table.get_children():
 		if _tcs is CollisionShape and _tcs.shape != null:
-			if (_t_ep == "Root/tables/Root Table" or _t_ep == "BrassBirmingham/tables/Brass Table" or _t_ep == "HereToSlay/tables/Here to Slay Table" or _t_ep == "Hegemony/tables/Hegemony Table") and table_entry.has("bounding_box") and _tcs.shape is ConvexPolygonShape:
+			if table_entry.has("bounding_box") and table_entry.get("collision_mode", COLLISION_CONVEX) == COLLISION_CONVEX and _tcs.shape is ConvexPolygonShape:
 				var _tb = BoxShape.new()
 				_tb.extents = (table_entry["bounding_box"][1] - table_entry["bounding_box"][0]) * 0.5
 				_tb.margin = 0.04

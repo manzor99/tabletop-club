@@ -42,7 +42,7 @@ func add_piece(piece: Piece) -> void:
 	piece.transform.origin = Vector3(9999, 9999, 9999)
 	piece.mode = MODE_STATIC
 	
-	if root_allowed_entry_path.empty() and piece.piece_entry.has("entry_path"):
+	if bool(piece_entry.get("single_type", false)) and root_allowed_entry_path.empty() and piece.piece_entry.has("entry_path"):
 		root_allowed_entry_path = str(piece.piece_entry["entry_path"])
 	_pieces.add_child(piece)
 	mass += piece.mass
@@ -138,6 +138,7 @@ func remove_piece(piece_name: String) -> Piece:
 		piece.transform.origin = new_origin
 		
 		piece.mode = MODE_RIGID
+		piece.set_meta("_root_released_from_container_msec", OS.get_ticks_msec())
 		
 		return piece
 	
@@ -171,21 +172,27 @@ func _physics_process(_delta):
 		if _catch_area is Area:
 			var _now_ms: int = OS.get_ticks_msec()
 			var _csz: Vector3 = get_size()
+			var _drop_window_ms: int = 5000
+			var _rx: float = max(_csz.x * 0.55, 1.0)
+			var _rz: float = max(_csz.z * 0.55, 1.0)
+			var _min_dy: float = -_csz.y * 0.6
+			var _max_dy: float = _csz.y + 4.0
 			for body in _catch_area.get_overlapping_bodies():
 				if body is Piece and root_accepts_piece(body):
-					if body.is_hovering():
-						if (_now_ms - body.hover_start_time) > 450:
-							var _d: Vector3 = body.transform.origin - transform.origin
-							var _rx: float = max(_csz.x * 0.65, 1.35)
-							var _rz: float = max(_csz.z * 0.65, 1.35)
-							if abs(_d.x) <= _rx and abs(_d.z) <= _rz and _d.y <= max(_csz.y + 1.6, 2.8):
-								emit_signal("absorbing_hovered", self, body.hover_player)
-								break
-					elif not body.is_locked() and (_now_ms - body.last_drop_msec) < 5000:
-						var _bsz: Vector3 = body.get_size()
-						if _bsz.x < 8.0 and _bsz.z < 8.0:
-							emit_signal("absorbing_dropped", self, body.name)
-							break
+					# All containers across every game are drop-only (never absorb while held/hovered).
+					if body.is_hovering() or body.is_locked():
+						continue
+					if body.last_drop_msec <= 0 or (_now_ms - body.last_drop_msec) >= _drop_window_ms:
+						continue
+					var _rel_ms: int = int(body.get_meta("_root_released_from_container_msec")) if body.has_meta("_root_released_from_container_msec") else 0
+					if _rel_ms > 0 and body.last_drop_msec <= _rel_ms:
+						continue
+					var _d: Vector3 = body.transform.origin - transform.origin
+					if abs(_d.x) > _rx or abs(_d.z) > _rz or _d.y < _min_dy or _d.y > _max_dy:
+						continue
+					var _bsz: Vector3 = body.get_size()
+					if _bsz.x < 8.0 and _bsz.z < 8.0:
+						emit_signal("absorbing_dropped", self, body.name)
 
 func _integrate_forces(state):
 	if not _srv_is_locked:
@@ -219,17 +226,25 @@ func _on_body_entered(body) -> void:
 		if body is Piece:
 			if not root_accepts_piece(body):
 				return
-			if body.is_hovering():
-				emit_signal("absorbing_hovered", self, body.hover_player)
-			elif not body.has_method("add_piece") and not body.is_locked():
-				if (OS.get_ticks_msec() - body.last_drop_msec) < 4000:
-					var bsz: Vector3 = body.get_size()
-					if bsz.x < 8.0 and bsz.z < 8.0:
-						emit_signal("absorbing_dropped", self, body.name)
+			# All containers across every game require pieces to be dropped (never absorbed while held/hovered).
+			if body.is_hovering() or body.has_method("add_piece") or body.is_locked():
+				return
+			var _now_ms2: int = OS.get_ticks_msec()
+			if body.last_drop_msec <= 0 or (_now_ms2 - body.last_drop_msec) >= 5000:
+				return
+			var _rel_ms2: int = int(body.get_meta("_root_released_from_container_msec")) if body.has_meta("_root_released_from_container_msec") else 0
+			if _rel_ms2 > 0 and body.last_drop_msec <= _rel_ms2:
+				return
+			var bsz: Vector3 = body.get_size()
+			if bsz.x < 8.0 and bsz.z < 8.0:
+				emit_signal("absorbing_dropped", self, body.name)
 
 func root_accepts_piece(piece: Piece) -> bool:
 	if piece == null or piece == self or piece.has_method("add_piece"):
 		return false
+	var accept_prefix: String = str(piece_entry.get("accept_prefix", "")) if piece_entry is Dictionary else ""
+	if not accept_prefix.empty():
+		return str(piece.piece_entry.get("entry_path", "")).begins_with(accept_prefix)
 	if root_allowed_entry_path.empty():
 		return true
 	return str(piece.piece_entry.get("entry_path", "")) == root_allowed_entry_path

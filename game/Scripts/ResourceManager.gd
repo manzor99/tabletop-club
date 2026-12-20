@@ -231,9 +231,9 @@ func _root_sharpen_texture_unlocked(tex: Texture, src_path: String = "") -> Text
 		return _root_sharp_cache[tid]
 	var want_flags: int = Texture.FLAG_MIPMAPS | Texture.FLAG_FILTER | Texture.FLAG_ANISOTROPIC_FILTER | Texture.FLAG_CONVERT_TO_LINEAR
 	var check_path: String = src_path if not src_path.empty() else tex.resource_path
-	var is_root_hi_res: bool = ("/Root/boards/" in check_path) or ("/Root/cards/" in check_path)
-	# For Root cards & boards, load directly from lossless PNG/WebP on disk (bypasses lossy S3TC/ETC VRAM compression!)
-	if is_root_hi_res and (check_path.ends_with(".png") or check_path.ends_with(".webp")):
+	var is_hi_res_asset: bool = ("/boards/" in check_path) or ("/cards/" in check_path)
+	# For boards & cards in any pack, load lossless PNG/WebP directly from disk (bypasses lossy VRAM compression).
+	if is_hi_res_asset and (check_path.ends_with(".png") or check_path.ends_with(".webp")):
 		var it_hi = _root_load_lossless_unlocked(check_path)
 		if it_hi != null:
 			_root_sharp_cache[tid] = it_hi

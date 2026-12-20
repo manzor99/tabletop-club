@@ -209,7 +209,7 @@ func _spawn_class_at_seat(sid: int, cls_code: String) -> void:
 			_track_seat(sid, _room.root_spawn_piece("Hegemony/pieces/Bill Marker - Working", _make_xform(acc1_x, 0.13, mz - z_sign * (8.0 - k * 2.4))))
 		_track_seat(sid, _room.root_spawn_piece("Hegemony/pieces/Vote Tile - Working", _make_xform(acc1_x, 0.10, mz + z_sign * 2.5)))
 		_track_seat(sid, _room.root_spawn_piece("Hegemony/pieces/Demonstration Token", _make_xform(acc2_x, 0.10, mz - z_sign * 4.5)))
-		_track_seat(sid, _room.root_spawn_container("Hegemony/containers/Strike Token Supply", "Hegemony/pieces/Strike Token", 7, _make_xform(acc2_x, 0.45, mz + z_sign * 3.0)))
+		_track_seat(sid, _room.root_spawn_container("Hegemony/containers/Strike Token Supply", "Hegemony/pieces/Strike Token", 7, _make_xform(acc2_x, 0.45, mz + z_sign * 3.0), true))
 
 	elif cls_code == "mc":
 		_track_seat(sid, _room.root_spawn_piece("Hegemony/boards/Player Board - Middle Class", _make_xform(mx, 0.11, mz), true))
@@ -269,7 +269,7 @@ func _spawn_class_at_seat(sid: int, cls_code: String) -> void:
 			_track_seat(sid, _room.root_spawn_piece("Hegemony/pieces/Bill Marker - Capitalist", _make_xform(acc1_x, 0.13, mz - z_sign * (8.0 - k * 2.4))))
 		_track_seat(sid, _room.root_spawn_piece("Hegemony/pieces/Vote Tile - Capitalist", _make_xform(acc1_x, 0.10, mz + z_sign * 2.5)))
 		_track_seat(sid, _room.root_spawn_piece("Hegemony/boards/Free Trade Zone", _make_xform(acc2_x, 0.10, mz - z_sign * 8.5)))
-		_track_seat(sid, _room.root_spawn_container("Hegemony/containers/Machinery Token Supply", "Hegemony/pieces/Machinery Token", 6, _make_xform(acc2_x, 0.45, mz)))
+		_track_seat(sid, _room.root_spawn_container("Hegemony/containers/Machinery Token Supply", "Hegemony/pieces/Machinery Token", 6, _make_xform(acc2_x, 0.45, mz), true))
 		for k in range(6):
 			_track_seat(sid, _room.root_spawn_piece("Hegemony/boards/Storage Tile", _make_xform(acc2_x, 0.10 + k * 0.168, mz + z_sign * 7.5)))
 
@@ -299,9 +299,9 @@ func _spawn_class_at_seat(sid: int, cls_code: String) -> void:
 		_track_seat(sid, _room.root_spawn_piece("Hegemony/pieces/Vote Tile - State", _make_xform(acc1_x, 0.10, mz + z_sign * 2.5)))
 		_track_seat(sid, _room.root_spawn_piece("Hegemony/boards/Public Service - Healthcare", _make_xform(acc2_x, 0.10, mz - z_sign * 5.0)))
 		_track_seat(sid, _room.root_spawn_piece("Hegemony/boards/Public Service - Education", _make_xform(acc2_x, 0.10, mz - z_sign * 1.0)))
-		_track_seat(sid, _room.root_spawn_container("Hegemony/containers/Legitimacy Token - Working Supply", "Hegemony/pieces/Legitimacy Token - Working", 6, _make_xform(mx + 10.0, 0.45, market_z)))
-		_track_seat(sid, _room.root_spawn_container("Hegemony/containers/Legitimacy Token - Middle Supply", "Hegemony/pieces/Legitimacy Token - Middle", 6, _make_xform(mx + 14.0, 0.45, market_z)))
-		_track_seat(sid, _room.root_spawn_container("Hegemony/containers/Legitimacy Token - Capitalist Supply", "Hegemony/pieces/Legitimacy Token - Capitalist", 6, _make_xform(mx + 18.0, 0.45, market_z)))
+		_track_seat(sid, _room.root_spawn_container("Hegemony/containers/Legitimacy Token - Working Supply", "Hegemony/pieces/Legitimacy Token - Working", 6, _make_xform(mx + 10.0, 0.45, market_z), true))
+		_track_seat(sid, _room.root_spawn_container("Hegemony/containers/Legitimacy Token - Middle Supply", "Hegemony/pieces/Legitimacy Token - Middle", 6, _make_xform(mx + 14.0, 0.45, market_z), true))
+		_track_seat(sid, _room.root_spawn_container("Hegemony/containers/Legitimacy Token - Capitalist Supply", "Hegemony/pieces/Legitimacy Token - Capitalist", 6, _make_xform(mx + 18.0, 0.45, market_z), true))
 
 	# Move player's Hand to this seat!
 	_room.rpc_id(1, "request_heg_claim_role", sid - 1)

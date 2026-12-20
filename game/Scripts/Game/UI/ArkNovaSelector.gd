@@ -481,7 +481,7 @@ func _spawn_seat_map(sid: int, map_dict: Dictionary) -> void:
 	# 5. Spawn Starting 25 Money (20 + 5) & Personal Cube Supply Bowl neatly on the OUTER edge of the Zoo Map!
 	var side_x: float = -19.8 if (sid == 1 or sid == 4) else 19.8
 	var c_off: Vector2 = _rot_offset(side_x, -4.5, yaw)
-	_track_seat(sid, _room.root_spawn_container("ArkNova/containers/Supply - Cubes " + col, cube_ep, 18, _make_xform(mx + c_off.x, 0.45, mz + c_off.y, yaw)))
+	_track_seat(sid, _room.root_spawn_container("ArkNova/containers/Supply - Cubes " + col, cube_ep, 18, _make_xform(mx + c_off.x, 0.45, mz + c_off.y, yaw), true))
 	var m20_off: Vector2 = _rot_offset(side_x, 1.5, yaw)
 	var m5_off: Vector2 = _rot_offset(side_x, 4.2, yaw)
 	_track_seat(sid, _room.root_spawn_piece("ArkNova/pieces/Money - 20", _make_xform(mx + m20_off.x, 0.12, mz + m20_off.y, yaw), false))
@@ -742,8 +742,8 @@ func _on_apply_setup() -> void:
 	# 9. Marine Worlds extra components (Aquariums, 4 MW Buildings, 20 Alternate Action Cards Draft Deck)
 	if use_mw:
 		var aq_pos: Array = _layout.get("mw_aquarium_pos", [[13.5, -19.5], [21.5, -19.5]])
-		_track_center(_room.root_spawn_container("ArkNova/containers/Supply - Small Aquarium", "ArkNova/pieces/Special - Small Aquarium", 4, _make_xform(float(aq_pos[0][0]), 0.45, float(aq_pos[0][1]))))
-		_track_center(_room.root_spawn_container("ArkNova/containers/Supply - Large Aquarium", "ArkNova/pieces/Special - Large Aquarium", 4, _make_xform(float(aq_pos[1][0]), 0.45, float(aq_pos[1][1]))))
+		_track_center(_room.root_spawn_container("ArkNova/containers/Supply - Small Aquarium", "ArkNova/pieces/Special - Small Aquarium", 4, _make_xform(float(aq_pos[0][0]), 0.45, float(aq_pos[0][1])), true))
+		_track_center(_room.root_spawn_container("ArkNova/containers/Supply - Large Aquarium", "ArkNova/pieces/Special - Large Aquarium", 4, _make_xform(float(aq_pos[1][0]), 0.45, float(aq_pos[1][1])), true))
 
 		var b_orig = _layout.get("mw_buildings_origin", [52.0, 44.0])
 		var mw_bldgs: Array = pcs.get("mw_sponsor_buildings", [])
