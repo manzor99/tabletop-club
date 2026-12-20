@@ -118,7 +118,7 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 			if _pb_exact_box and _pcs.shape is ConvexPolygonShape and piece_entry.has("bounding_box"):
 				var _prbx = BoxShape.new()
 				_prbx.extents = (piece_entry["bounding_box"][1] - piece_entry["bounding_box"][0]) * 0.5
-				_prbx.margin = min(0.04, _prbx.extents.y * 0.35)
+				_prbx.margin = min(0.015, max(0.004, _prbx.extents.y * 0.12))
 				_pcs.shape = _prbx
 			elif _pb_brass_cyl and _pcs.shape is ConvexPolygonShape and piece_entry.has("bounding_box"):
 				var _bc_sz: Vector3 = piece_entry["bounding_box"][1] - piece_entry["bounding_box"][0]
@@ -133,7 +133,7 @@ func build_piece(piece_entry: Dictionary, extra_nodes: bool = true) -> Piece:
 				for _cmi in piece.get_mesh_instances():
 					_cmi.scale.y = 0.02
 			elif _pcs.shape is BoxShape:
-				_pcs.shape.margin = min(0.04, _pcs.shape.extents.y * 0.5)
+				_pcs.shape.margin = min(0.015, max(0.004, _pcs.shape.extents.y * 0.12))
 			elif _ep_str.begins_with("TabletopClub/dice/d6/") and _pcs.shape is ConvexPolygonShape and piece_entry.has("bounding_box"):
 				var _dsc: Vector3 = _pcs.transform.basis.get_scale()
 				var _dsz: Vector3 = piece_entry["bounding_box"][1] - piece_entry["bounding_box"][0]

@@ -65,6 +65,7 @@ var last_drop_msec: int = 0
 var _pending_snap_active: bool = false
 var _pending_snap_xform: Transform = Transform.IDENTITY
 var _root_board_deep_mode: int = 0
+var _rest_settle_frames: int = 0
 
 var srv_retrieve_from_hell: bool = true
 
@@ -598,13 +599,38 @@ remotesync func start_hovering(player_id: int, init_pos: Vector3, offset_pos: Ve
 	
 	hover_start_time = OS.get_ticks_msec()
 	_pending_snap_active = false
+	_rest_settle_frames = 0
+	if is_inside_tree() and get_tree().is_network_server():
+		_wake_supported_above()
 	
 	sleeping = false
 	gravity_scale = 0.0
 	continuous_cd = false
+	linear_damp = -1.0
 	angular_damp = -1.0
 	collision_layer = 2
 	collision_mask = 4
+
+func _wake_supported_above() -> void:
+	var par = get_parent()
+	if par == null:
+		return
+	var my_pos: Vector3 = transform.origin
+	var my_sz: Vector3 = get_size()
+	var my_r: float = max(my_sz.x, my_sz.z) * 0.55 + 0.35
+	for sib in par.get_children():
+		if sib == self or not sib.has_method("is_hovering") or sib.is_locked() or sib.is_hovering():
+			continue
+		var sp: Vector3 = sib.transform.origin
+		if sp.y < my_pos.y - 0.15 or sp.y > my_pos.y + 12.0:
+			continue
+		var ssz: Vector3 = sib.get_size()
+		var sr: float = my_r + max(ssz.x, ssz.z) * 0.55
+		var dx: float = sp.x - my_pos.x
+		var dz: float = sp.z - my_pos.z
+		if dx * dx + dz * dz <= sr * sr:
+			sib._rest_settle_frames = 0
+			sib.sleeping = false
 
 # Called by the server to stop hovering the piece.
 remotesync func stop_hovering() -> void:
@@ -619,14 +645,17 @@ remotesync func stop_hovering() -> void:
 	collision_mask = 1
 	angular_velocity = Vector3.ZERO
 	if not self.has_method("get_face_value"):
+		linear_damp = 1.8
 		angular_damp = 10.0
 		linear_velocity.x = clamp(linear_velocity.x * 0.02, -0.8, 0.8)
 		linear_velocity.z = clamp(linear_velocity.z * 0.02, -0.8, 0.8)
 		linear_velocity.y = -2.0
 	else:
+		linear_damp = -1.0
 		linear_velocity.x = clamp(linear_velocity.x * 0.12, -6.0, 6.0)
 		linear_velocity.z = clamp(linear_velocity.z * 0.12, -6.0, 6.0)
 		linear_velocity.y = 0.0
+	_rest_settle_frames = 0
 	sleeping = false
 	
 	# The last server state will be out of date, so reset it here.
@@ -707,7 +736,7 @@ func _ready():
 			if _use_exact_box and _cs.shape is ConvexPolygonShape and piece_entry.has("bounding_box"):
 				var _rbx = BoxShape.new()
 				_rbx.extents = (piece_entry["bounding_box"][1] - piece_entry["bounding_box"][0]) * 0.5
-				_rbx.margin = min(0.04, _rbx.extents.y * 0.35)
+				_rbx.margin = min(0.015, max(0.004, _rbx.extents.y * 0.12))
 				_cs.shape = _rbx
 			elif self.has_method("is_collisions_on") and _cs.shape is BoxShape:
 				_cs.shape.extents.y = 0.035
@@ -715,7 +744,7 @@ func _ready():
 				for _mi in get_mesh_instances():
 					_mi.scale.y = 0.02
 			elif _cs.shape is BoxShape:
-				_cs.shape.margin = min(0.04, _cs.shape.extents.y * 0.5)
+				_cs.shape.margin = min(0.015, max(0.004, _cs.shape.extents.y * 0.12))
 			elif _p_ep.begins_with("TabletopClub/dice/d6/") and _cs.shape is ConvexPolygonShape and piece_entry.has("bounding_box"):
 				var _dsc: Vector3 = _cs.transform.basis.get_scale()
 				var _dsz: Vector3 = piece_entry["bounding_box"][1] - piece_entry["bounding_box"][0]
@@ -726,6 +755,7 @@ func _ready():
 			elif "margin" in _cs.shape:
 				_cs.shape.margin = 0.012
 	if not self.has_method("get_face_value"):
+		linear_damp = 1.8
 		angular_damp = 10.0
 		if physics_material_override == null:
 			var pm = PhysicsMaterial.new()
@@ -744,6 +774,10 @@ func _physics_process(_delta):
 	_new_velocity  = linear_velocity
 	
 	if is_inside_tree() and get_tree().is_network_server():
+		if not sleeping and not is_hovering() and not is_locked() and not self.has_method("get_face_value"):
+			if _rest_settle_frames >= 24:
+				sleeping = true
+				_rest_settle_frames = 0
 		if Engine.get_physics_frames() % Global.srv_num_physics_frames_per_state_update == 0:
 			if not _last_server_state_invalid:
 				if not (sleeping or is_hovering() or is_locked()):
@@ -776,10 +810,12 @@ func _integrate_forces(state):
 	# where the piece goes.
 	if is_hovering():
 		_pending_snap_active = false
+		_rest_settle_frames = 0
 		_apply_hover_to_state(state)
 	else:
 		if _pending_snap_active:
 			_pending_snap_active = false
+			_rest_settle_frames = 0
 			state.transform = _pending_snap_xform
 			state.linear_velocity = Vector3.ZERO
 			state.angular_velocity = Vector3.ZERO
@@ -862,38 +898,37 @@ func _integrate_forces(state):
 					state.transform.origin.y = _min_cy
 					if state.linear_velocity.y < 0.0:
 						state.linear_velocity.y = 0.0
-			# Tabletop planar grip & anti-jitter damping (stops cards skating & cubes shaking on cards!)
-			if not self.has_method("get_face_value") and not is_locked():
+			# Tabletop planar grip, anti-jitter damping & clean resting sleep
+			# Only damp significant motion; NEVER touch state velocities when near-rest so Bullet can sleep cleanly!
+			if not self.has_method("get_face_value") and not is_locked() and not state.sleeping:
+				var _lv: Vector3 = state.linear_velocity
+				var _av: Vector3 = state.angular_velocity
+				var _h2: float = _lv.x * _lv.x + _lv.z * _lv.z
+				var _a2: float = _av.length_squared()
 				if self.has_method("is_collisions_on"):
-					if state.get_contact_count() > 0 and abs(state.transform.basis.y.y) > 0.90 and abs(state.linear_velocity.y) < 1.5:
-						state.linear_velocity.x *= 0.45
-						state.linear_velocity.z *= 0.45
-						state.angular_velocity *= 0.45
-						var _ch2: float = state.linear_velocity.x * state.linear_velocity.x + state.linear_velocity.z * state.linear_velocity.z
-						if _ch2 < 0.25 and state.angular_velocity.length_squared() < 0.25:
-							state.linear_velocity.x = 0.0
-							state.linear_velocity.z = 0.0
-							state.angular_velocity = Vector3.ZERO
+					if state.get_contact_count() > 0 and abs(state.transform.basis.y.y) > 0.90 and abs(_lv.y) < 1.5:
+						if _h2 >= 0.04 or _a2 >= 0.04:
+							state.linear_velocity.x *= 0.45
+							state.linear_velocity.z *= 0.45
+							state.angular_velocity *= 0.45
 				elif self.has_method("is_card_stack"):
-					if state.get_contact_count() > 0 and abs(state.transform.basis.y.y) > 0.92 and abs(state.linear_velocity.y) < 1.8:
-						state.linear_velocity.x *= 0.45
-						state.linear_velocity.z *= 0.45
-						state.angular_velocity *= 0.35
-						var _sh2: float = state.linear_velocity.x * state.linear_velocity.x + state.linear_velocity.z * state.linear_velocity.z
-						if _sh2 < 0.25 and state.angular_velocity.length_squared() < 0.25:
-							state.linear_velocity.x = 0.0
-							state.linear_velocity.z = 0.0
-							state.angular_velocity = Vector3.ZERO
+					if state.get_contact_count() > 0 and abs(state.transform.basis.y.y) > 0.92 and abs(_lv.y) < 1.8:
+						if _h2 >= 0.04 or _a2 >= 0.04:
+							state.linear_velocity.x *= 0.45
+							state.linear_velocity.z *= 0.45
+							state.angular_velocity *= 0.35
 				else:
-					if abs(state.linear_velocity.y) < 1.2:
-						state.linear_velocity.x *= 0.72
-						state.linear_velocity.z *= 0.72
-						state.angular_velocity *= 0.70
-						var _ph2: float = state.linear_velocity.x * state.linear_velocity.x + state.linear_velocity.z * state.linear_velocity.z
-						if _ph2 < 0.12 and state.angular_velocity.length_squared() < 0.12 and abs(state.linear_velocity.y) < 0.25:
-							state.linear_velocity.x = 0.0
-							state.linear_velocity.z = 0.0
-							state.angular_velocity = Vector3.ZERO
+					if abs(_lv.y) < 1.2:
+						if _h2 >= 0.04 or _a2 >= 0.04:
+							state.linear_velocity.x *= 0.72
+							state.linear_velocity.z *= 0.72
+							state.angular_velocity *= 0.70
+				# Track sustained rest on a supporting surface so _physics_process can put settled stacks cleanly to sleep
+				var _has_support: bool = (state.get_contact_count() > 0) or (not contact_monitor and abs(_lv.y) < 0.05 and abs(_last_velocity.y) < 0.05)
+				if _has_support and _h2 < 0.04 and _a2 < 0.04 and abs(_lv.y) < 0.15:
+					_rest_settle_frames += 1
+				else:
+					_rest_settle_frames = 0
 			# If the piece has fallen off the table and decended into hell, recover
 			# it so the devil doesn't tickle it to death.
 			if srv_retrieve_from_hell and state.transform.origin.y < HELL_HEIGHT:

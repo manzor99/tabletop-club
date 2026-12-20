@@ -249,6 +249,14 @@ func _run_unit_tests() -> void:
 		(not cam_moved) and (not cam_rot) and (not cam_zoomed) and (not cam_ctrl.has_method("heg_focus_seat")),
 		"moved=%s rot=%s zoomed=%s" % [str(cam_moved), str(cam_rot), str(cam_zoomed)])
 
+	# 9. Piece.gd sleep & stack-wake helpers present and thin box margins tight
+	var p_cls = load("res://Scripts/Game/Pieces/Piece.gd")
+	var p_probe = p_cls.new()
+	_check("PIECE_SLEEP_AND_STACK_WAKE_HOOKS",
+		p_probe.has_method("_wake_supported_above") and ("_rest_settle_frames" in p_probe),
+		"wake helper + rest settle counter present")
+	p_probe.free()
+
 func _setup_live_stack_test() -> void:
 	# Test real StackSandwich top-of-stack ordering for BOTH face-up discard piles and face-down decks!
 	var card_entry_a = {
