@@ -162,6 +162,15 @@ var _import_err_mutex = Mutex.new()
 # Keep track of which locales we've translated to, so we don't re-parse them.
 var _tr_locales = []
 
+const ASSETDB_CACHE_VERSION = 2
+const ASSETDB_CACHE_FILENAME = "_assetdb_cache_v2.dat"
+const MAX_IMPORT_WORKERS = 8
+const MAX_SCENE_IMPORT_WORKERS = 8
+const PROGRESS_SIGNAL_INTERVAL_MSEC = 40
+
+var _geo_load_mutex = Mutex.new()
+var _last_signal_msec = 0
+
 # Clear the AssetDB.
 func clear_db() -> void:
 	_db_mutex.lock()
@@ -428,18 +437,98 @@ func _process(_delta):
 # Import assets from all directories.
 # _userdata: Ignored, required for it to be run by a thread.
 func _import_all(_userdata) -> void:
+	var t_all_start = OS.get_ticks_msec()
 	var catalog = _catalog_assets()
 	
-	_send_importing_file_signal(tr("Cleaning old files..."), 0, 1)
-	_remove_old_assets(catalog)
+	if _is_stop_requested():
+		return
 	
-	var files_imported = 0
+	# Step 1: Check pack versions and evaluate per-pack startup cache fingerprints.
+	var pack_fps = {}
+	var cached_packs = {}
+	var any_cache_miss = false
+	
 	for pack in catalog["packs"]:
+		if _is_stop_requested():
+			return
 		var pack_catalog = catalog["packs"][pack]
 		var pack_path = pack_catalog["path"]
 		_root_check_pack_version(pack, pack_path)
 		
+		var fp = _compute_pack_fingerprint(pack, pack_catalog)
+		pack_fps[pack] = fp
+		
+		var cached_db = _try_load_pack_cache(pack, fp)
+		if not cached_db.empty():
+			cached_packs[pack] = cached_db
+		else:
+			any_cache_miss = true
+	
+	# Check if any previously imported pack directory was deleted from assets/.
+	var has_removed_pack = _has_removed_user_pack(catalog)
+	
+	# Only scan/clean old assets when something actually changed or was removed.
+	if any_cache_miss or has_removed_pack:
+		_send_importing_file_signal(tr("Cleaning old files..."), 0, 1, true)
+		_remove_old_assets(catalog)
+	
+	var files_imported_state = {
+		"count": 0,
+		"total": catalog["file_count"],
+		"mutex": Mutex.new()
+	}
+	
+	for pack in catalog["packs"]:
+		if _is_stop_requested():
+			return
+		
+		var pack_t0 = OS.get_ticks_msec()
+		var pack_catalog = catalog["packs"][pack]
+		var pack_path = pack_catalog["path"]
+		
+		# Fast path: unchanged pack loads directly from persistent cache!
+		if cached_packs.has(pack):
+			var pack_db: Dictionary = cached_packs[pack]
+			_db_mutex.lock()
+			_db[pack] = pack_db
+			_db_mutex.unlock()
+			
+			# Ensure any multi-convex PieceCache files still exist (fast check).
+			var cached_entries = 0
+			for type in pack_db:
+				var type_arr: Array = pack_db[type]
+				cached_entries += type_arr.size()
+				for entry in type_arr:
+					if PieceCache.should_cache(entry):
+						var ep: String = entry["entry_path"]
+						var pc = PieceCache.new(ep, false)
+						if not pc.exists():
+							pc.cache()
+						var tc = PieceCache.new(ep, true)
+						if not tc.exists():
+							tc.cache()
+			
+			files_imported_state["count"] += pack_catalog["file_count"]
+			_send_importing_file_signal(pack_path, files_imported_state["count"],
+				catalog["file_count"], true)
+			print("Loaded pack '%s' from cache (%d entries in %d ms)." % [
+				pack, cached_entries, OS.get_ticks_msec() - pack_t0])
+			continue
+		
+		# Cold / modified pack: parallel import across worker threads!
+		_import_err_mutex.lock()
+		var err_count_before = _count_import_errors_unlocked()
+		_import_err_mutex.unlock()
+		
+		# Clear any previous entries for this pack before re-importing.
+		_db_mutex.lock()
+		_db[pack] = {}
+		_db_mutex.unlock()
+		
 		for type in pack_catalog["types"]:
+			if _is_stop_requested():
+				return
+			
 			var type_catalog = pack_catalog["types"][type]
 			var type_path = pack_path + "/" + type
 			
@@ -454,11 +543,12 @@ func _import_all(_userdata) -> void:
 				var config_file_path = type_path + "/config.cfg"
 				var err = config_file.load(config_file_path)
 				if err == OK:
-					print("Loaded: %s" % config_file_path)
 					var md5_check = File.new()
 					new_config_md5 = md5_check.get_md5(config_file_path)
 				else:
-					_log_error("Failed to load '%s' (error %d)!" % [config_file_path, err])
+					_log_error("Failed to load '%s' (error %d)!" % [config_file_path, err], type_path)
+			
+			var cfg_index = _build_config_index(config_file)
 			
 			var old_config_md5 = "?" # if .md5 file does not exist, will differ from new.
 			var old_config_md5_file = File.new()
@@ -470,74 +560,442 @@ func _import_all(_userdata) -> void:
 					old_config_md5 = old_config_md5_file.get_line()
 					old_config_md5_file.close()
 				else:
-					_log_error("Failed to load '%s' (error %d)!" % [md5_file_path, err])
+					_log_error("Failed to load '%s' (error %d)!" % [md5_file_path, err], type_path)
 			
 			var config_changed = (new_config_md5 != old_config_md5)
 			if config_changed:
-				# The directory holding the .md5 file might not exist yet if
-				# nothing has been imported!
 				var md5_dir = Directory.new()
 				var md5_dir_path = md5_file_path.get_base_dir()
 				if not md5_dir.dir_exists(md5_dir_path):
 					var err = md5_dir.make_dir_recursive(md5_dir_path)
 					if err != OK:
-						_log_error("Failed to create directory at '%s'!" % md5_dir_path)
+						_log_error("Failed to create directory at '%s'!" % md5_dir_path, type_path)
 				
 				var err = old_config_md5_file.open(md5_file_path, File.WRITE)
 				if err == OK:
 					old_config_md5_file.store_line(new_config_md5)
 					old_config_md5_file.close()
 				else:
-					_log_error("Failed to load '%s' (error %d)!" % [md5_file_path, err])
+					_log_error("Failed to load '%s' (error %d)!" % [md5_file_path, err], type_path)
 			
-			for file in type_catalog["files"]:
-				_import_mutex.lock()
-				var stop_requested = _import_stop
-				_import_mutex.unlock()
-				
-				if stop_requested:
-					return
-				
-				var file_path = type_path + "/" + file
-				_send_importing_file_signal(file_path, files_imported,
-					catalog["file_count"])
-				
-				_import_err_mutex.lock()
-				_import_err_source = file_path
-				_import_err_mutex.unlock()
-				
-				var err = _import_asset(file_path, pack, type, config_file, config_changed)
-				if err != OK:
-					_log_error("Failed to import '%s' (error %d)!" % [file_path, err])
-				
-				files_imported += 1
+			# Ensure destination folder exists once before spawning workers.
+			var dst_dir_obj = _get_asset_dir(pack, type)
+			var dst_dir_path = dst_dir_obj.get_current_dir()
+			
+			_import_type_parallel(pack, type, type_path, dst_dir_path, type_catalog,
+				cfg_index, config_changed, files_imported_state)
+			
+			if _is_stop_requested():
+				return
 			
 			_import_err_mutex.lock()
 			_import_err_source = type_path
 			_import_err_mutex.unlock()
 			
-			_add_inheriting_assets(pack_path, pack, type)
+			if type_catalog["config_file"]:
+				_add_inheriting_assets(pack_path, pack, type, config_file)
 			
-			var type_meta = ASSET_PACK_SUBFOLDERS[type]
-			var asset_scene = type_meta["scene"]
-			
-			var is_stackable = false
-			if not asset_scene.empty():
-				var piece = load(asset_scene).instance()
-				is_stackable = piece is StackablePiece
-				piece.free()
-			
-			if is_stackable and type_catalog["stacks_file"]:
-				var stacks_file_path = type_path + "/stacks.cfg"
-				var stacks_config = ConfigFile.new()
-				var err = stacks_config.load(stacks_file_path)
-				if err == OK:
-					_import_stack_config(pack, type, stacks_config)
-					print("Loaded: %s" % stacks_file_path)
-				else:
-					_log_error("Failed to load '%s' (error %d)!" % [stacks_file_path, err])
+			if type_catalog["stacks_file"]:
+				var type_meta = ASSET_PACK_SUBFOLDERS[type]
+				var asset_scene = type_meta["scene"]
+				var is_stackable = false
+				if not asset_scene.empty():
+					var piece = load(asset_scene).instance()
+					is_stackable = piece is StackablePiece
+					piece.free()
+				if is_stackable:
+					var stacks_file_path = type_path + "/stacks.cfg"
+					var stacks_config = ConfigFile.new()
+					var err = stacks_config.load(stacks_file_path)
+					if err == OK:
+						_import_stack_config(pack, type, stacks_config)
+					else:
+						_log_error("Failed to load '%s' (error %d)!" % [stacks_file_path, err], type_path)
+		
+		# Save persistent pack cache if this pack imported cleanly with no errors.
+		_import_err_mutex.lock()
+		var err_count_after = _count_import_errors_unlocked()
+		_import_err_mutex.unlock()
+		
+		var imported_entries = 0
+		_db_mutex.lock()
+		var pack_db_out = _db.get(pack, {})
+		for t in pack_db_out:
+			imported_entries += pack_db_out[t].size()
+		if pack_db_out.empty():
+			_db.erase(pack)
+		_db_mutex.unlock()
+		
+		if err_count_after == err_count_before and not _is_stop_requested():
+			_save_pack_cache(pack, pack_fps[pack], pack_db_out)
+		
+		print("Imported pack '%s' (%d entries in %d ms)." % [
+			pack, imported_entries, OS.get_ticks_msec() - pack_t0])
 	
+	print("AssetDB import complete in %d ms (%d packs)." % [
+		OS.get_ticks_msec() - t_all_start, catalog["packs"].size()])
 	_send_completed_signal(catalog["asset_dir_exists"])
+
+func _is_stop_requested() -> bool:
+	_import_mutex.lock()
+	var stop = _import_stop
+	_import_mutex.unlock()
+	return stop
+
+func _count_import_errors_unlocked() -> int:
+	var n = 0
+	for k in _import_err_dict:
+		n += _import_err_dict[k].size()
+	return n
+
+func _get_worker_count(job_count: int, max_workers: int = MAX_IMPORT_WORKERS) -> int:
+	if job_count <= 2:
+		return 1
+	var cores = OS.get_processor_count()
+	var target = int(clamp(cores - 2, 2, max_workers))
+	return int(min(target, job_count))
+
+func _has_removed_user_pack(catalog: Dictionary) -> bool:
+	var d = Directory.new()
+	if not d.dir_exists("user://assets"):
+		return false
+	if d.open("user://assets") != OK:
+		return true
+	d.list_dir_begin(true, true)
+	var folder = d.get_next()
+	while not folder.empty():
+		if d.current_is_dir() and not catalog["packs"].has(folder):
+			d.list_dir_end()
+			return true
+		folder = d.get_next()
+	d.list_dir_end()
+	return false
+
+func _compute_pack_fingerprint(pack: String, pack_catalog: Dictionary) -> String:
+	var parts = PoolStringArray()
+	parts.append("v=%d" % ASSETDB_CACHE_VERSION)
+	var app_ver = ""
+	if ProjectSettings.has_setting("application/config/version"):
+		app_ver = str(ProjectSettings.get_setting("application/config/version"))
+	parts.append("app=%s" % app_ver)
+	var pack_path: String = pack_catalog["path"]
+	parts.append("pack=%s|path=%s" % [pack, pack_path])
+	
+	var f = File.new()
+	var rv_path = pack_path + "/.root_pack_version"
+	if f.file_exists(rv_path) and f.open(rv_path, File.READ) == OK:
+		parts.append("rv=%s" % f.get_as_text().strip_edges())
+		f.close()
+	
+	var type_keys = pack_catalog["types"].keys()
+	type_keys.sort()
+	for type in type_keys:
+		var tc = pack_catalog["types"][type]
+		var type_path = pack_path + "/" + type
+		var cfg_sig = ""
+		if tc["config_file"]:
+			cfg_sig = f.get_md5(type_path + "/config.cfg")
+		var stk_sig = ""
+		if tc["stacks_file"]:
+			stk_sig = f.get_md5(type_path + "/stacks.cfg")
+		parts.append("T:%s|c=%s|s=%s" % [type, cfg_sig, stk_sig])
+		
+		var files_sorted = tc["files"].duplicate()
+		files_sorted.sort()
+		for fn in files_sorted:
+			var mtime = f.get_modified_time(type_path + "/" + fn)
+			parts.append("%s:%d" % [fn, mtime])
+	
+	return parts.join("\n").md5_text()
+
+func _try_load_pack_cache(pack: String, expected_fp: String) -> Dictionary:
+	var cache_path = "user://assets/%s/%s" % [pack, ASSETDB_CACHE_FILENAME]
+	var f = File.new()
+	if not f.file_exists(cache_path):
+		return {}
+	if f.open(cache_path, File.READ) != OK:
+		return {}
+	var data = f.get_var(false)
+	f.close()
+	if not (data is Dictionary):
+		return {}
+	if data.get("version", -1) != ASSETDB_CACHE_VERSION:
+		return {}
+	if data.get("fingerprint", "") != expected_fp:
+		return {}
+	var pack_db = data.get("db", null)
+	if not (pack_db is Dictionary):
+		return {}
+	
+	# Verify imported files & user://.import still exist (guards against manual .import wipes).
+	var d = Directory.new()
+	var checked_import = false
+	for type in pack_db:
+		var arr = pack_db[type]
+		if not (arr is Array):
+			return {}
+		for entry in arr:
+			if not (entry is Dictionary) or entry.has("entry_names"):
+				continue
+			var sample_path = ""
+			if entry.has("texture_path") and entry["texture_path"] is String and not entry["texture_path"].empty():
+				sample_path = entry["texture_path"]
+			elif entry.has("scene_path") and entry["scene_path"] is String and entry["scene_path"].begins_with("user://"):
+				sample_path = entry["scene_path"]
+			elif entry.has("audio_path") and entry["audio_path"] is String and not entry["audio_path"].empty():
+				sample_path = entry["audio_path"]
+			if not sample_path.empty() and EXTENSIONS_TO_IMPORT.has(sample_path.get_extension()):
+				if not f.file_exists(sample_path) or not f.file_exists(sample_path + ".import"):
+					return {}
+				if not checked_import:
+					if not d.dir_exists("user://.import"):
+						return {}
+					checked_import = true
+				break
+	
+	return pack_db
+
+func _save_pack_cache(pack: String, fp: String, pack_db: Dictionary) -> void:
+	var dir = Directory.new()
+	var pack_user_dir = "user://assets/%s" % pack
+	if not dir.dir_exists(pack_user_dir):
+		dir.make_dir_recursive(pack_user_dir)
+	var cache_path = "%s/%s" % [pack_user_dir, ASSETDB_CACHE_FILENAME]
+	var f = File.new()
+	if f.open(cache_path, File.WRITE) == OK:
+		f.store_var({
+			"version": ASSETDB_CACHE_VERSION,
+			"fingerprint": fp,
+			"db": pack_db
+		}, false)
+		f.close()
+
+func _import_type_parallel(pack: String, type: String, type_path: String,
+	dst_dir_path: String, type_catalog: Dictionary, cfg_index: Dictionary,
+	config_changed: bool, progress_state: Dictionary) -> void:
+	
+	var phase1_files: Array = type_catalog["non_scene_files"]
+	var phase2_files: Array = type_catalog["scene_files"]
+	
+	# For cards, pre-import unique back_face textures ONCE so workers never race
+	# writing shared back faces or re-import the same back texture hundreds of times.
+	var back_face_results = {}
+	if type == "cards":
+		var unique_backs = {}
+		for fn in phase1_files:
+			if _get_indexed_config_value(cfg_index, fn, "ignore", false, true, type_path + "/" + fn):
+				continue
+			var bp: String = _get_indexed_config_value(cfg_index, fn, "back_face", "", true, type_path + "/" + fn)
+			if not bp.empty() and not ("/" in bp or "\\" in bp):
+				unique_backs[bp] = true
+		
+		var back_list = unique_backs.keys()
+		if not back_list.empty():
+			var b_workers = _get_worker_count(back_list.size(), MAX_IMPORT_WORKERS)
+			if b_workers <= 1:
+				var imp = _make_worker_importer()
+				for bp in back_list:
+					if _is_stop_requested():
+						return
+					var b_from = type_path + "/" + bp
+					var b_to = dst_dir_path + "/" + bp.get_file()
+					back_face_results[bp] = _import_file(b_from, b_to, imp, b_from)
+			else:
+				var b_state = {
+					"files": back_list,
+					"idx": 0,
+					"mutex": Mutex.new(),
+					"results": back_face_results,
+					"type_path": type_path,
+					"dst_dir_path": dst_dir_path
+				}
+				var b_threads = []
+				for _i in range(b_workers):
+					var th = Thread.new()
+					th.start(self, "_back_face_worker", b_state)
+					b_threads.append(th)
+				for th in b_threads:
+					th.wait_to_finish()
+	
+	var collected_entries = []
+	
+	# Phase 1: Non-scene assets (textures, .mtl, .bin, .tc, audio, etc.)
+	if not phase1_files.empty():
+		var p1_results = _run_asset_batch(phase1_files, pack, type, type_path,
+			dst_dir_path, cfg_index, config_changed, back_face_results,
+			progress_state, MAX_IMPORT_WORKERS)
+		collected_entries.append_array(p1_results)
+	
+	if _is_stop_requested():
+		return
+	
+	# Phase 2: Scene assets (.obj, .gltf, .glb, .dae) after textures & .mtl are ready.
+	if not phase2_files.empty():
+		var p2_results = _run_asset_batch(phase2_files, pack, type, type_path,
+			dst_dir_path, cfg_index, config_changed, back_face_results,
+			progress_state, MAX_SCENE_IMPORT_WORKERS)
+		collected_entries.append_array(p2_results)
+	
+	if _is_stop_requested():
+		return
+	
+	# Merge all collected entries into _db[pack][type] and sort once (O(N log N)).
+	if not collected_entries.empty():
+		var cache_jobs = []
+		_db_mutex.lock()
+		if not _db.has(pack):
+			_db[pack] = {}
+		if not _db[pack].has(type):
+			_db[pack][type] = []
+		var type_arr: Array = _db[pack][type]
+		var existing_names = {}
+		for ex in type_arr:
+			existing_names[ex["name"]] = true
+		for item in collected_entries:
+			var entry: Dictionary = item["entry"]
+			var ename: String = entry["name"]
+			if existing_names.has(ename):
+				_log_error("Cannot add %s/%s/%s to AssetDB, already exists!" % [pack, type, ename], item["source"])
+			else:
+				existing_names[ename] = true
+				type_arr.append(entry)
+				if PieceCache.should_cache(entry):
+					cache_jobs.append(item)
+		type_arr.sort_custom(self, "_order_assets")
+		_db_mutex.unlock()
+		
+		# Build multi-convex PieceCache sequentially now that _db[pack][type] is sorted.
+		for item in cache_jobs:
+			if _is_stop_requested():
+				return
+			var entry_path: String = item["entry"]["entry_path"]
+			var change_detected: bool = item["changed"]
+			var piece_cache = PieceCache.new(entry_path, false)
+			if change_detected or (not piece_cache.exists()):
+				piece_cache.cache()
+			var thumbnail_cache = PieceCache.new(entry_path, true)
+			if change_detected or (not thumbnail_cache.exists()):
+				thumbnail_cache.cache()
+
+func _make_worker_importer():
+	if ClassDB.class_exists("TabletopImporter"):
+		var inst = ClassDB.instance("TabletopImporter")
+		if inst != null:
+			return inst
+	return Global.tabletop_importer
+
+func _back_face_worker(state: Dictionary) -> void:
+	var imp = _make_worker_importer()
+	var files: Array = state["files"]
+	var m: Mutex = state["mutex"]
+	var type_path: String = state["type_path"]
+	var dst_dir_path: String = state["dst_dir_path"]
+	while true:
+		if _is_stop_requested():
+			return
+		m.lock()
+		var i: int = state["idx"]
+		state["idx"] = i + 1
+		m.unlock()
+		if i >= files.size():
+			break
+		var bp: String = files[i]
+		var b_from = type_path + "/" + bp
+		var b_to = dst_dir_path + "/" + bp.get_file()
+		var err = _import_file(b_from, b_to, imp, b_from)
+		m.lock()
+		state["results"][bp] = err
+		m.unlock()
+
+func _run_asset_batch(files: Array, pack: String, type: String, type_path: String,
+	dst_dir_path: String, cfg_index: Dictionary, config_changed: bool,
+	back_face_results: Dictionary, progress_state: Dictionary,
+	max_workers: int) -> Array:
+	
+	var worker_count = _get_worker_count(files.size(), max_workers)
+	var state = {
+		"files": files,
+		"idx": 0,
+		"mutex": Mutex.new(),
+		"pack": pack,
+		"type": type,
+		"type_path": type_path,
+		"dst_dir_path": dst_dir_path,
+		"cfg_index": cfg_index,
+		"config_changed": config_changed,
+		"back_face_results": back_face_results,
+		"progress_state": progress_state,
+		"results_by_worker": []
+	}
+	
+	if worker_count <= 1:
+		state["results_by_worker"].append([])
+		_asset_batch_worker({"state": state, "slot": 0})
+		return state["results_by_worker"][0]
+	
+	var threads = []
+	for slot in range(worker_count):
+		state["results_by_worker"].append([])
+	for slot in range(worker_count):
+		var th = Thread.new()
+		th.start(self, "_asset_batch_worker", {"state": state, "slot": slot})
+		threads.append(th)
+	for th in threads:
+		th.wait_to_finish()
+	
+	var merged = []
+	for arr in state["results_by_worker"]:
+		merged.append_array(arr)
+	return merged
+
+func _asset_batch_worker(arg: Dictionary) -> void:
+	var state: Dictionary = arg["state"]
+	var slot: int = arg["slot"]
+	var local_out: Array = state["results_by_worker"][slot]
+	var files: Array = state["files"]
+	var m: Mutex = state["mutex"]
+	var pack: String = state["pack"]
+	var type: String = state["type"]
+	var type_path: String = state["type_path"]
+	var dst_dir_path: String = state["dst_dir_path"]
+	var cfg_index: Dictionary = state["cfg_index"]
+	var config_changed: bool = state["config_changed"]
+	var back_face_results: Dictionary = state["back_face_results"]
+	var progress_state: Dictionary = state["progress_state"]
+	var prog_mutex: Mutex = progress_state["mutex"]
+	var prog_total: int = progress_state["total"]
+	
+	var imp = _make_worker_importer()
+	
+	while true:
+		if _is_stop_requested():
+			return
+		m.lock()
+		var i: int = state["idx"]
+		state["idx"] = i + 1
+		m.unlock()
+		if i >= files.size():
+			break
+		
+		var file_name: String = files[i]
+		var file_path = type_path + "/" + file_name
+		
+		var res = _import_asset_worker(file_path, dst_dir_path, pack, type,
+			cfg_index, config_changed, back_face_results, imp)
+		if res["err"] != OK:
+			_log_error("Failed to import '%s' (error %d)!" % [file_path, res["err"]], file_path)
+		elif res["has_entry"]:
+			local_out.append({
+				"entry": res["entry"],
+				"changed": res["changed"],
+				"source": file_path
+			})
+		
+		prog_mutex.lock()
+		progress_state["count"] += 1
+		var done_count: int = progress_state["count"]
+		prog_mutex.unlock()
+		_send_importing_file_signal(file_path, done_count, prog_total, false)
 
 # Add an asset entry to the database.
 # pack: The name of the pack.
@@ -569,23 +1027,25 @@ func _add_entry_to_db(pack: String, type: String, entry: Dictionary) -> void:
 	
 	if not is_duplicate:
 		type_arr.insert(index, entry)
-		print("Added: %s" % entry_path)
 	else:
 		_log_error("Cannot add %s/%s/%s to AssetDB, already exists!" % [pack, type, entry["name"]])
 	
 	_db_mutex.unlock()
 
-# Add assets to the database that inherit properties frome existing assets.
+# Add assets to the database that inherit properties from existing assets.
 # pack_path: The path to the asset pack.
 # pack_name: The name of the asset pack in the AssetDB. NOTE: This may differ
 # from the directory name!
 # type: The type of the assets to add.
-func _add_inheriting_assets(pack_path: String, pack_name: String, type: String) -> void:
+func _add_inheriting_assets(pack_path: String, pack_name: String, type: String,
+	preloaded_config: ConfigFile = null) -> void:
 	var type_path = pack_path + "/" + type
-	var config_file_path = type_path + "/config.cfg"
-	var config_file = ConfigFile.new()
-	if config_file.load(config_file_path) != OK:
-		return
+	var config_file: ConfigFile = preloaded_config
+	if config_file == null:
+		var config_file_path = type_path + "/config.cfg"
+		config_file = ConfigFile.new()
+		if config_file.load(config_file_path) != OK:
+			return
 	
 	var children = []
 	var file = File.new()
@@ -601,15 +1061,8 @@ func _add_inheriting_assets(pack_path: String, pack_name: String, type: String) 
 						child["entry_path"] = "%s/%s/%s" % [pack_name, type, section]
 						for key in config_file.get_section_keys(section):
 							if child.has(key):
-								# TODO: Check the value is the same type.
-								# TODO: Maybe separate the parsing of the
-								# config files into it's own function, so we
-								# can use it here?
 								child[key] = config_file.get_value(section, key)
 								
-								# A particular edge-case where the colour stored
-								# in the piece entry is of the Colour type, not
-								# a string, which is expected in the config file.
 								if key == "color":
 									child[key] = Color(child[key])
 									child[key].a = 1.0
@@ -619,15 +1072,11 @@ func _add_inheriting_assets(pack_path: String, pack_name: String, type: String) 
 										var face_rot = child[key][face_value]
 										child[key][face_value] = _precalculate_face_value_normal(face_rot)
 						
-						# We can't insert the new object into the DB now, since
-						# the DB needs to be sorted for us to search it
-						# efficiently, so we'll keep a list of them and add
-						# them all after, then sort the DB again.
 						children.append(child)
 					else:
-						_log_error("Parent '%s' for object '%s' does not exist!" % [parent, section])
+						_log_error("Parent '%s' for object '%s' does not exist!" % [parent, section], type_path)
 				else:
-					_log_error("Unknown object '%s' has no 'parent' key!" % section)
+					_log_error("Unknown object '%s' has no 'parent' key!" % section, type_path)
 	
 	if not children.empty():
 		for child in children:
@@ -802,30 +1251,35 @@ func _catalog_pack_dir(pack_dir: Directory) -> Dictionary:
 # Returns: A catalog of the type directory.
 # type_dir: The type directory to catalog.
 func _catalog_type_dir(type_dir: Directory) -> Dictionary:
-	print("Scanning subfolder '%s'..." % type_dir.get_current_dir())
 	var config_file = type_dir.file_exists("config.cfg")
 	var stacks_file = type_dir.file_exists("stacks.cfg")
 	
-	var files = []
+	var non_scene_files = []
+	var scene_files = []
 	type_dir.list_dir_begin(true, true)
 	
 	var file = type_dir.get_next()
 	while file:
 		if not (file == "config.cfg" or file == "stacks.cfg"):
-			if VALID_EXTENSIONS.has(file.get_extension()):
+			var ext = file.get_extension()
+			if VALID_EXTENSIONS.has(ext):
 				# Make sure that scenes are imported last, since they can
 				# depend on other files like textures and binary files.
-				if VALID_SCENE_EXTENSIONS.has(file.get_extension()):
-					files.push_back(file)
+				if VALID_SCENE_EXTENSIONS.has(ext):
+					scene_files.append(file)
 				else:
-					files.push_front(file)
+					non_scene_files.append(file)
 		
 		file = type_dir.get_next()
+	type_dir.list_dir_end()
 	
+	var files = non_scene_files + scene_files
 	return {
 		"config_file": config_file,
 		"stacks_file": stacks_file,
 		"files": files,
+		"non_scene_files": non_scene_files,
+		"scene_files": scene_files,
 		"file_count": files.size()
 	}
 
@@ -854,40 +1308,83 @@ class AssetDBSorter:
 			return true
 		return false
 
-# Get an asset's config value. It will search the config file with wildcards.
-# Wildcards can be at the beginning and/or end.
-# E.g.: *Card.png, Card*, *Card*
-# Returns: The config value. If it doesn't exist, returns default.
-# config: The config file to query.
-# query: The section to query (this is the value that is wildcarded).
-# key: The key to query.
-# default: The default value to return if the value doesn't exist.
-# force_type: Only return the value if it is the same type as default. An error
-# is thrown if the types differ, and default is returned instead.
-func _get_file_config_value(config: ConfigFile, query: String, key: String,
-	default, force_type: bool = true):
-	
-	var found_sections = ["*"]
-	
+	static func sort_wildcard_entry(a: Array, b: Array):
+		if a[0] > b[0]:
+			return true
+		return false
+
+# Pre-index a ConfigFile once per folder so per-file queries are O(1) instead of O(sections).
+func _build_config_index(config: ConfigFile) -> Dictionary:
+	var exact = {}
+	var wildcards = []
+	var star = {}
 	for section in config.get_sections():
-		if section == "*": continue
-		
-		var wildcard_at_front = section.begins_with("*")
-		var wildcard_at_end = section.ends_with("*")
-		var search_term = section.replace("*","")
-		if ((search_term == query) \
-			or (wildcard_at_front and query.ends_with(search_term)) \
-			or (wildcard_at_end and query.begins_with(search_term)) \
-			or (wildcard_at_front and wildcard_at_end and search_term in query)):
-				found_sections.append(section)
-	
-	found_sections.sort_custom(AssetDBSorter, "sort_length")
+		var kv = {}
+		for k in config.get_section_keys(section):
+			kv[k] = config.get_value(section, k)
+		if section == "*":
+			star = kv
+		else:
+			var wf = section.begins_with("*")
+			var we = section.ends_with("*")
+			if not wf and not we and not ("*" in section):
+				exact[section] = kv
+			else:
+				var term = section.replace("*", "")
+				wildcards.append([section.length(), wf, we, term, kv])
+	if wildcards.size() > 1:
+		wildcards.sort_custom(AssetDBSorter, "sort_wildcard_entry")
+	return {
+		"exact": exact,
+		"wildcards": wildcards,
+		"star": star
+	}
+
+func _get_indexed_config_value(cfg_index: Dictionary, query: String, key: String,
+	default, force_type: bool = true, err_source: String = ""):
 	
 	var value = default
-	for section in found_sections:
-		if config.has_section_key(section, key):
-			value = config.get_value(section, key, default)
-			break
+	var found = false
+	var exact_dict = cfg_index["exact"].get(query, null)
+	var wildcards: Array = cfg_index["wildcards"]
+	
+	if wildcards.empty():
+		if exact_dict != null and exact_dict.has(key):
+			value = exact_dict[key]
+			found = true
+		elif cfg_index["star"].has(key):
+			value = cfg_index["star"][key]
+			found = true
+	else:
+		var qlen = query.length()
+		var checked_exact = (exact_dict == null)
+		for w in wildcards:
+			var wlen: int = w[0]
+			if not checked_exact and wlen <= qlen:
+				checked_exact = true
+				if exact_dict.has(key):
+					value = exact_dict[key]
+					found = true
+					break
+			var wf: bool = w[1]
+			var we: bool = w[2]
+			var term: String = w[3]
+			if ((term == query) \
+				or (wf and query.ends_with(term)) \
+				or (we and query.begins_with(term)) \
+				or (wf and we and term in query)):
+				var kv: Dictionary = w[4]
+				if kv.has(key):
+					value = kv[key]
+					found = true
+					break
+		if not found and not checked_exact:
+			if exact_dict.has(key):
+				value = exact_dict[key]
+				found = true
+		if not found and cfg_index["star"].has(key):
+			value = cfg_index["star"][key]
+			found = true
 	
 	if not force_type:
 		return value
@@ -901,79 +1398,73 @@ func _get_file_config_value(config: ConfigFile, query: String, key: String,
 		return float(value)
 	else:
 		_log_error("Value of key %s for %s is incorrect type! (expected %d, got %d)" % [
-				key, query, type_default, type_value])
+				key, query, type_default, type_value], err_source)
 		return default
 
-# Import an asset. If it has already been imported before, and it's contents
-# have not changed, it is not reimported, but the piece entry is still added to
-# the database.
-# Returns: An error.
-# from: The file path of the asset.
-# pack: The name of the pack to import the asset to.
-# type: The relative file path from the pack directory.
-# config: The configuration file for the asset's directory.
-# config_changed: If true, the contents of the configuration file have changed
-# since the last import. This may impact cached files.
-func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
-	config_changed: bool) -> int:
+# Get an asset's config value (kept for compatibility).
+func _get_file_config_value(config: ConfigFile, query: String, key: String,
+	default, force_type: bool = true):
+	return _get_indexed_config_value(_build_config_index(config), query, key,
+		default, force_type)
+
+# Worker-safe asset import returning { "err": int, "has_entry": bool, "entry": Dictionary, "changed": bool }.
+func _import_asset_worker(from: String, dst_dir_path: String, pack: String,
+	type: String, cfg_index: Dictionary, config_changed: bool,
+	back_face_results: Dictionary, importer) -> Dictionary:
 	
-	var ignore: bool = _get_file_config_value(config, from.get_file(), "ignore",
-			false)
+	var file_name = from.get_file()
+	var ignore: bool = _get_indexed_config_value(cfg_index, file_name, "ignore",
+		false, true, from)
 	
 	if ignore:
-		return OK
+		return {"err": OK, "has_entry": false, "entry": {}, "changed": false}
 	
-	var dir = _get_asset_dir(pack, type)
-	var to = dir.get_current_dir() + "/" + from.get_file()
-	var import_err = _import_file(from, to)
+	var to = dst_dir_path + "/" + file_name
+	var import_err = _import_file(from, to, importer, from)
 	if not (import_err == OK or import_err == ERR_ALREADY_EXISTS):
-		return import_err
+		return {"err": import_err, "has_entry": false, "entry": {}, "changed": false}
 	
 	var type_meta = ASSET_PACK_SUBFOLDERS[type]
 	var asset_scene = type_meta["scene"]
 	var asset_type = type_meta["type"]
 	
-	# We usually deal with the config values at the end, but some assets need
-	# these values for the entry initialization.
 	var scale: Vector3
 	if type == "cards":
-		var scale_config = _get_file_config_value(config, from.get_file(),
-				"scale", Vector2.ONE, false)
+		var scale_config = _get_indexed_config_value(cfg_index, file_name,
+			"scale", Vector2.ONE, false, from)
 		if typeof(scale_config) == TYPE_VECTOR2:
 			scale = Vector3(scale_config.x, 1.0, scale_config.y)
 		elif typeof(scale_config) == TYPE_VECTOR3:
-			_log_warning("Scale for cards must be Vector2! Default height will be used instead.")
+			_log_warning("Scale for cards must be Vector2! Default height will be used instead.", from)
 			scale = scale_config
 			scale.y = 1.0
 		else:
-			_log_error("Scale for cards must be Vector2!")
+			_log_error("Scale for cards must be Vector2!", from)
 			scale = Vector3.ONE
 	else:
-		scale = _get_file_config_value(config, from.get_file(), "scale",
-				Vector3.ONE, true)
+		scale = _get_indexed_config_value(cfg_index, file_name, "scale",
+			Vector3.ONE, true, from)
 	
 	var entry = {}
+	var to_ext = to.get_extension()
 	if asset_type == ASSET_AUDIO:
-		if VALID_AUDIO_EXTENSIONS.has(to.get_extension()):
+		if VALID_AUDIO_EXTENSIONS.has(to_ext):
 			entry = { "audio_path": to }
 	elif asset_type == ASSET_SCENE:
-		if VALID_SCENE_EXTENSIONS.has(to.get_extension()):
-			# Determines the kind of collision shape that is made.
-			var collision_mode: int = _get_file_config_value(config,
-					from.get_file(), "collision_mode",
-					PieceBuilder.COLLISION_CONVEX)
+		if VALID_SCENE_EXTENSIONS.has(to_ext):
+			var collision_mode: int = _get_indexed_config_value(cfg_index,
+				file_name, "collision_mode", PieceBuilder.COLLISION_CONVEX, true, from)
 			
 			if collision_mode < PieceBuilder.COLLISION_CONVEX or collision_mode > PieceBuilder.COLLISION_CONCAVE:
-				_log_error("Collision mode is invalid!")
+				_log_error("Collision mode is invalid!", from)
 				collision_mode = PieceBuilder.COLLISION_CONVEX
 			
 			if type == "tables" and collision_mode == PieceBuilder.COLLISION_CONCAVE:
-				_log_error("Tables do not support the concave collision mode!")
+				_log_error("Tables do not support the concave collision mode!", from)
 				collision_mode = PieceBuilder.COLLISION_CONVEX
 			
-			# Determines the way in which the centre-of-mass is adjusted.
-			var com_adjust_str: String = _get_file_config_value(config,
-					from.get_file(), "com_adjust", "volume")
+			var com_adjust_str: String = _get_indexed_config_value(cfg_index,
+				file_name, "com_adjust", "volume", true, from)
 			var com_adjust: int = PieceBuilder.COM_ADJUST_VOLUME
 			
 			match com_adjust_str:
@@ -984,16 +1475,13 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 				"geometry":
 					com_adjust = PieceBuilder.COM_ADJUST_GEOMETRY
 				_:
-					_log_error("Value '%s' is invalid for property 'com_adjust'!" % com_adjust_str)
+					_log_error("Value '%s' is invalid for property 'com_adjust'!" % com_adjust_str, from)
 			
-			# If the file has been imported before, check that the custom scene
-			# has a cached geometry data file (.geo), so we do not have to go
-			# and calculate the metadata again.
 			var geo_file_path = to + ".box"
 			var geo_file = File.new()
 			var file_was_read = false
 			
-			var avg_point: Vector3        = Vector3.ZERO
+			var avg_point: Vector3 = Vector3.ZERO
 			var bounding_box_min: Vector3 = Vector3.ZERO
 			var bounding_box_max: Vector3 = Vector3.ZERO
 			
@@ -1002,22 +1490,22 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 				if err == OK:
 					var data: Array = geo_file.get_var()
 					geo_file.close()
-					
 					if data.size() == 3:
 						avg_point = data[0]
 						bounding_box_min = data[1]
 						bounding_box_max = data[2]
-						
 						file_was_read = true
 					else:
-						_log_error("Geometry data in '%s' is not length 3!" % geo_file_path)
+						_log_error("Geometry data in '%s' is not length 3!" % geo_file_path, from)
 				else:
-					_log_error("Failed to open '%s'! (error: %d)" % [geo_file_path, err])
+					_log_error("Failed to open '%s'! (error: %d)" % [geo_file_path, err], from)
 			
 			if not file_was_read:
+				_geo_load_mutex.lock()
 				var custom_scene = load(to).instance()
 				var geo_data = _calculate_geometry_metadata(custom_scene)
 				custom_scene.free()
+				_geo_load_mutex.unlock()
 				
 				bounding_box_max = geo_data.box_max
 				bounding_box_min = geo_data.box_min
@@ -1025,14 +1513,11 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 				
 				var err = geo_file.open(geo_file_path, File.WRITE)
 				if err == OK:
-					geo_file.store_var([ avg_point, bounding_box_min,
-						bounding_box_max ])
+					geo_file.store_var([ avg_point, bounding_box_min, bounding_box_max ])
 					geo_file.close()
 				else:
-					_log_error("Failed to open '%s'! (error: %d)" % [geo_file_path, err])
+					_log_error("Failed to open '%s'! (error: %d)" % [geo_file_path, err], from)
 			
-			# For convenience, we'll scale the geometry data here by the scale
-			# value so we don't need to do it every time we use the data.
 			avg_point *= scale
 			bounding_box_min *= scale
 			bounding_box_max *= scale
@@ -1046,35 +1531,31 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 				"texture_path": null
 			}
 	elif asset_type == ASSET_SKYBOX:
-		if VALID_TEXTURE_EXTENSIONS.has(to.get_extension()):
+		if VALID_TEXTURE_EXTENSIONS.has(to_ext):
 			entry = { "texture_path": to }
 	elif asset_type == ASSET_TABLE:
-		if VALID_TABLE_EXTENSIONS.has(to.get_extension()):
+		if VALID_TABLE_EXTENSIONS.has(to_ext):
 			entry = { "table_path": to }
 	elif asset_type == ASSET_TEMPLATE:
-		var extension = to.get_extension()
-		if extension == "txt" or VALID_TEXTURE_EXTENSIONS.has(extension):
+		if to_ext == "txt" or VALID_TEXTURE_EXTENSIONS.has(to_ext):
 			entry = { "template_path": to }
 	elif asset_type == ASSET_TEXTURE:
-		if asset_scene and VALID_TEXTURE_EXTENSIONS.has(to.get_extension()):
+		if asset_scene and VALID_TEXTURE_EXTENSIONS.has(to_ext):
 			entry = { "scene_path": asset_scene, "texture_path": to }
 	
-	# The file is the wrong file type for this type of asset.
 	if entry.empty():
-		return OK
+		return {"err": OK, "has_entry": false, "entry": {}, "changed": false}
 	
-	entry["name"] = _get_file_config_value(config, from.get_file(), "name",
-		to.get_basename().get_file())
-	entry["desc"] = _get_file_config_value(config, from.get_file(), "desc", "")
+	entry["name"] = _get_indexed_config_value(cfg_index, file_name, "name",
+		to.get_basename().get_file(), true, from)
+	entry["desc"] = _get_indexed_config_value(cfg_index, file_name, "desc", "", true, from)
 	
-	entry["author"] = _get_file_config_value(config, from.get_file(), "author", "")
-	entry["license"] = _get_file_config_value(config, from.get_file(), "license", "")
-	entry["modified_by"] = _get_file_config_value(config, from.get_file(), "modified_by", "")
-	entry["url"] = _get_file_config_value(config, from.get_file(), "url", "")
+	entry["author"] = _get_indexed_config_value(cfg_index, file_name, "author", "", true, from)
+	entry["license"] = _get_indexed_config_value(cfg_index, file_name, "license", "", true, from)
+	entry["modified_by"] = _get_indexed_config_value(cfg_index, file_name, "modified_by", "", true, from)
+	entry["url"] = _get_indexed_config_value(cfg_index, file_name, "url", "", true, from)
 	
 	if type == "games":
-		# If there is a picture that goes with the save file, use it, as it
-		# should also be imported.
 		var check_file = File.new()
 		for ext in VALID_TEXTURE_EXTENSIONS:
 			var from_image_path = from.get_basename() + "." + ext
@@ -1083,18 +1564,18 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 				entry["texture_path"] = to_image_path
 				break
 	elif type == "music":
-		entry["main_menu"] = _get_file_config_value(config, from.get_file(),
-				"main_menu", false)
+		entry["main_menu"] = _get_indexed_config_value(cfg_index, file_name,
+			"main_menu", false, true, from)
 	elif type == "skyboxes":
-		var default: bool = _get_file_config_value(config, from.get_file(),
-				"default", false)
-		var rotation: Vector3 = _get_file_config_value(config, from.get_file(),
-				"rotation", Vector3.ZERO)
-		var strength: float = _get_file_config_value(config, from.get_file(),
-				"strength", 1.0)
+		var default: bool = _get_indexed_config_value(cfg_index, file_name,
+			"default", false, true, from)
+		var rotation: Vector3 = _get_indexed_config_value(cfg_index, file_name,
+			"rotation", Vector3.ZERO, true, from)
+		var strength: float = _get_indexed_config_value(cfg_index, file_name,
+			"strength", 1.0, true, from)
 		
 		if strength < 0.0:
-			_log_error("Skybox ambient light strength cannot be negative!")
+			_log_error("Skybox ambient light strength cannot be negative!", from)
 			strength = 1.0
 		
 		entry["default"] = default
@@ -1103,48 +1584,46 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 	elif type == "sounds":
 		pass
 	elif type == "tables":
-		# These values don't mean anything, but they are needed if we want to
-		# display the table like an object in an object preview.
 		entry["color"] = Color.white
 		entry["mass"] = 1.0
 		entry["scale"] = Vector3.ONE
 		
-		var bounce: float = _get_file_config_value(config, from.get_file(),
-				"bounce", 0.5)
+		var bounce: float = _get_indexed_config_value(cfg_index, file_name,
+			"bounce", 0.5, true, from)
 		
 		if bounce < 0.0 or bounce > 1.0:
-			_log_error("Table bounce value must be between 0.0 and 1.0!")
+			_log_error("Table bounce value must be between 0.0 and 1.0!", from)
 			bounce = 0.5
 		
-		var default: bool = _get_file_config_value(config, from.get_file(),
-				"default", false)
-		var hands: Array = _get_file_config_value(config, from.get_file(),
-				"hands", [])
+		var default: bool = _get_indexed_config_value(cfg_index, file_name,
+			"default", false, true, from)
+		var hands: Array = _get_indexed_config_value(cfg_index, file_name,
+			"hands", [], true, from)
 		
 		if hands.empty():
-			_log_warning("No hand positions have been configured!")
+			_log_warning("No hand positions have been configured!", from)
 		else:
 			for hand in hands:
 				if hand is Dictionary:
 					if hand.has("pos"):
 						if not hand["pos"] is Vector3:
-							_log_error("'pos' key in hand position is not a Vector3!")
+							_log_error("'pos' key in hand position is not a Vector3!", from)
 					else:
-						_log_error("Hand position missing 'pos' key!")
-						
+						_log_error("Hand position missing 'pos' key!", from)
+					
 					if hand.has("dir"):
 						if not (hand["dir"] is float or hand["dir"] is int):
-							_log_error("'dir' key in hand position is not a number!")
+							_log_error("'dir' key in hand position is not a number!", from)
 					else:
-						_log_error("Hand position missing 'dir' key!")
+						_log_error("Hand position missing 'dir' key!", from)
 				else:
-					_log_error("Hand position is not a dictionary!")
+					_log_error("Hand position is not a dictionary!", from)
 		
-		var paint_plane: Vector2 = _get_file_config_value(config, from.get_file(),
-				"paint_plane", 100.0 * Vector2.ONE)
+		var paint_plane: Vector2 = _get_indexed_config_value(cfg_index, file_name,
+			"paint_plane", 100.0 * Vector2.ONE, true, from)
 		
 		if paint_plane.x <= 0.0 or paint_plane.y <= 0.0:
-			_log_error("Paint plane size must be positive!")
+			_log_error("Paint plane size must be positive!", from)
 			paint_plane = 100.0 * Vector2.ONE
 		
 		entry["bounce"] = bounce
@@ -1152,10 +1631,8 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 		entry["hands"] = hands
 		entry["paint_plane"] = paint_plane
 	elif type == "templates":
-		# To avoid redundancy, we rely on _is_valid_entry to check the textbox
-		# dictionary for us.
-		var textbox_dict: Dictionary = _get_file_config_value(config,
-				from.get_file(), "textboxes", {})
+		var textbox_dict: Dictionary = _get_indexed_config_value(cfg_index,
+			file_name, "textboxes", {}, true, from)
 		
 		for textbox_id in textbox_dict:
 			var entry_dict = textbox_dict[textbox_id]
@@ -1177,28 +1654,25 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 		
 		entry["textboxes"] = textbox_dict
 	else: # Objects.
-		var color_str: String = _get_file_config_value(config, from.get_file(),
-				"color", "#ffffff")
+		var color_str: String = _get_indexed_config_value(cfg_index, file_name,
+			"color", "#ffffff", true, from)
 		
 		var color = Color(color_str)
 		color.a = 1.0
 		
-		# Converting from g -> kg -> (Ns^2/cm, since game units are in cm) = x10.
-		var mass: float = 10.0 * _get_file_config_value(config, from.get_file(),
-				"mass", 1.0)
+		var mass: float = 10.0 * _get_indexed_config_value(cfg_index, file_name,
+			"mass", 1.0, true, from)
 		
 		if mass < 0.0:
-			_log_error("Mass cannot be negative!")
+			_log_error("Mass cannot be negative!", from)
 			mass = 10.0
 		
-		var sfx: String = _get_file_config_value(config, from.get_file(), "sfx", "")
+		var sfx: String = _get_indexed_config_value(cfg_index, file_name, "sfx", "", true, from)
 		if not sfx.empty():
 			if not sfx in SFX_AUDIO_STREAMS:
-				_log_error("SFX value does not match any existing preset!")
+				_log_error("SFX value does not match any existing preset!", from)
 				sfx = ""
 		if sfx.empty():
-			# Certain pieces already have their own sound effects - don't
-			# replace those.
 			if not (type == "cards" or type.begins_with("dice") or type.begins_with("tokens")):
 				sfx = "generic"
 		
@@ -1207,36 +1681,56 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 		entry["scale"] = scale
 		entry["sfx"] = sfx
 		
-		entry["main_menu"] = _get_file_config_value(config, from.get_file(),
-				"main_menu", false)
+		entry["main_menu"] = _get_indexed_config_value(cfg_index, file_name,
+			"main_menu", false, true, from)
 		
-		if type == "cards":
-			var back_path: String = _get_file_config_value(config,
-					from.get_file(), "back_face", "")
+		if type == "boards":
+			entry["auto_zoom"] = _get_indexed_config_value(cfg_index, file_name,
+				"auto_zoom", false, true, from)
+		
+		elif type == "cards":
+			entry["large_zoom"] = _get_indexed_config_value(cfg_index, file_name,
+				"large_zoom", false, true, from)
+			var back_path: String = _get_indexed_config_value(cfg_index,
+				file_name, "back_face", "", true, from)
 			
 			if not back_path.empty():
 				if "/" in back_path or "\\" in back_path:
-					_log_error("'%s' is invalid - back_face cannot point to another folder!" % back_path)
+					_log_error("'%s' is invalid - back_face cannot point to another folder!" % back_path, from)
 				else:
-					back_path = from.get_base_dir() + "/" + back_path
-					var back_to = dir.get_current_dir() + "/" + back_path.get_file()
-					var back_err = _import_file(back_path, back_to)
+					var full_back_path = from.get_base_dir() + "/" + back_path
+					var back_to = dst_dir_path + "/" + back_path.get_file()
+					var back_err: int
+					if back_face_results.has(back_path):
+						back_err = back_face_results[back_path]
+					else:
+						back_err = _import_file(full_back_path, back_to, importer, from)
 					
 					if back_err == OK or back_err == ERR_ALREADY_EXISTS:
 						entry["texture_path_1"] = back_to
-						print("Loaded back face: %s" % back_path)
 					else:
-						_log_error("Failed to import '%s' (error %d)!" % [back_path, back_err])
+						_log_error("Failed to import '%s' (error %d)!" % [full_back_path, back_err], from)
 			else:
 				entry["texture_path_1"] = ""
 		
 		elif type.begins_with("containers"):
-			entry["shakable"] = _get_file_config_value(config, from.get_file(),
-					"shakable", false)
+			entry["shakable"] = _get_indexed_config_value(cfg_index, file_name,
+				"shakable", false, true, from)
+			entry["unlimited"] = _get_indexed_config_value(cfg_index, file_name,
+				"unlimited", false, true, from)
+			entry["single_type"] = _get_indexed_config_value(cfg_index, file_name,
+				"single_type", false, true, from)
+			entry["accept_prefix"] = _get_indexed_config_value(cfg_index, file_name,
+				"accept_prefix", "", true, from)
+			entry["count_label"] = _get_indexed_config_value(cfg_index, file_name,
+				"count_label", "", true, from)
+		
+		elif type == "pieces":
+			entry["box_collider"] = _get_indexed_config_value(cfg_index, file_name,
+				"box_collider", false, true, from)
 		
 		elif type.begins_with("dice"):
 			var num_faces = 0
-			
 			if type.ends_with("d4"):
 				num_faces = 4
 			elif type.ends_with("d6"):
@@ -1250,37 +1744,29 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 			elif type.ends_with("d20"):
 				num_faces = 20
 			
-			var face_values: Dictionary = _get_file_config_value(config,
-					from.get_file(), "face_values", {})
-			
-			# Maps values (strings) to Arrays of Vector3 (normals).
-			# Arrays will never be empty.
+			var face_values: Dictionary = _get_indexed_config_value(cfg_index,
+				file_name, "face_values", {}, true, from)
 			var face_values_entry := {}
-
-			# Total normals to check against faces
 			var num_normals := 0
-
+			
 			if not face_values.empty():
 				for key in face_values:
 					var value = face_values[key]
-					# Figure out 0.2.0 A:V versus 0.1.x V:A
 					var fv_angle: Vector2
 					var fv_value: String
 					if key is Vector2:
-						# key is known so don't check it
 						if not ((value == null) or value is int or value is float or value is String):
-							# this is more about 0.2.0 compat (the data is stringified anyway)
-							_log_error("New-style value in face_values entry is not a number, string, or null! (%s)" % str(key))
-							return ERR_INVALID_DATA
+							_log_error("New-style value in face_values entry is not a number, string, or null! (%s)" % str(key), from)
+							return {"err": ERR_INVALID_DATA, "has_entry": false, "entry": {}, "changed": false}
 						fv_angle = key
 						fv_value = str(value)
 					else:
 						if not (key is int or key is float):
-							_log_error("Old-style key in face_values entry is not a number! (%s)" % str(key))
-							return ERR_INVALID_DATA
+							_log_error("Old-style key in face_values entry is not a number! (%s)" % str(key), from)
+							return {"err": ERR_INVALID_DATA, "has_entry": false, "entry": {}, "changed": false}
 						if not value is Vector2:
-							_log_error("Old-style value in face_values entry is not a Vector2! (%s)" % str(value))
-							return ERR_INVALID_DATA
+							_log_error("Old-style value in face_values entry is not a Vector2! (%s)" % str(key), from)
+							return {"err": ERR_INVALID_DATA, "has_entry": false, "entry": {}, "changed": false}
 						fv_value = str(key)
 						fv_angle = value
 					
@@ -1292,60 +1778,44 @@ func _import_asset(from: String, pack: String, type: String, config: ConfigFile,
 			entry["face_values"] = face_values_entry
 			
 			if num_normals != num_faces:
-				_log_warning("face_values describes less normals (%d) than the dice should have faces (%d)" % [num_normals, num_faces])
+				_log_warning("face_values describes less normals (%d) than the dice should have faces (%d)" % [num_normals, num_faces], from)
 		
 		if type == "cards" or type.begins_with("tokens"):
-			# If we use null as a default value, ConfigFile will throw an error
-			# if there is no value there, so use something else temporarily
-			# to represent "nothing".
-			var value = _get_file_config_value(config, from.get_file(), "value",
-					Reference.new(), false)
-			var suit  = _get_file_config_value(config, from.get_file(), "suit",
-					Reference.new(), false)
+			var value = _get_indexed_config_value(cfg_index, file_name, "value",
+				Reference.new(), false, from)
+			var suit = _get_indexed_config_value(cfg_index, file_name, "suit",
+				Reference.new(), false, from)
 			
 			if value is Reference:
 				value = null
 			elif not (value is int or value is float or value is String):
-					_log_error("Value must be a number or a string!")
-					return ERR_INVALID_DATA
+				_log_error("Value must be a number or a string!", from)
+				return {"err": ERR_INVALID_DATA, "has_entry": false, "entry": {}, "changed": false}
 			
 			if suit is Reference:
 				suit = null
 			elif not (suit is int or suit is float or suit is String):
-					_log_error("Suit must be a number or a string!")
-					return ERR_INVALID_DATA
+				_log_error("Suit must be a number or a string!", from)
+				return {"err": ERR_INVALID_DATA, "has_entry": false, "entry": {}, "changed": false}
 			
 			entry["value"] = value
 			entry["suit"] = suit
 	
-	_add_entry_to_db(pack, type, entry)
+	var entry_path = "%s/%s/%s" % [pack, type, entry["name"]]
+	entry["entry_path"] = entry_path
+	if not _is_valid_entry(pack, type, entry):
+		_log_error("Cannot add entry to AssetDB, entry is invalid!", from)
+		return {"err": OK, "has_entry": false, "entry": {}, "changed": false}
 	
 	var change_detected = (import_err != ERR_ALREADY_EXISTS or config_changed)
-	if PieceCache.should_cache(entry):
-		# Should have been added by _add_entry_to_db.
-		var entry_path: String = entry["entry_path"]
-		
-		var piece_cache = PieceCache.new(entry_path, false)
-		if change_detected or (not piece_cache.exists()):
-			piece_cache.cache()
-		
-		var thumbnail_cache = PieceCache.new(entry_path, true)
-		if change_detected or (not thumbnail_cache.exists()):
-			thumbnail_cache.cache()
-	
-	return OK
+	return {"err": OK, "has_entry": true, "entry": entry, "changed": change_detected}
 
-# Import a generic file.
-# Returns: An Error.
-# from: The file path of the file to import.
-# to: The path of where to copy the file to.
-func _import_file(from: String, to: String) -> int:
-	if Global.tabletop_importer == null:
+# Import a generic file (thread-safe when passed a per-worker TabletopImporter).
+func _import_file(from: String, to: String, importer = null, err_source: String = "") -> int:
+	var imp = importer if importer != null else Global.tabletop_importer
+	if imp == null:
 		return ERR_UNAVAILABLE
 	
-	# Two unique files with the same name could end up in the same location
-	# (if the pack name is the same), so keep track of where the imported file
-	# came from - if it doesn't match, forcefully re-import the new file.
 	var force_copy = true
 	var src_file = File.new()
 	if src_file.file_exists(to + ".src"):
@@ -1353,13 +1823,12 @@ func _import_file(from: String, to: String) -> int:
 		if err == OK:
 			var src = src_file.get_line()
 			src_file.close()
-			
 			if src == from:
 				force_copy = false
 		else:
-			_log_error("Failed to open %s (error %d)" % [to + ".src", err])
+			_log_error("Failed to open %s (error %d)" % [to + ".src", err], err_source)
 	
-	var copy_err = Global.tabletop_importer.copy_file(from, to, force_copy)
+	var copy_err = imp.copy_file(from, to, force_copy)
 	
 	if copy_err:
 		return copy_err
@@ -1370,14 +1839,10 @@ func _import_file(from: String, to: String) -> int:
 				src_file.store_line(from)
 				src_file.close()
 			else:
-				_log_error("Failed to open %s (error %d)" % [to + ".src", err])
+				_log_error("Failed to open %s (error %d)" % [to + ".src", err], err_source)
 		
-		# With Wavefront files, there's an annoying thing where it will only
-		# look for the material file relative to the current working directory.
-		# So, after we've copied it (the hash file should have been generated),
-		# we'll edit the .obj file such that the path to the .mtl file is
-		# an absolute path.
-		if to.get_extension() == "obj":
+		var to_ext = to.get_extension()
+		if to_ext == "obj":
 			var obj_file = File.new()
 			var open_err = obj_file.open(to, File.READ)
 			if open_err == OK:
@@ -1391,14 +1856,11 @@ func _import_file(from: String, to: String) -> int:
 					obj_file.store_string(obj_contents)
 					obj_file.close()
 				else:
-					_log_error("Could not write to file at '%s'." % to)
+					_log_error("Could not write to file at '%s'." % to, err_source)
 			else:
-				_log_error("Could not read file at '%s'." % to)
+				_log_error("Could not read file at '%s'." % to, err_source)
 		
-		# With .mtl material files, the "Ka" property gives a warning in Godot,
-		# saying that ambient light is ignored in PBR - so we'll comment out the
-		# property in the file.
-		elif to.get_extension() == "mtl":
+		elif to_ext == "mtl":
 			var mtl_file = File.new()
 			var open_err = mtl_file.open(to, File.READ)
 			if open_err == OK:
@@ -1412,12 +1874,12 @@ func _import_file(from: String, to: String) -> int:
 					mtl_file.store_string(mtl_contents)
 					mtl_file.close()
 				else:
-					_log_error("Could not write to file at '%s'." % to)
+					_log_error("Could not write to file at '%s'." % to, err_source)
 			else:
-				_log_error("Could not read file at '%s'." % to)
+				_log_error("Could not read file at '%s'." % to, err_source)
 	
 	if EXTENSIONS_TO_IMPORT.has(from.get_extension()):
-		return Global.tabletop_importer.import(to)
+		return imp.import(to)
 	else:
 		return OK
 
@@ -1528,10 +1990,15 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 			else:
 				expected_keys.append_array(["main_menu", "sfx"])
 				
-				if type == "cards":
-					expected_keys.append("texture_path_1")
+				if type == "boards":
+					expected_keys.append("auto_zoom")
+				elif type == "cards":
+					expected_keys.append_array(["large_zoom", "texture_path_1"])
 				elif type == "containers":
-					expected_keys.append("shakable")
+					expected_keys.append_array(["accept_prefix", "count_label",
+						"shakable", "single_type", "unlimited"])
+				elif type == "pieces":
+					expected_keys.append("box_collider")
 				elif type.begins_with("dice"):
 					expected_keys.append("face_values")
 				
@@ -1560,6 +2027,34 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 		var value = entry[key]
 		
 		match key:
+			"accept_prefix":
+				if typeof(value) != TYPE_STRING:
+					_log_error("'accept_prefix' in entry is not a string!")
+					return false
+			"auto_zoom":
+				if typeof(value) != TYPE_BOOL:
+					_log_error("'auto_zoom' in entry is not a boolean!")
+					return false
+			"box_collider":
+				if typeof(value) != TYPE_BOOL:
+					_log_error("'box_collider' in entry is not a boolean!")
+					return false
+			"count_label":
+				if typeof(value) != TYPE_STRING:
+					_log_error("'count_label' in entry is not a string!")
+					return false
+			"large_zoom":
+				if typeof(value) != TYPE_BOOL:
+					_log_error("'large_zoom' in entry is not a boolean!")
+					return false
+			"single_type":
+				if typeof(value) != TYPE_BOOL:
+					_log_error("'single_type' in entry is not a boolean!")
+					return false
+			"unlimited":
+				if typeof(value) != TYPE_BOOL:
+					_log_error("'unlimited' in entry is not a boolean!")
+					return false
 			"audio_path":
 				if typeof(value) != TYPE_STRING:
 					_log_error("'audio_path' in entry is not a string!")
@@ -2075,6 +2570,10 @@ func _remove_old_assets(catalog: Dictionary) -> void:
 			var pack = asset_dir.get_next()
 			while not pack.empty():
 				if asset_dir.current_is_dir():
+					if not catalog["packs"].has(pack):
+						var stale_cache = "user://assets/%s/%s" % [pack, ASSETDB_CACHE_FILENAME]
+						if asset_dir.file_exists(stale_cache):
+							asset_dir.remove(stale_cache)
 					for type in ASSET_PACK_SUBFOLDERS:
 						_remove_old_assets_type(catalog, pack, type)
 				
@@ -2158,12 +2657,16 @@ func _remove_old_assets_type(catalog: Dictionary, pack: String, type: String) ->
 		_log_error("Failed to open '%s'! (error: %d)" % [type_path, err])
 		return
 	
+	var safe_set = {}
+	for sf in safe_files:
+		safe_set[sf] = true
+	
 	var files_to_remove = []
 	
 	type_dir.list_dir_begin(true, true)
 	var file = type_dir.get_next()
 	while not file.empty():
-		if file.get_extension() in VALID_EXTENSIONS and not file in safe_files:
+		if file.get_extension() in VALID_EXTENSIONS and not safe_set.has(file):
 			# Check for additional files, as well as the original.
 			for suffix in ["", ".box", ".geo", ".import", ".src"]:
 				var full_file = file + suffix
@@ -2219,12 +2722,15 @@ func _send_completed_signal(dir_found: bool) -> void:
 # file: The path of the file being imported.
 # files_imported: The number of files imported so far.
 # files_total: The total number of files.
-func _send_importing_file_signal(file: String, files_imported: int, files_total: int) -> void:
+func _send_importing_file_signal(file: String, files_imported: int, files_total: int, force: bool = false) -> void:
+	var now = OS.get_ticks_msec()
 	_import_mutex.lock()
-	_import_file_path = file
-	_import_files_imported = files_imported
-	_import_files_total = files_total
-	_import_send_signal = true
+	if force or files_imported >= files_total or (now - _last_signal_msec) >= PROGRESS_SIGNAL_INTERVAL_MSEC:
+		_last_signal_msec = now
+		_import_file_path = file
+		_import_files_imported = files_imported
+		_import_files_total = files_total
+		_import_send_signal = true
 	_import_mutex.unlock()
 
 # Function used to sort an array of asset entries.
@@ -2239,24 +2745,26 @@ func _on_exiting_tree() -> void:
 	if _import_thread.is_active():
 		_import_thread.wait_to_finish()
 
-func _log_error(error: String):
+func _log_error(error: String, source: String = ""):
 	push_error(error)
 	_import_err_mutex.lock()
-	if not _import_err_source.empty():
+	var src_key = source if not source.empty() else _import_err_source
+	if not src_key.empty():
 		var err = "E: %s" % error
-		if not _import_err_dict.has(_import_err_source):
-			_import_err_dict[_import_err_source] = []
-		_import_err_dict[_import_err_source].push_back(err)
+		if not _import_err_dict.has(src_key):
+			_import_err_dict[src_key] = []
+		_import_err_dict[src_key].push_back(err)
 	_import_err_mutex.unlock()
 
-func _log_warning(error: String):
+func _log_warning(error: String, source: String = ""):
 	push_warning(error)
 	_import_err_mutex.lock()
-	if not _import_err_source.empty():
+	var src_key = source if not source.empty() else _import_err_source
+	if not src_key.empty():
 		var err = "W: %s" % error
-		if not _import_err_dict.has(_import_err_source):
-			_import_err_dict[_import_err_source] = []
-		_import_err_dict[_import_err_source].push_back(err)
+		if not _import_err_dict.has(src_key):
+			_import_err_dict[src_key] = []
+		_import_err_dict[src_key].push_back(err)
 	_import_err_mutex.unlock()
 
 func _root_delete_dir_recursive(path: String) -> void:
