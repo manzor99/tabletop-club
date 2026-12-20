@@ -236,6 +236,19 @@ func _run_unit_tests() -> void:
 		r0.distance_to(Vector2(10.0, 5.0)) < 0.001 and r180.distance_to(Vector2(-10.0, -5.0)) < 0.001,
 		"0deg=%s 180deg=%s" % [str(r0), str(r180)])
 
+	# 8. Board / seat selection must NEVER move or rotate the camera
+	var cam_ctrl = _room.get_node("CameraController")
+	var cam_xf_before: Transform = cam_ctrl.transform
+	var cam_zoom_before: float = cam_ctrl._target_zoom
+	_room.heg_focus_role_seat(1)
+	_room.heg_focus_role_seat(3)
+	var cam_moved: bool = cam_ctrl.transform.origin.distance_to(cam_xf_before.origin) > 0.0001
+	var cam_rot: bool = (cam_ctrl.transform.basis.x - cam_xf_before.basis.x).length() > 0.0001
+	var cam_zoomed: bool = abs(cam_ctrl._target_zoom - cam_zoom_before) > 0.0001
+	_check("BOARD_SELECT_NO_CAMERA_MOVE",
+		(not cam_moved) and (not cam_rot) and (not cam_zoomed) and (not cam_ctrl.has_method("heg_focus_seat")),
+		"moved=%s rot=%s zoomed=%s" % [str(cam_moved), str(cam_rot), str(cam_zoomed)])
+
 func _setup_live_stack_test() -> void:
 	# Test real StackSandwich top-of-stack ordering for BOTH face-up discard piles and face-down decks!
 	var card_entry_a = {

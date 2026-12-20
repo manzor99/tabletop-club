@@ -3074,23 +3074,11 @@ master func request_heg_claim_role(seat_idx: int) -> void:
 			h.rpc("update_transform", old_xf)
 	if my_hand != null:
 		my_hand.rpc("update_transform", target_xf)
-	if sender_id == get_tree().get_network_unique_id():
-		heg_focus_role_seat(seat_idx)
-	else:
-		rpc_id(sender_id, "heg_focus_role_seat", seat_idx)
 
-puppet func heg_focus_role_seat(seat_idx: int) -> void:
-	if _camera_controller == null:
-		return
-	# Seat 0=WC(-76,66), 1=MC(-76,-66), 2=CC(76,66), 3=State(76,-66)
-	var seats = [
-		[Vector3(-74.0, 0.0, 62.0), 0.0],
-		[Vector3(-74.0, 0.0, -62.0), 180.0],
-		[Vector3(74.0, 0.0, 62.0), 0.0],
-		[Vector3(74.0, 0.0, -62.0), 180.0],
-	]
-	if seat_idx >= 0 and seat_idx < seats.size():
-		_camera_controller.heg_focus_seat(seats[seat_idx][0], seats[seat_idx][1], 56.0)
+
+puppet func heg_focus_role_seat(_seat_idx: int) -> void:
+	# Kept as a no-op for RPC compatibility; selecting a board should never move the camera.
+	pass
 
 master func request_heg_draw_starting_hand(seat_idx: int, count: int) -> void:
 	var sender_id = get_tree().get_rpc_sender_id()

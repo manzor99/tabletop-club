@@ -1553,14 +1553,6 @@ func _popup_table_context_menu() -> void:
 	_table_context_menu.popup()
 
 # Reset the camera transform and zoom to their initial states.
-func heg_focus_seat(pos: Vector3, yaw_deg: float, zoom_dist: float = 56.0) -> void:
-	translation = pos
-	var euler = _initial_transform.basis.get_euler()
-	var yaw_rad = deg2rad(yaw_deg)
-	_rotation = Vector2(yaw_rad, euler.x)
-	transform.basis = Basis(Vector3.UP, yaw_rad) * Basis(Vector3.RIGHT, euler.x)
-	_target_zoom = zoom_dist
-
 func _reset_camera() -> void:
 	transform = _initial_transform
 	var euler = transform.basis.get_euler()
