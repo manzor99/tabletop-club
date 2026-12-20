@@ -451,6 +451,9 @@ func handle_3d_board_click(entry_path: String, u: float, v: float, board_pos: Ve
 
 	# 1. Direct click on any Seat 1..6 Faction Selector Board!
 	if entry_path.begins_with("Root/boards/Selector - Seat "):
+		if not _is_server():
+			_relay_3d_click(entry_path, u, v, board_pos)
+			return
 		var num_str = entry_path.replace("Root/boards/Selector - Seat ", "").strip_edges()
 		if not num_str.is_valid_integer():
 			return
@@ -473,6 +476,9 @@ func handle_3d_board_click(entry_path: String, u: float, v: float, board_pos: Ve
 
 	# 2. Direct click on the 12-Vagabond 3D Picker Board!
 	if entry_path == "Root/boards/Selector - Vagabond Picker":
+		if not _is_server():
+			_relay_3d_click(entry_path, u, v, board_pos)
+			return
 		var sid = _find_nearest_seat_id(board_pos)
 		var btn = _hit_button(_layout.get("vag_plaque_buttons", []), u, v)
 		if btn.empty():
@@ -489,6 +495,9 @@ func handle_3d_board_click(entry_path: String, u: float, v: float, board_pos: Ve
 
 	# 2B. Direct click on the 12-Captain Knaves 3D Picker Board (pick 3 Captains directly on board!)
 	if entry_path == "Root/boards/Selector - Knaves Picker":
+		if not _is_server():
+			_relay_3d_click(entry_path, u, v, board_pos)
+			return
 		var sid = _find_nearest_seat_id(board_pos)
 		var btn = _hit_button(_layout.get("knaves_plaque_buttons", []), u, v)
 		if btn.empty():
@@ -535,6 +544,15 @@ func handle_3d_board_click(entry_path: String, u: float, v: float, board_pos: Ve
 			return
 		var act = str(btn.get("action", ""))
 		var val = str(btn.get("value", ""))
+		if act == "open_hirelings":
+			open_dialog(3, 0)
+			return
+		if act == "open_landmarks":
+			open_dialog(2, 0)
+			return
+		if not _is_server():
+			_relay_3d_click(entry_path, u, v, board_pos)
+			return
 		match act:
 			"map":
 				_on_select_map(val)
@@ -701,6 +719,9 @@ func _make_xform(x: float, y: float, z: float, yaw_deg: float) -> Transform:
 func _on_clear_seat(seat_id: int) -> void:
 	if _room == null:
 		return
+	if not _is_server():
+		_relay_action("clear_seat", {"seat_id": seat_id})
+		return
 	var s = _seat_dict(seat_id)
 	if s.empty():
 		return
@@ -739,6 +760,9 @@ func _on_clear_seat(seat_id: int) -> void:
 
 
 func _on_reset_all_seats() -> void:
+	if not _is_server():
+		_relay_action("reset_all_seats", {})
+		return
 	for sid in [1, 2, 3, 4, 5, 6]:
 		var s = _seat_dict(sid)
 		if not s.empty():
@@ -757,6 +781,23 @@ func _on_spawn_seat_faction(seat_id: int) -> void:
 
 	var f_opt: OptionButton = _seat_faction_opts[seat_id]
 	var fname: String = f_opt.get_item_text(f_opt.selected)
+	if not _is_server():
+		var vname = ""
+		if _seat_vag_opts.has(seat_id):
+			var vo: OptionButton = _seat_vag_opts[seat_id]
+			vname = vo.get_item_text(vo.selected)
+		var k_names: Array = []
+		if _seat_knaves_opts.has(seat_id):
+			for ko in _seat_knaves_opts[seat_id]:
+				k_names.append(ko.get_item_text(ko.selected))
+		_relay_action("spawn_seat_faction", {
+			"seat_id": seat_id,
+			"fname": fname,
+			"vname": vname,
+			"knaves": k_names,
+		})
+		_set_status("Requested %s spawn at Seat %d." % [fname, seat_id])
+		return
 	var factions: Dictionary = _layout.get("factions", {})
 	if not factions.has(fname):
 		return
@@ -929,11 +970,25 @@ func _on_spawn_seat_faction(seat_id: int) -> void:
 
 
 func _on_rerandomize_clearings() -> void:
+	if not _is_server():
+		_relay_action("rerandomize_clearings", {
+			"include_cm": (_clearing_markers_cb == null or _clearing_markers_cb.pressed),
+			"do_rand_cm": (_randomize_clearings_cb == null or _randomize_clearings_cb.pressed),
+		})
+		return
 	_on_select_map(_current_map_name)
 
 
 func _on_select_map(mname: String) -> void:
 	if _room == null:
+		return
+	if not _is_server():
+		_relay_action("select_map", {
+			"mname": mname,
+			"include_cm": (_clearing_markers_cb == null or _clearing_markers_cb.pressed),
+			"do_rand_cm": (_randomize_clearings_cb == null or _randomize_clearings_cb.pressed),
+		})
+		_set_status("Requested %s Map from host." % mname)
 		return
 	var maps: Dictionary = _layout.get("maps", {})
 	if not maps.has(mname):
@@ -1024,6 +1079,9 @@ func _on_select_map(mname: String) -> void:
 func _on_select_main_deck(deck_key: String) -> void:
 	if _room == null:
 		return
+	if not _is_server():
+		_relay_action("select_main_deck", {"deck_key": deck_key})
+		return
 	var decks: Dictionary = _layout.get("decks", {})
 	if not decks.has(deck_key):
 		return
@@ -1046,6 +1104,9 @@ func _on_select_main_deck(deck_key: String) -> void:
 func _on_spawn_extra_deck(deck_key: String, x: float, z: float) -> void:
 	if _room == null:
 		return
+	if not _is_server():
+		_relay_action("spawn_extra_deck", {"deck_key": deck_key, "x": x, "z": z})
+		return
 	var decks: Dictionary = _layout.get("decks", {})
 	if not decks.has(deck_key):
 		return
@@ -1056,6 +1117,9 @@ func _on_spawn_extra_deck(deck_key: String, x: float, z: float) -> void:
 func _on_spawn_combat_dice() -> void:
 	if _room == null:
 		return
+	if not _is_server():
+		_relay_action("spawn_combat_dice", {})
+		return
 	var dep = str(_layout.get("combat_die_ep", "Root/dice/d12/Root Combat Die"))
 	_room.root_spawn_piece(dep, _make_xform(42.0, 2.5, 4.0, 0.0), false)
 	_room.root_spawn_piece(dep, _make_xform(48.0, 2.5, 4.0, 0.0), false)
@@ -1064,6 +1128,9 @@ func _on_spawn_combat_dice() -> void:
 
 func _on_spawn_landmark(idx: int) -> void:
 	if _room == null:
+		return
+	if not _is_server():
+		_relay_action("spawn_landmark", {"idx": idx})
 		return
 	var lms: Array = _layout.get("landmarks", [])
 	if idx < 0 or idx >= lms.size():
@@ -1080,6 +1147,9 @@ func _on_spawn_landmark(idx: int) -> void:
 
 
 func _on_clear_landmarks() -> void:
+	if not _is_server():
+		_relay_action("clear_landmarks", {})
+		return
 	if _room != null and not _landmark_spawned.empty():
 		_room.root_remove_names(_landmark_spawned)
 		_landmark_spawned = []
@@ -1088,6 +1158,9 @@ func _on_clear_landmarks() -> void:
 
 func _on_spawn_hireling(idx: int) -> void:
 	if _room == null:
+		return
+	if not _is_server():
+		_relay_action("spawn_hireling", {"idx": idx})
 		return
 	var hlist: Array = _layout.get("hirelings", [])
 	if idx < 0 or idx >= hlist.size():
@@ -1120,6 +1193,9 @@ func _on_spawn_hireling(idx: int) -> void:
 
 
 func _on_deal_random_hirelings() -> void:
+	if not _is_server():
+		_relay_action("deal_random_hirelings", {})
+		return
 	_on_clear_hirelings()
 	var hlist: Array = _layout.get("hirelings", [])
 	if hlist.empty():
@@ -1138,6 +1214,9 @@ func _on_deal_random_hirelings() -> void:
 
 
 func _on_clear_hirelings() -> void:
+	if not _is_server():
+		_relay_action("clear_hirelings", {})
+		return
 	if _room != null and not _hireling_spawned.empty():
 		var raw_names: Array = []
 		for n in _hireling_spawned:
@@ -1149,3 +1228,79 @@ func _on_clear_hirelings() -> void:
 		_room.root_remove_names(raw_names)
 		_hireling_spawned = []
 	_set_status("Cleared spawned Hirelings and meeples.")
+
+func _is_server() -> bool:
+	return _room != null and _room.is_inside_tree() and ((not _room.get_tree().has_network_peer()) or _room.get_tree().is_network_server())
+
+func _relay_action(action: String, payload: Dictionary = {}) -> void:
+	if has_meta("_game_ui"):
+		var gui = get_meta("_game_ui")
+		if gui != null and gui.has_method("send_selector_action"):
+			gui.send_selector_action("root", action, payload)
+
+func _relay_3d_click(entry_path: String, u: float, v: float, board_pos: Vector3) -> void:
+	if has_meta("_game_ui"):
+		var gui = get_meta("_game_ui")
+		if gui != null and gui.has_method("send_3d_selector_click"):
+			gui.send_3d_selector_click(entry_path, u, v, board_pos)
+
+func srv_execute_action(action: String, payload: Dictionary) -> void:
+	if _layout.empty():
+		_load_layout()
+	if not _ui_built:
+		_build_ui()
+		_ui_built = true
+	match action:
+		"clear_seat":
+			_on_clear_seat(int(payload.get("seat_id", 1)))
+		"reset_all_seats":
+			_on_reset_all_seats()
+		"spawn_seat_faction":
+			var sid = int(payload.get("seat_id", 1))
+			var fname = str(payload.get("fname", ""))
+			var vname = str(payload.get("vname", ""))
+			_select_faction_in_dropdown(sid, fname)
+			if not vname.empty() and _seat_vag_opts.has(sid):
+				var vo: OptionButton = _seat_vag_opts[sid]
+				for i in range(vo.get_item_count()):
+					if vo.get_item_text(i) == vname:
+						vo.select(i)
+						break
+			var knaves = payload.get("knaves", [])
+			if knaves is Array and _seat_knaves_opts.has(sid):
+				var k_opts: Array = _seat_knaves_opts[sid]
+				for ci in range(min(knaves.size(), k_opts.size())):
+					var ko: OptionButton = k_opts[ci]
+					for oi in range(ko.get_item_count()):
+						if ko.get_item_text(oi) == str(knaves[ci]):
+							ko.select(oi)
+							break
+			_on_spawn_seat_faction(sid)
+		"rerandomize_clearings":
+			if _clearing_markers_cb != null and payload.has("include_cm"):
+				_clearing_markers_cb.pressed = bool(payload["include_cm"])
+			if _randomize_clearings_cb != null and payload.has("do_rand_cm"):
+				_randomize_clearings_cb.pressed = bool(payload["do_rand_cm"])
+			_on_rerandomize_clearings()
+		"select_map":
+			if _clearing_markers_cb != null and payload.has("include_cm"):
+				_clearing_markers_cb.pressed = bool(payload["include_cm"])
+			if _randomize_clearings_cb != null and payload.has("do_rand_cm"):
+				_randomize_clearings_cb.pressed = bool(payload["do_rand_cm"])
+			_on_select_map(str(payload.get("mname", "Autumn")))
+		"select_main_deck":
+			_on_select_main_deck(str(payload.get("deck_key", "")))
+		"spawn_extra_deck":
+			_on_spawn_extra_deck(str(payload.get("deck_key", "")), float(payload.get("x", 42.0)), float(payload.get("z", -12.0)))
+		"spawn_combat_dice":
+			_on_spawn_combat_dice()
+		"spawn_landmark":
+			_on_spawn_landmark(int(payload.get("idx", 0)))
+		"clear_landmarks":
+			_on_clear_landmarks()
+		"spawn_hireling":
+			_on_spawn_hireling(int(payload.get("idx", 0)))
+		"deal_random_hirelings":
+			_on_deal_random_hirelings()
+		"clear_hirelings":
+			_on_clear_hirelings()

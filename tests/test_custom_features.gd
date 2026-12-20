@@ -208,6 +208,22 @@ func _run_unit_tests() -> void:
 		and _gui._tm_selector != null,
 		"Root, HereToSlay, Hegemony, ArkNova, TerraformingMars selectors mounted on GameUI")
 
+	var mp_relay_ok: bool = (
+		_gui.has_method("send_selector_action")
+		and _gui.has_method("send_3d_selector_click")
+		and _gui.has_method("request_selector_action")
+		and _gui.has_method("request_3d_selector_click")
+		and _gui.has_method("request_reset_seat")
+		and _gui._root_selector.has_method("srv_execute_action")
+		and _gui._hts_selector.has_method("srv_execute_action")
+		and _gui._heg_selector.has_method("srv_execute_action")
+		and _gui._ark_selector.has_method("srv_execute_action")
+		and _gui._tm_selector.has_method("srv_execute_action")
+		and _gui._root_selector.get_meta("_game_ui") == _gui
+		and _gui._tm_selector.get_meta("_game_ui") == _gui
+	)
+	_check("MULTIPLAYER_SELECTOR_RPC_RELAY", mp_relay_ok, "client-to-host RPC hub and all 5 selector handlers verified")
+
 	var btns = [{"action": "map", "value": "m1", "u0": 0.1, "u1": 0.4, "v0": 0.2, "v1": 0.5}]
 	var ark = _gui._ark_selector
 	var h1 = ark._hit_button(btns, 0.25, 0.35)

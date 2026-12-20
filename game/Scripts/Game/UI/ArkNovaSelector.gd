@@ -100,11 +100,17 @@ func handle_3d_board_click(entry_path: String, u: float, v: float, _board_pos: V
 		if not btn.empty():
 			var act: String = str(btn.get("action", ""))
 			if act == "map":
+				if not _is_server():
+					_relay_3d_click(entry_path, u, v, _board_pos)
+					return
 				var m: Dictionary = _find_map_by_id(str(btn.get("value", "")))
 				if not m.empty():
 					_spawn_seat_map(sid, m)
 					return
 			elif act == "random":
+				if not _is_server():
+					_relay_3d_click(entry_path, u, v, _board_pos)
+					return
 				_on_random_seat_clicked(sid)
 				return
 			elif act == "dialog":
@@ -510,10 +516,18 @@ func _on_spawn_seat_clicked(sid: int) -> void:
 	var opt: OptionButton = _seat_opts[sid]
 	var idx: int = opt.selected
 	if idx >= 0 and idx < _seat_map_list[sid].size():
+		if not _is_server():
+			_relay_action("spawn_seat_map", {"sid": sid, "map_id": str(_seat_map_list[sid][idx].get("id", ""))})
+			_set_status("Requested Zoo Map spawn for Seat %d." % sid)
+			return
 		_spawn_seat_map(sid, _seat_map_list[sid][idx])
 
 
 func _on_random_seat_clicked(sid: int) -> void:
+	if not _is_server():
+		_relay_action("random_seat", {"sid": sid})
+		_set_status("Requested random Zoo Map for Seat %d." % sid)
+		return
 	var pool: Array = []
 	for m in _unlocked_maps():
 		var mid: String = str(m.get("id", ""))
@@ -536,11 +550,19 @@ func _on_random_seat_clicked(sid: int) -> void:
 
 
 func _on_reset_seat_clicked(sid: int) -> void:
+	if not _is_server():
+		_relay_action("reset_seat", {"sid": sid})
+		_set_status("Requested reset for Seat %d." % sid)
+		return
 	_reset_seat(sid, true)
 	_set_status("Reset Seat %d back to Zoo Map Selector." % sid)
 
 
 func _on_deal_random_all() -> void:
+	if not _is_server():
+		_relay_action("deal_random_all", {"player_count": _player_count})
+		_set_status("Requested random Zoo Maps for all seats.")
+		return
 	var pool: Array = []
 	for m in _unlocked_maps():
 		var mid: String = str(m.get("id", ""))
@@ -558,6 +580,10 @@ func _on_deal_random_all() -> void:
 
 
 func _on_reset_all_seats() -> void:
+	if not _is_server():
+		_relay_action("reset_all_seats", {"player_count": _player_count})
+		_set_status("Requested reset for all seats.")
+		return
 	for s in _layout.get("seats", []):
 		var sid: int = int(s["id"])
 		_reset_seat(sid, sid <= _player_count)
@@ -608,8 +634,18 @@ func _clear_center_dynamic() -> void:
 
 
 func _on_apply_setup() -> void:
-	if _room == null or not _room.get_tree().is_network_server():
-		_set_status("Only the host can apply game setup.")
+	if _room == null:
+		return
+	if not _is_server():
+		_relay_action("apply_setup", {
+			"player_count": _player_count,
+			"mw": (_cb_mw != null and _cb_mw.pressed),
+			"mp1": (_cb_mp1 != null and _cb_mp1.pressed),
+			"mp2": (_cb_mp2 != null and _cb_mp2.pressed),
+			"promo": (_cb_promo != null and _cb_promo.pressed),
+		})
+		_set_status("Setup request sent to host!")
+		hide()
 		return
 	var use_mw: bool = (_cb_mw != null and _cb_mw.pressed)
 	var use_promo: bool = (_cb_promo != null and _cb_promo.pressed)
@@ -763,3 +799,56 @@ func _on_apply_setup() -> void:
 	_set_status("Setup applied! %dP %s — Zoo Deck: %d cards, Conservation: %d, Final Scoring: %d, Bonus Pool: %d." % [
 		_player_count, mode_str, zoo_pool.size(), cons_pool.size(), fin_pool.size(), b_pool.size()
 	])
+
+func _is_server() -> bool:
+	return _room != null and _room.is_inside_tree() and ((not _room.get_tree().has_network_peer()) or _room.get_tree().is_network_server())
+
+func _relay_action(action: String, payload: Dictionary = {}) -> void:
+	if has_meta("_game_ui"):
+		var gui = get_meta("_game_ui")
+		if gui != null and gui.has_method("send_selector_action"):
+			gui.send_selector_action("ark", action, payload)
+
+func _relay_3d_click(entry_path: String, u: float, v: float, board_pos: Vector3) -> void:
+	if has_meta("_game_ui"):
+		var gui = get_meta("_game_ui")
+		if gui != null and gui.has_method("send_3d_selector_click"):
+			gui.send_3d_selector_click(entry_path, u, v, board_pos)
+
+func srv_execute_action(action: String, payload: Dictionary) -> void:
+	if _layout.empty():
+		_load_layout()
+	if not _ui_built:
+		_build_ui()
+		_ui_built = true
+	match action:
+		"spawn_seat_map":
+			var m: Dictionary = _find_map_by_id(str(payload.get("map_id", "")))
+			if not m.empty():
+				_spawn_seat_map(int(payload.get("sid", 1)), m)
+		"random_seat":
+			_on_random_seat_clicked(int(payload.get("sid", 1)))
+		"reset_seat":
+			_on_reset_seat_clicked(int(payload.get("sid", 1)))
+		"deal_random_all":
+			if payload.has("player_count"):
+				_player_count = int(clamp(int(payload["player_count"]), 1, 4))
+			_on_deal_random_all()
+		"reset_all_seats":
+			if payload.has("player_count"):
+				_player_count = int(clamp(int(payload["player_count"]), 1, 4))
+			_on_reset_all_seats()
+		"apply_setup":
+			if payload.has("player_count"):
+				_player_count = int(clamp(int(payload["player_count"]), 1, 4))
+				if _pc_opt != null:
+					for i in range(_pc_opt.get_item_count()):
+						if _pc_opt.get_item_id(i) == _player_count:
+							_pc_opt.select(i)
+							break
+			if _cb_mw != null and payload.has("mw"): _cb_mw.pressed = bool(payload["mw"])
+			if _cb_mp1 != null and payload.has("mp1"): _cb_mp1.pressed = bool(payload["mp1"])
+			if _cb_mp2 != null and payload.has("mp2"): _cb_mp2.pressed = bool(payload["mp2"])
+			if _cb_promo != null and payload.has("promo"): _cb_promo.pressed = bool(payload["promo"])
+			_refresh_seat_ui()
+			_on_apply_setup()

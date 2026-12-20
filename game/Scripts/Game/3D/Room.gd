@@ -3293,6 +3293,14 @@ func root_find_in_seat_box(cx: float, cz: float, half_w: float, half_d: float) -
 	return res
 
 func root_set_knaves_pick_markers(seat_id: int, board_name: String, buttons: Array) -> void:
+	if get_tree().has_network_peer() and get_tree().is_network_server():
+		rpc("_rpc_set_knaves_pick_markers", seat_id, board_name, buttons)
+	else:
+		_rpc_set_knaves_pick_markers(seat_id, board_name, buttons)
+
+remotesync func _rpc_set_knaves_pick_markers(seat_id: int, board_name: String, buttons: Array) -> void:
+	if get_tree().has_network_peer() and get_tree().get_rpc_sender_id() != 1 and not get_tree().is_network_server():
+		return
 	var group_name = "RootKnavesMarkers_%d" % seat_id
 	var old = get_node_or_null(group_name)
 	if old != null:

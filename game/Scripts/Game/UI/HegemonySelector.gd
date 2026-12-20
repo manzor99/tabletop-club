@@ -64,6 +64,9 @@ func handle_3d_board_click(entry_path: String, u: float, v: float, _board_pos: V
 		var sid: int = int(num_str) if num_str.is_valid_integer() else 1
 		var btn: Dictionary = _hit_button(_layout.get("seat_plaque_buttons", []), u, v)
 		if not btn.empty() and str(btn.get("action", "")) == "class":
+			if not _is_server():
+				_relay_3d_click(entry_path, u, v, _board_pos)
+				return
 			var cls_code: String = str(btn.get("value", "wc"))
 			_spawn_class_at_seat(sid, cls_code)
 			return
@@ -475,6 +478,11 @@ func _build_ui() -> void:
 
 
 func _on_spawn_all_4_standard() -> void:
+	if not _is_server():
+		_relay_action("spawn_all_4_standard", {})
+		_role_status_lbl.text = "Requested standard 4-player setup from host!"
+		hide()
+		return
 	var order = ["wc", "mc", "cc", "st"]
 	for i in range(4):
 		_spawn_class_at_seat(i + 1, order[i])
@@ -482,6 +490,11 @@ func _on_spawn_all_4_standard() -> void:
 
 
 func _on_spawn_all_4_random() -> void:
+	if not _is_server():
+		_relay_action("spawn_all_4_random", {})
+		_role_status_lbl.text = "Requested random 4-class assignment from host!"
+		hide()
+		return
 	var order = ["wc", "mc", "cc", "st"]
 	randomize()
 	order.shuffle()
@@ -491,6 +504,11 @@ func _on_spawn_all_4_random() -> void:
 
 
 func _on_reset_all_seats() -> void:
+	if not _is_server():
+		_relay_action("reset_all_seats", {})
+		_role_status_lbl.text = "Requested seat reset from host!"
+		hide()
+		return
 	for sid in range(1, 5):
 		_reset_seat(sid, true)
 	_role_status_lbl.text = "Reset all 4 seats back to Class Selectors."
@@ -553,8 +571,21 @@ func _spawn_track(name_str: String) -> void:
 
 
 func _on_apply_expansions() -> void:
-	if _room == null or not _room.is_inside_tree() or not _room.get_tree().is_network_server():
-		_status_lbl.text = "Only the host can apply expansion setup."
+	if _room == null or not _room.is_inside_tree():
+		return
+	if not _is_server():
+		_relay_action("apply_expansions", {
+			"crisis_core": _cb_crisis_core.pressed,
+			"crisis_agendas": _cb_crisis_agendas.pressed,
+			"crisis_actions": _cb_crisis_actions.pressed,
+			"merge_actions": _cb_crisis_merge_actions.pressed,
+			"alt_events": _cb_crisis_alt_events.pressed,
+			"replace_events": _cb_crisis_replace_events.pressed,
+			"automas": _cb_automas.pressed,
+			"historical": _cb_historical.pressed,
+		})
+		_status_lbl.text = "Expansion setup sent to host!"
+		hide()
 		return
 	if _layout.empty():
 		_load_layout()
@@ -645,3 +676,42 @@ func _on_apply_expansions() -> void:
 		_status_lbl.text = "Reset to Base Game only (all expansion trays removed)."
 	else:
 		_status_lbl.text = "Applied: " + PoolStringArray(summary).join(", ") + "!"
+
+func _is_server() -> bool:
+	return _room != null and _room.is_inside_tree() and ((not _room.get_tree().has_network_peer()) or _room.get_tree().is_network_server())
+
+func _relay_action(action: String, payload: Dictionary = {}) -> void:
+	if has_meta("_game_ui"):
+		var gui = get_meta("_game_ui")
+		if gui != null and gui.has_method("send_selector_action"):
+			gui.send_selector_action("heg", action, payload)
+
+func _relay_3d_click(entry_path: String, u: float, v: float, board_pos: Vector3) -> void:
+	if has_meta("_game_ui"):
+		var gui = get_meta("_game_ui")
+		if gui != null and gui.has_method("send_3d_selector_click"):
+			gui.send_3d_selector_click(entry_path, u, v, board_pos)
+
+func srv_execute_action(action: String, payload: Dictionary) -> void:
+	if _layout.empty():
+		_load_layout()
+	if not _ui_built:
+		_build_ui()
+		_ui_built = true
+	match action:
+		"spawn_all_4_standard":
+			_on_spawn_all_4_standard()
+		"spawn_all_4_random":
+			_on_spawn_all_4_random()
+		"reset_all_seats":
+			_on_reset_all_seats()
+		"apply_expansions":
+			if payload.has("crisis_core"): _cb_crisis_core.pressed = bool(payload["crisis_core"])
+			if payload.has("crisis_agendas"): _cb_crisis_agendas.pressed = bool(payload["crisis_agendas"])
+			if payload.has("crisis_actions"): _cb_crisis_actions.pressed = bool(payload["crisis_actions"])
+			if payload.has("merge_actions"): _cb_crisis_merge_actions.pressed = bool(payload["merge_actions"])
+			if payload.has("alt_events"): _cb_crisis_alt_events.pressed = bool(payload["alt_events"])
+			if payload.has("replace_events"): _cb_crisis_replace_events.pressed = bool(payload["replace_events"])
+			if payload.has("automas"): _cb_automas.pressed = bool(payload["automas"])
+			if payload.has("historical"): _cb_historical.pressed = bool(payload["historical"])
+			_on_apply_expansions()

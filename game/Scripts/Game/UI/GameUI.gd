@@ -508,6 +508,7 @@ func init_root_selector(room) -> void:
 			_root_selector = cls.new()
 			$CanvasLayer.add_child(_root_selector)
 	if _root_selector != null:
+		_root_selector.set_meta("_game_ui", self)
 		_root_selector.setup(room)
 	if _hts_selector == null:
 		var hcls = load("res://Scripts/Game/UI/HereToSlaySelector.gd")
@@ -515,6 +516,7 @@ func init_root_selector(room) -> void:
 			_hts_selector = hcls.new()
 			$CanvasLayer.add_child(_hts_selector)
 	if _hts_selector != null:
+		_hts_selector.set_meta("_game_ui", self)
 		_hts_selector.setup(room)
 	if _heg_selector == null:
 		var heg_cls = load("res://Scripts/Game/UI/HegemonySelector.gd")
@@ -522,6 +524,7 @@ func init_root_selector(room) -> void:
 			_heg_selector = heg_cls.new()
 			$CanvasLayer.add_child(_heg_selector)
 	if _heg_selector != null:
+		_heg_selector.set_meta("_game_ui", self)
 		_heg_selector.setup(room)
 	if _ark_selector == null:
 		var ark_cls = load("res://Scripts/Game/UI/ArkNovaSelector.gd")
@@ -529,6 +532,7 @@ func init_root_selector(room) -> void:
 			_ark_selector = ark_cls.new()
 			$CanvasLayer.add_child(_ark_selector)
 	if _ark_selector != null:
+		_ark_selector.set_meta("_game_ui", self)
 		_ark_selector.setup(room)
 	if _tm_selector == null:
 		var tm_cls = load("res://Scripts/Game/UI/TerraformingMarsSelector.gd")
@@ -536,7 +540,54 @@ func init_root_selector(room) -> void:
 			_tm_selector = tm_cls.new()
 			$CanvasLayer.add_child(_tm_selector)
 	if _tm_selector != null:
+		_tm_selector.set_meta("_game_ui", self)
 		_tm_selector.setup(room)
+
+func is_selector_server() -> bool:
+	return (not get_tree().has_network_peer()) or get_tree().is_network_server()
+
+func send_3d_selector_click(entry_path: String, u: float, v: float, board_pos: Vector3) -> void:
+	if is_selector_server():
+		_apply_3d_selector_click_on_server(entry_path, u, v, board_pos)
+	else:
+		rpc_id(1, "request_3d_selector_click", entry_path, u, v, board_pos)
+
+func send_selector_action(selector_key: String, action: String, payload: Dictionary = {}) -> void:
+	if is_selector_server():
+		_apply_selector_action_on_server(selector_key, action, payload)
+	else:
+		rpc_id(1, "request_selector_action", selector_key, action, payload)
+
+master func request_3d_selector_click(entry_path: String, u: float, v: float, board_pos: Vector3) -> void:
+	if get_tree().is_network_server():
+		_apply_3d_selector_click_on_server(entry_path, u, v, board_pos)
+
+master func request_reset_seat(board_pos: Vector3) -> void:
+	if get_tree().is_network_server():
+		_apply_reset_seat_on_server(board_pos)
+
+master func request_selector_action(selector_key: String, action: String, payload: Dictionary) -> void:
+	if get_tree().is_network_server():
+		_apply_selector_action_on_server(selector_key, action, payload)
+
+func _apply_3d_selector_click_on_server(entry_path: String, u: float, v: float, board_pos: Vector3) -> void:
+	on_root_selector_clicked(entry_path, u, v, board_pos)
+
+func _apply_selector_action_on_server(selector_key: String, action: String, payload: Dictionary) -> void:
+	var sel = null
+	match selector_key:
+		"root":
+			sel = _root_selector
+		"hts":
+			sel = _hts_selector
+		"heg":
+			sel = _heg_selector
+		"ark":
+			sel = _ark_selector
+		"tm":
+			sel = _tm_selector
+	if sel != null and sel.has_method("srv_execute_action"):
+		sel.srv_execute_action(action, payload)
 
 func on_root_selector_clicked(entry_path: String, u: float, v: float, board_pos: Vector3) -> void:
 	if entry_path.begins_with("HereToSlay/"):
@@ -560,6 +611,12 @@ func on_root_selector_clicked(entry_path: String, u: float, v: float, board_pos:
 	_root_selector.handle_3d_board_click(entry_path, u, v, board_pos)
 
 func on_root_reset_seat_requested(board_pos: Vector3) -> void:
+	if is_selector_server():
+		_apply_reset_seat_on_server(board_pos)
+	else:
+		rpc_id(1, "request_reset_seat", board_pos)
+
+func _apply_reset_seat_on_server(board_pos: Vector3) -> void:
 	if _root_room != null and not _root_room.root_find_by_entry("HereToSlay/boards/Center Playmat").empty():
 		if _hts_selector != null:
 			_hts_selector.reset_seat_near(board_pos)

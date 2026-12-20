@@ -348,6 +348,23 @@ func _tr_offsets_for_count(n: int) -> Array:
 func _on_apply_setup() -> void:
 	if _room == null or _layout.empty():
 		return
+	if not _is_server():
+		_relay_action("apply_setup", {
+			"map_idx": _map_opt.selected if _map_opt != null else 0,
+			"pcount": _pc_opt.get_selected_id() if _pc_opt != null else 4,
+			"corp_era": (_cb_corp_era != null and _cb_corp_era.pressed),
+			"beg_corps": (_cb_beg_corps != null and _cb_beg_corps.pressed),
+			"prelude": (_cb_prelude != null and _cb_prelude.pressed),
+			"prelude2": (_cb_prelude2 != null and _cb_prelude2.pressed),
+			"venus": (_cb_venus != null and _cb_venus.pressed),
+			"colonies": (_cb_colonies != null and _cb_colonies.pressed),
+			"all_colonies": (_cb_all_colonies != null and _cb_all_colonies.pressed),
+			"turmoil": (_cb_turmoil != null and _cb_turmoil.pressed),
+			"promos": (_cb_promos != null and _cb_promos.pressed),
+		})
+		_set_status("Setup request sent to host!")
+		hide()
+		return
 	randomize()
 	_clear_dynamic_table()
 
@@ -702,3 +719,46 @@ func _on_apply_setup() -> void:
 		summary += " | Turmoil (%d Events)" % ge_count
 	_set_status("Ready! " + summary)
 	hide()
+
+func _is_server() -> bool:
+	return _room != null and _room.is_inside_tree() and ((not _room.get_tree().has_network_peer()) or _room.get_tree().is_network_server())
+
+func _relay_action(action: String, payload: Dictionary = {}) -> void:
+	if has_meta("_game_ui"):
+		var gui = get_meta("_game_ui")
+		if gui != null and gui.has_method("send_selector_action"):
+			gui.send_selector_action("tm", action, payload)
+
+func _relay_3d_click(entry_path: String, u: float, v: float, board_pos: Vector3) -> void:
+	if has_meta("_game_ui"):
+		var gui = get_meta("_game_ui")
+		if gui != null and gui.has_method("send_3d_selector_click"):
+			gui.send_3d_selector_click(entry_path, u, v, board_pos)
+
+func srv_execute_action(action: String, payload: Dictionary) -> void:
+	if _layout.empty():
+		_load_layout()
+	if not _ui_built:
+		_build_ui()
+		_ui_built = true
+	if action == "apply_setup":
+		if _map_opt != null and payload.has("map_idx"):
+			_map_opt.select(int(clamp(int(payload["map_idx"]), 0, _map_opt.get_item_count() - 1)))
+		if _pc_opt != null and payload.has("pcount"):
+			var want_pc = int(payload["pcount"])
+			for i in range(_pc_opt.get_item_count()):
+				if _pc_opt.get_item_id(i) == want_pc:
+					_pc_opt.select(i)
+					break
+		if _cb_corp_era != null and payload.has("corp_era"): _cb_corp_era.pressed = bool(payload["corp_era"])
+		if _cb_beg_corps != null and payload.has("beg_corps"): _cb_beg_corps.pressed = bool(payload["beg_corps"])
+		if _cb_prelude != null and payload.has("prelude"): _cb_prelude.pressed = bool(payload["prelude"])
+		if _cb_prelude2 != null and payload.has("prelude2"): _cb_prelude2.pressed = bool(payload["prelude2"])
+		if _cb_venus != null and payload.has("venus"): _cb_venus.pressed = bool(payload["venus"])
+		if _cb_colonies != null and payload.has("colonies"):
+			_cb_colonies.pressed = bool(payload["colonies"])
+			_on_colonies_toggled(_cb_colonies.pressed)
+		if _cb_all_colonies != null and payload.has("all_colonies"): _cb_all_colonies.pressed = bool(payload["all_colonies"])
+		if _cb_turmoil != null and payload.has("turmoil"): _cb_turmoil.pressed = bool(payload["turmoil"])
+		if _cb_promos != null and payload.has("promos"): _cb_promos.pressed = bool(payload["promos"])
+		_on_apply_setup()

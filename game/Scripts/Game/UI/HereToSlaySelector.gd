@@ -76,6 +76,9 @@ func handle_3d_board_click(entry_path: String, u: float, v: float, _board_pos: V
 		var sid: int = int(num_str) if num_str.is_valid_integer() else 1
 		var btn: Dictionary = _hit_button(_layout.get("seat_plaque_buttons", []), u, v)
 		if not btn.empty() and str(btn.get("action", "")) == "leader":
+			if not _is_server():
+				_relay_3d_click(entry_path, u, v, _board_pos)
+				return
 			var ld: Dictionary = _find_leader_by_name(str(btn.get("value", "")))
 			if not ld.empty():
 				_spawn_seat_leader(sid, ld)
@@ -484,10 +487,18 @@ func _on_spawn_seat_clicked(sid: int) -> void:
 	if opt == null or lst.empty():
 		return
 	var idx: int = clamp(opt.selected, 0, lst.size() - 1)
+	if not _is_server():
+		_relay_action("spawn_seat_leader", {"sid": sid, "leader_name": str(lst[idx].get("name", ""))})
+		_set_status("Requested leader spawn for Seat %d." % sid)
+		return
 	_spawn_seat_leader(sid, lst[idx])
 
 
 func _on_random_seat_clicked(sid: int) -> void:
+	if not _is_server():
+		_relay_action("random_seat", {"sid": sid})
+		_set_status("Requested random leader for Seat %d." % sid)
+		return
 	var lst: Array = _seat_leader_map.get(sid, [])
 	if lst.empty():
 		return
@@ -499,11 +510,19 @@ func _on_random_seat_clicked(sid: int) -> void:
 
 
 func _on_reset_seat_clicked(sid: int) -> void:
+	if not _is_server():
+		_relay_action("reset_seat", {"sid": sid})
+		_set_status("Requested reset for Seat %d." % sid)
+		return
 	_reset_seat(sid, true)
 	_set_status("Reset Seat %d back to Leader Selector." % sid)
 
 
 func _on_deal_random_all_seats() -> void:
+	if not _is_server():
+		_relay_action("deal_random_all", {"player_count": _player_count})
+		_set_status("Requested random leaders for all seats.")
+		return
 	var avail: Array = _get_available_leaders().duplicate()
 	if avail.empty():
 		return
@@ -521,6 +540,10 @@ func _on_deal_random_all_seats() -> void:
 
 
 func _on_reset_all_seats() -> void:
+	if not _is_server():
+		_relay_action("reset_all_seats", {"player_count": _player_count})
+		_set_status("Requested reset for all seats.")
+		return
 	for sid in range(1, 7):
 		_reset_seat(sid, sid <= _player_count)
 	_set_status("Reset all %d active seats." % _player_count)
@@ -559,6 +582,18 @@ func _clear_decks_and_expansions() -> void:
 
 func _on_apply_setup() -> void:
 	if _room == null or _layout.empty():
+		return
+	if not _is_server():
+		var exp_map: Dictionary = {}
+		for k in _exp_cbs.keys():
+			exp_map[k] = _exp_cbs[k].pressed
+		_relay_action("apply_setup", {
+			"player_count": _player_count,
+			"merge_exp": (_merge_exp_cb != null and _merge_exp_cb.pressed),
+			"expansions": exp_map,
+		})
+		_set_status("Setup request sent to host!")
+		hide()
 		return
 	_clear_decks_and_expansions()
 	_sync_active_seat_plaques()
@@ -664,3 +699,59 @@ func _on_apply_setup() -> void:
 
 	_refresh_seat_visibility_and_leaders()
 	_set_status("Setup applied! Shuffled Main Deck (%d cards) & Monster Deck (%d cards, 0 dealt) for %d players." % [main_cards.size(), mon_cards.size(), _player_count])
+
+func _is_server() -> bool:
+	return _room != null and _room.is_inside_tree() and ((not _room.get_tree().has_network_peer()) or _room.get_tree().is_network_server())
+
+func _relay_action(action: String, payload: Dictionary = {}) -> void:
+	if has_meta("_game_ui"):
+		var gui = get_meta("_game_ui")
+		if gui != null and gui.has_method("send_selector_action"):
+			gui.send_selector_action("hts", action, payload)
+
+func _relay_3d_click(entry_path: String, u: float, v: float, board_pos: Vector3) -> void:
+	if has_meta("_game_ui"):
+		var gui = get_meta("_game_ui")
+		if gui != null and gui.has_method("send_3d_selector_click"):
+			gui.send_3d_selector_click(entry_path, u, v, board_pos)
+
+func srv_execute_action(action: String, payload: Dictionary) -> void:
+	if _layout.empty():
+		_load_layout()
+	if not _ui_built:
+		_build_ui()
+		_ui_built = true
+	match action:
+		"spawn_seat_leader":
+			var ld: Dictionary = _find_leader_by_name(str(payload.get("leader_name", "")))
+			if not ld.empty():
+				_spawn_seat_leader(int(payload.get("sid", 1)), ld)
+		"random_seat":
+			_on_random_seat_clicked(int(payload.get("sid", 1)))
+		"reset_seat":
+			_on_reset_seat_clicked(int(payload.get("sid", 1)))
+		"deal_random_all":
+			if payload.has("player_count"):
+				_player_count = int(clamp(int(payload["player_count"]), 2, 6))
+			_on_deal_random_all_seats()
+		"reset_all_seats":
+			if payload.has("player_count"):
+				_player_count = int(clamp(int(payload["player_count"]), 2, 6))
+			_on_reset_all_seats()
+		"apply_setup":
+			if payload.has("player_count"):
+				_player_count = int(clamp(int(payload["player_count"]), 2, 6))
+				if _player_count_opt != null:
+					for i in range(_player_count_opt.get_item_count()):
+						if _player_count_opt.get_item_id(i) == _player_count:
+							_player_count_opt.select(i)
+							break
+			if _merge_exp_cb != null and payload.has("merge_exp"):
+				_merge_exp_cb.pressed = bool(payload["merge_exp"])
+			var emap = payload.get("expansions", {})
+			if emap is Dictionary:
+				for k in emap.keys():
+					if _exp_cbs.has(k):
+						_exp_cbs[k].pressed = bool(emap[k])
+			_refresh_leader_dropdowns()
+			_on_apply_setup()
