@@ -1,0 +1,16 @@
+newmtl Token___2x_Multiplier_Face
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Token - 2x Multiplier.png
+
+newmtl Token___2x_Multiplier_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.2000 0.3000 0.6200
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

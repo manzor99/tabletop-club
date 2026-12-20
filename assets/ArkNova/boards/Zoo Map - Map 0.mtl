@@ -1,0 +1,24 @@
+newmtl Zoo_Map___Map_0_Top
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Zoo Map - Map 0.jpg
+
+newmtl Zoo_Map___Map_0_Bot
+Ns 36.0
+Ka 1 1 1
+Kd 0.1400 0.1600 0.1500
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+
+newmtl Zoo_Map___Map_0_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.1400 0.1600 0.1500
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

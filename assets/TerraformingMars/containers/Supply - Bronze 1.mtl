@@ -1,0 +1,16 @@
+newmtl Supply___Bronze_1_Rim
+Ns 36.0
+Ka 1 1 1
+Kd 0.4500 0.2800 0.1600
+Ks 0.18 0.18 0.18
+d 1.0
+illum 2
+
+newmtl Supply___Bronze_1_Floor
+Ns 24.0
+Ka 1 1 1
+Kd 1.0 1.0 1.0
+Ks 0.10 0.10 0.10
+d 1.0
+illum 2
+map_Kd Bowl - Bronze 1.jpg

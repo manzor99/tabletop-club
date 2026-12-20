@@ -1,0 +1,24 @@
+newmtl Player_Board___State_Top
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd 98e30c46d3b5.png
+
+newmtl Player_Board___State_Bot
+Ns 24.0
+Ka 1 1 1
+Kd 0.3400 0.3600 0.4000
+Ks 0.05 0.05 0.05
+d 1.0
+illum 2
+
+newmtl Player_Board___State_Side
+Ns 28.0
+Ka 1 1 1
+Kd 0.3400 0.3600 0.4000
+Ks 0.06 0.06 0.06
+d 1.0
+illum 2

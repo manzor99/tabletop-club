@@ -1,0 +1,16 @@
+newmtl Special___Large_Aquarium_Face
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Special - Large Aquarium.png
+
+newmtl Special___Large_Aquarium_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.1200 0.5400 0.7800
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

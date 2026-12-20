@@ -1,0 +1,25 @@
+newmtl Orange_Pottery_I_Top
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2
+map_Kd ind_orange_pottery_i_f.jpg
+
+newmtl Orange_Pottery_I_Bot
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2
+map_Kd ind_orange_pottery_i_b.jpg
+
+newmtl Orange_Pottery_I_Side
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.8500 0.3800 0.1800
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2

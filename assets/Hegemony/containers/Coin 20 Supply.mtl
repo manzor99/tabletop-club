@@ -1,0 +1,25 @@
+newmtl Coin_20_Supply_Top
+Ns 48.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+d 1.0
+illum 2
+map_Kd b10b5e42d61b.jpg
+
+newmtl Coin_20_Supply_Bot
+Ns 48.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+d 1.0
+illum 2
+map_Kd b10b5e42d61b.jpg
+
+newmtl Coin_20_Supply_Side
+Ns 56.0
+Ka 1 1 1
+Kd 0.1000 0.4600 0.7400
+Ks 0.20 0.20 0.20
+d 1.0
+illum 2

@@ -1,0 +1,25 @@
+newmtl Venus_Board_Top
+Ns 24.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Venus Board.jpg
+
+newmtl Venus_Board_Bot
+Ns 24.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Board Back.jpg
+
+newmtl Venus_Board_Side
+Ns 24.0
+Ka 1 1 1
+Kd 0.3200 0.2400 0.1200
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

@@ -1,0 +1,25 @@
+newmtl Purple_Iron_Works_IV_Top
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2
+map_Kd ind_purple_iron_works_iv_f.jpg
+
+newmtl Purple_Iron_Works_IV_Bot
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2
+map_Kd ind_purple_iron_works_iv_b.jpg
+
+newmtl Purple_Iron_Works_IV_Side
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.5200 0.3600 0.7400
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2

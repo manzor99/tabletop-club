@@ -1,0 +1,16 @@
+newmtl Supply___Ocean_Tiles_Rim
+Ns 36.0
+Ka 1 1 1
+Kd 0.1200 0.3600 0.5800
+Ks 0.18 0.18 0.18
+d 1.0
+illum 2
+
+newmtl Supply___Ocean_Tiles_Floor
+Ns 24.0
+Ka 1 1 1
+Kd 1.0 1.0 1.0
+Ks 0.10 0.10 0.10
+d 1.0
+illum 2
+map_Kd Bowl - Ocean.jpg

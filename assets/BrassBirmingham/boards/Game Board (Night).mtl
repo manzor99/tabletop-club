@@ -1,0 +1,24 @@
+newmtl Game_Board_Night_Top
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2
+map_Kd night_board.jpg
+
+newmtl Game_Board_Night_Bot
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.0800 0.0900 0.1300
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2
+
+newmtl Game_Board_Night_Side
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.1600 0.1400 0.1100
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2

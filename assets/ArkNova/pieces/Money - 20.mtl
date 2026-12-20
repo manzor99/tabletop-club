@@ -1,0 +1,16 @@
+newmtl Money___20_Face
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Money - 20.jpg
+
+newmtl Money___20_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.1400 0.3800 0.2800
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

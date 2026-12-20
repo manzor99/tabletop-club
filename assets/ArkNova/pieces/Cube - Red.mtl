@@ -1,0 +1,24 @@
+newmtl Cube___Red_Top
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Wood - Red.jpg
+
+newmtl Cube___Red_Bot
+Ns 36.0
+Ka 1 1 1
+Kd 0.7700 0.1600 0.1600
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+
+newmtl Cube___Red_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.7700 0.1600 0.1600
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

@@ -1,0 +1,24 @@
+newmtl Player_Aid___Purple_Top
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2
+map_Kd aid_purple.jpg
+
+newmtl Player_Aid___Purple_Bot
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.1000 0.1100 0.1400
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2
+
+newmtl Player_Aid___Purple_Side
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.5200 0.3600 0.7400
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2

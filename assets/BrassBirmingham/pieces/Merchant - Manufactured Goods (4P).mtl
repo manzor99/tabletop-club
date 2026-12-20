@@ -1,0 +1,19 @@
+newmtl Merchant___Manufactured_Goods_4P_Top
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.03 0.03 0.03
+map_Kd merchant_goods_4p.jpg
+
+newmtl Merchant___Manufactured_Goods_4P_Bot
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.03 0.03 0.03
+map_Kd merchant_back.jpg
+
+newmtl Merchant___Manufactured_Goods_4P_Side
+Ns 32.0
+Ka 1.0 1.0 1.0
+Kd 0.1800 0.2000 0.2300
+Ks 0.02 0.02 0.02

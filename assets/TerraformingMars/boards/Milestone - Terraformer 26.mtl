@@ -1,0 +1,25 @@
+newmtl Milestone___Terraformer_26_Top
+Ns 24.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Milestone - Terraformer 26.jpg
+
+newmtl Milestone___Terraformer_26_Bot
+Ns 24.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Board Back.jpg
+
+newmtl Milestone___Terraformer_26_Side
+Ns 24.0
+Ka 1 1 1
+Kd 0.2400 0.2600 0.3000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

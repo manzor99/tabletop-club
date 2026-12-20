@@ -1,0 +1,25 @@
+newmtl Policy___Unity_Top
+Ns 24.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Policy - Unity.jpg
+
+newmtl Policy___Unity_Bot
+Ns 24.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Board Back.jpg
+
+newmtl Policy___Unity_Side
+Ns 24.0
+Ka 1 1 1
+Kd 0.2200 0.2400 0.2800
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

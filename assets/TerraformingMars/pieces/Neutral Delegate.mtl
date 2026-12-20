@@ -1,0 +1,7 @@
+newmtl Neutral_Delegate_Mat
+Ns 48.0
+Ka 1 1 1
+Kd 0.7600 0.7800 0.8200
+Ks 0.25 0.25 0.25
+d 1.0
+illum 2

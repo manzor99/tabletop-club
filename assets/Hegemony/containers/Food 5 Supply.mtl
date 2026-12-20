@@ -1,0 +1,25 @@
+newmtl Food_5_Supply_Top
+Ns 42.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.10 0.10 0.10
+d 1.0
+illum 2
+map_Kd 61d3411e1963.png
+
+newmtl Food_5_Supply_Bot
+Ns 42.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.10 0.10 0.10
+d 1.0
+illum 2
+map_Kd 61d3411e1963.png
+
+newmtl Food_5_Supply_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.4800 0.6800 0.2200
+Ks 0.12 0.12 0.12
+d 1.0
+illum 2

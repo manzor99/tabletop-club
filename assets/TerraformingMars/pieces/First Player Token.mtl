@@ -1,0 +1,16 @@
+newmtl First_Player_Token_Face
+Ns 32.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.12 0.12 0.12
+d 1.0
+illum 2
+map_Kd Token - First Player.jpg
+
+newmtl First_Player_Token_Side
+Ns 32.0
+Ka 1 1 1
+Kd 0.5600 0.2000 0.1200
+Ks 0.12 0.12 0.12
+d 1.0
+illum 2

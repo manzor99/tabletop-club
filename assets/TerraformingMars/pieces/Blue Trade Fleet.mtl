@@ -1,0 +1,7 @@
+newmtl Blue_Trade_Fleet_Mat
+Ns 72.0
+Ka 1 1 1
+Kd 0.1600 0.4600 0.9000
+Ks 0.35 0.35 0.35
+d 1.0
+illum 2

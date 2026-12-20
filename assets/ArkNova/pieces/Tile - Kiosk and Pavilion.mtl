@@ -1,0 +1,16 @@
+newmtl Tile___Kiosk_and_Pavilion_Face
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Tile - Kiosk and Pavilion.jpg
+
+newmtl Tile___Kiosk_and_Pavilion_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.7200 0.6800 0.5600
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

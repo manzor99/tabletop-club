@@ -1,0 +1,25 @@
+newmtl Player_Aid___Working_Class_Top
+Ns 36
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.08 0.08 0.08
+d 1
+illum 2
+map_Kd fbb91e1915ac.png
+
+newmtl Player_Aid___Working_Class_Bot
+Ns 36
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.08 0.08 0.08
+d 1
+illum 2
+map_Kd 730efd1072f0.png
+
+newmtl Player_Aid___Working_Class_Side
+Ns 28
+Ka 1 1 1
+Kd 0.6000 0.1600 0.1600
+Ks 0.06 0.06 0.06
+d 1
+illum 2

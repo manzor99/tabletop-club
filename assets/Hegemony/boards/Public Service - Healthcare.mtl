@@ -1,0 +1,25 @@
+newmtl Public_Service___Healthcare_Top
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd 132045e8361a.png
+
+newmtl Public_Service___Healthcare_Bot
+Ns 36.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd 280591b732d3.png
+
+newmtl Public_Service___Healthcare_Side
+Ns 28.0
+Ka 1 1 1
+Kd 0.6800 0.1200 0.1400
+Ks 0.06 0.06 0.06
+d 1.0
+illum 2

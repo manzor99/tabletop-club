@@ -1,0 +1,1027 @@
+{
+  "main_board": {
+    "x": -10.0,
+    "z": -2.0,
+    "w": 82.0,
+    "h": 22.24
+  },
+  "assoc_board": {
+    "x": 48.0,
+    "z": -2.0,
+    "w": 30.0,
+    "h": 13.46
+  },
+  "solo_board_pos": [
+    -66.0,
+    12.0
+  ],
+  "display_slots": [
+    [
+      -36.404,
+      -0.11
+    ],
+    [
+      -26.154,
+      -0.11
+    ],
+    [
+      -15.822,
+      -0.11
+    ],
+    [
+      -5.49,
+      -0.11
+    ],
+    [
+      4.842,
+      -0.11
+    ],
+    [
+      15.174,
+      -0.11
+    ]
+  ],
+  "zoo_draw_pos": [
+    21.816,
+    -0.11
+  ],
+  "zoo_discard_pos": [
+    -46.408,
+    -0.11
+  ],
+  "bonus_slots": [
+    [
+      -36.978,
+      -7.782
+    ],
+    [
+      -34.026,
+      -7.782
+    ],
+    [
+      -28.286,
+      -7.782
+    ],
+    [
+      -25.334,
+      -7.782
+    ],
+    [
+      0.25,
+      -4.936
+    ]
+  ],
+  "break_positions": {
+    "1": [
+      11.812,
+      -7.56
+    ],
+    "2": [
+      11.812,
+      -7.56
+    ],
+    "3": [
+      16.404,
+      -7.56
+    ],
+    "4": [
+      20.996,
+      -7.56
+    ]
+  },
+  "appeal_starts": [
+    [
+      -46.244,
+      6.785
+    ],
+    [
+      -44.85,
+      6.785
+    ],
+    [
+      -43.456,
+      6.785
+    ],
+    [
+      -42.062,
+      6.785
+    ]
+  ],
+  "cons_start": [
+    -49.36,
+    -9.339
+  ],
+  "rep_start": [
+    -34.19,
+    -4.78
+  ],
+  "assoc_pzoo_slots": {
+    "American Partner Zoo": [
+      43.35,
+      -2.606
+    ],
+    "European Partner Zoo": [
+      46.44,
+      -4.086
+    ],
+    "Asian Partner Zoo": [
+      49.86,
+      -4.086
+    ],
+    "African Partner Zoo": [
+      46.44,
+      -0.721
+    ],
+    "Australian Partner Zoo": [
+      49.86,
+      -0.721
+    ]
+  },
+  "assoc_uni_base_slots": {
+    "ArkNova/pieces/University - Hand Size University": [
+      56.25,
+      -4.086
+    ],
+    "ArkNova/pieces/University - Double Research University": [
+      54.0,
+      -0.856
+    ],
+    "ArkNova/pieces/University - Double Reputation University": [
+      57.75,
+      -0.856
+    ]
+  },
+  "assoc_uni_mw_slots": {
+    "ArkNova/pieces/University - Hand Size University": [
+      54.15,
+      -4.086
+    ],
+    "ArkNova/pieces/University - Double Research University": [
+      54.0,
+      -0.856
+    ],
+    "ArkNova/pieces/University - Double Reputation University": [
+      57.75,
+      -0.856
+    ]
+  },
+  "assoc_uni_mw_4th_slot": [
+    57.75,
+    -4.086
+  ],
+  "cons_project_slots": [
+    [
+      37.05,
+      -12.83
+    ],
+    [
+      44.25,
+      -12.83
+    ],
+    [
+      51.45,
+      -12.83
+    ],
+    [
+      58.65,
+      -12.83
+    ]
+  ],
+  "cons_deck_pos": [
+    68.5,
+    -5.5
+  ],
+  "final_deck_pos": [
+    68.5,
+    3.0
+  ],
+  "alt_action_deck_pos": [
+    68.5,
+    11.5
+  ],
+  "mw_aquarium_pos": [
+    [
+      13.5,
+      -19.5
+    ],
+    [
+      21.5,
+      -19.5
+    ]
+  ],
+  "mw_buildings_origin": [
+    52.0,
+    44.0
+  ],
+  "seats": [
+    {
+      "id": 1,
+      "label": "Seat 1 (White - Bottom Left)",
+      "color": "White",
+      "x": -26.0,
+      "z": 28.0,
+      "yaw": 0.0
+    },
+    {
+      "id": 2,
+      "label": "Seat 2 (Red - Bottom Right)",
+      "color": "Red",
+      "x": 26.0,
+      "z": 28.0,
+      "yaw": 0.0
+    },
+    {
+      "id": 3,
+      "label": "Seat 3 (Blue - Top Left)",
+      "color": "Blue",
+      "x": -26.0,
+      "z": -34.0,
+      "yaw": 180.0
+    },
+    {
+      "id": 4,
+      "label": "Seat 4 (Yellow - Top Right)",
+      "color": "Yellow",
+      "x": 26.0,
+      "z": -34.0,
+      "yaw": 180.0
+    }
+  ],
+  "seat_plaque_buttons": [
+    {
+      "action": "map",
+      "value": "map_A",
+      "u0": 0.025,
+      "u1": 0.2531,
+      "v0": 0.1729,
+      "v1": 0.4226
+    },
+    {
+      "action": "map",
+      "value": "map_0",
+      "u0": 0.2656,
+      "u1": 0.4938,
+      "v0": 0.1729,
+      "v1": 0.4226
+    },
+    {
+      "action": "map",
+      "value": "map_1",
+      "u0": 0.5062,
+      "u1": 0.7344,
+      "v0": 0.1729,
+      "v1": 0.4226
+    },
+    {
+      "action": "map",
+      "value": "map_2",
+      "u0": 0.7469,
+      "u1": 0.975,
+      "v0": 0.1729,
+      "v1": 0.4226
+    },
+    {
+      "action": "map",
+      "value": "map_3",
+      "u0": 0.025,
+      "u1": 0.2531,
+      "v0": 0.4442,
+      "v1": 0.6939
+    },
+    {
+      "action": "map",
+      "value": "map_4",
+      "u0": 0.2656,
+      "u1": 0.4938,
+      "v0": 0.4442,
+      "v1": 0.6939
+    },
+    {
+      "action": "map",
+      "value": "map_5",
+      "u0": 0.5062,
+      "u1": 0.7344,
+      "v0": 0.4442,
+      "v1": 0.6939
+    },
+    {
+      "action": "map",
+      "value": "map_6",
+      "u0": 0.7469,
+      "u1": 0.975,
+      "v0": 0.4442,
+      "v1": 0.6939
+    },
+    {
+      "action": "map",
+      "value": "map_7",
+      "u0": 0.025,
+      "u1": 0.2531,
+      "v0": 0.7155,
+      "v1": 0.9652
+    },
+    {
+      "action": "map",
+      "value": "map_8",
+      "u0": 0.2656,
+      "u1": 0.4938,
+      "v0": 0.7155,
+      "v1": 0.9652
+    },
+    {
+      "action": "random",
+      "value": "random",
+      "u0": 0.5062,
+      "u1": 0.7344,
+      "v0": 0.7155,
+      "v1": 0.9652
+    },
+    {
+      "action": "dialog",
+      "value": "dialog",
+      "u0": 0.7469,
+      "u1": 0.975,
+      "v0": 0.7155,
+      "v1": 0.9652
+    }
+  ],
+  "maps": [
+    {
+      "id": "map_A",
+      "name": "Map A (Introductory)",
+      "pack": "base",
+      "entry": "ArkNova/boards/Zoo Map - Map A"
+    },
+    {
+      "id": "map_0",
+      "name": "Map 0 (Standard)",
+      "pack": "base",
+      "entry": "ArkNova/boards/Zoo Map - Map 0"
+    },
+    {
+      "id": "map_1",
+      "name": "Map 1: Observation Tower",
+      "pack": "base",
+      "entry": "ArkNova/boards/Zoo Map - 1 Observation Tower"
+    },
+    {
+      "id": "map_2",
+      "name": "Map 2: Outdoor Areas",
+      "pack": "base",
+      "entry": "ArkNova/boards/Zoo Map - 2 Outdoor Areas"
+    },
+    {
+      "id": "map_3",
+      "name": "Map 3: Silver Lake",
+      "pack": "base",
+      "entry": "ArkNova/boards/Zoo Map - 3 Silver Lake"
+    },
+    {
+      "id": "map_4",
+      "name": "Map 4: Commercial Harbor",
+      "pack": "base",
+      "entry": "ArkNova/boards/Zoo Map - 4 Commercial Harbor"
+    },
+    {
+      "id": "map_5",
+      "name": "Map 5: Park Restaurant",
+      "pack": "base",
+      "entry": "ArkNova/boards/Zoo Map - 5 Park Restaurant"
+    },
+    {
+      "id": "map_6",
+      "name": "Map 6: Research Institute",
+      "pack": "base",
+      "entry": "ArkNova/boards/Zoo Map - 6 Research Institute"
+    },
+    {
+      "id": "map_7",
+      "name": "Map 7: Ice Cream Parlors",
+      "pack": "base",
+      "entry": "ArkNova/boards/Zoo Map - 7 Ice Cream Parlors"
+    },
+    {
+      "id": "map_8",
+      "name": "Map 8: Hollywood Hills",
+      "pack": "base",
+      "entry": "ArkNova/boards/Zoo Map - 8 Hollywood Hills"
+    },
+    {
+      "id": "map_9",
+      "name": "Map 9: Geographical Zoo",
+      "pack": "mp1",
+      "entry": "ArkNova/boards/Zoo Map - 9 Geographical Zoo"
+    },
+    {
+      "id": "map_10",
+      "name": "Map 10: Rescue Station",
+      "pack": "mp1",
+      "entry": "ArkNova/boards/Zoo Map - 10 Rescue Station"
+    },
+    {
+      "id": "map_11",
+      "name": "Map 11: Caves",
+      "pack": "mp2",
+      "entry": "ArkNova/boards/Zoo Map - 11 Caves"
+    },
+    {
+      "id": "map_12",
+      "name": "Map 12: Artificial Intelligence",
+      "pack": "mp2",
+      "entry": "ArkNova/boards/Zoo Map - 12 Artificial Intelligence"
+    },
+    {
+      "id": "map_13",
+      "name": "Map 13: Drawing Board",
+      "pack": "mp2",
+      "entry": "ArkNova/boards/Zoo Map - 13 Drawing Board"
+    },
+    {
+      "id": "map_14",
+      "name": "Map 14: Lagoon",
+      "pack": "mp2",
+      "entry": "ArkNova/boards/Zoo Map - 14 Lagoon"
+    },
+    {
+      "id": "map_T1",
+      "name": "Map T1: Tournament Map",
+      "pack": "mp2",
+      "entry": "ArkNova/boards/Zoo Map - T1 Tournament"
+    }
+  ],
+  "decks": {
+    "zoo_base_core": [
+      "ArkNova/cards/Zoo_248 RHESUS MONKEY PARK",
+      "ArkNova/cards/Zoo_424 AUSTRALIAN DINGO",
+      "ArkNova/cards/Zoo_473 COMMON AGAMA",
+      "ArkNova/cards/Zoo_436 AMERICAN BISON",
+      "ArkNova/cards/Zoo_126 HERBIVORE BREEDING PROGRAM",
+      "ArkNova/cards/Zoo_468 COTTON-TOP TAMARIN",
+      "ArkNova/cards/Zoo_496 MARABOU",
+      "ArkNova/cards/Zoo_470 WESTERN GREEN MAMBA",
+      "ArkNova/cards/Zoo_412 JAGUAR",
+      "ArkNova/cards/Zoo_233 SPONSORSHIP VULTURES",
+      "ArkNova/cards/Zoo_404 CARACAL",
+      "ArkNova/cards/Zoo_527 COCONUT LORIKEET",
+      "ArkNova/cards/Zoo_264 FREE-RANGE NEW WORLD MONKEYS",
+      "ArkNova/cards/Zoo_114 YOSEMITE NATIONAL PARK",
+      "ArkNova/cards/Zoo_228 WAZA SMALL ANIMALS PROGRAM",
+      "ArkNova/cards/Zoo_427 WHITE RHINOCEROS",
+      "ArkNova/cards/Zoo_518 LESSER BIRD-OF-PARADISE",
+      "ArkNova/cards/Zoo_247 BABOON ROCK",
+      "ArkNova/cards/Zoo_245 AQUARIUM",
+      "ArkNova/cards/Zoo_430 PYGMY HIPPOPOTAMUS",
+      "ArkNova/cards/Zoo_478 CHINESE WATER DRAGON",
+      "ArkNova/cards/Zoo_438 REINDEER",
+      "ArkNova/cards/Zoo_437 MUSKOX",
+      "ArkNova/cards/Zoo_224 MIGRATION RECORDING",
+      "ArkNova/cards/Zoo_477 VEILED CHAMELEON",
+      "ArkNova/cards/Zoo_118 SAVANNA",
+      "ArkNova/cards/Zoo_507 GREATER RHEA",
+      "ArkNova/cards/Zoo_517 LAUGHING KOOKABURRA",
+      "ArkNova/cards/Zoo_214 EXPERT ON AFRICA",
+      "ArkNova/cards/Zoo_249 BARRED OWL HUT",
+      "ArkNova/cards/Zoo_453 COLLARED MANGABEY",
+      "ArkNova/cards/Zoo_406 SIBERIAN TIGER",
+      "ArkNova/cards/Zoo_256 WATER PLAYGROUND",
+      "ArkNova/cards/Zoo_232 SPONSORSHIP REPTILES",
+      "ArkNova/cards/Zoo_479 AMERICAN ALLIGATOR",
+      "ArkNova/cards/Zoo_222 RELEASE OF PATENTS",
+      "ArkNova/cards/Zoo_418 EURASIAN LYNX",
+      "ArkNova/cards/Zoo_218 BREEDING PROGRAM",
+      "ArkNova/cards/Zoo_411 GRIZZLY BEAR",
+      "ArkNova/cards/Zoo_476 KOMODO DRAGON",
+      "ArkNova/cards/Zoo_202 SPOKESPERSON",
+      "ArkNova/cards/Zoo_503 SNOWY OWL",
+      "ArkNova/cards/Zoo_459 RED-SHANKED DUOC",
+      "ArkNova/cards/Zoo_505 BALD EAGLE",
+      "ArkNova/cards/Zoo_210 EXPERT ON THE AMERICAS",
+      "ArkNova/cards/Zoo_440 MOUNTAIN TAPIR",
+      "ArkNova/cards/Zoo_432 INDIAN RHINOCEROS",
+      "ArkNova/cards/Zoo_215 BREEDING COOPERATION",
+      "ArkNova/cards/Zoo_220 FEDERAL GRANTS",
+      "ArkNova/cards/Zoo_456 BARBARY MACAQUE",
+      "ArkNova/cards/Zoo_495 SECRETARY BIRD",
+      "ArkNova/cards/Zoo_127 PRIMATE BREEDING PROGRAM",
+      "ArkNova/cards/Zoo_481 GALPAGOS GIANT TORTOISE",
+      "ArkNova/cards/Zoo_441 EUROPEAN BISON",
+      "ArkNova/cards/Zoo_130 SMALL ANIMALS",
+      "ArkNova/cards/Zoo_428 GIRAFFE",
+      "ArkNova/cards/Zoo_509 GOLDEN EAGLE",
+      "ArkNova/cards/Zoo_223 SCIENCE INSTITUTE",
+      "ArkNova/cards/Zoo_501 INDIAN PEAFOWL",
+      "ArkNova/cards/Zoo_115 ANGTHONG NATIONAL PARK",
+      "ArkNova/cards/Zoo_515 AUSTRALIAN PELICAN",
+      "ArkNova/cards/Zoo_239 EXPERT IN PREDATORS",
+      "ArkNova/cards/Zoo_417 WOLF",
+      "ArkNova/cards/Zoo_132 RESEARCH",
+      "ArkNova/cards/Zoo_203 VETERINARIAN",
+      "ArkNova/cards/Zoo_488 SLOW WORM",
+      "ArkNova/cards/Zoo_506 KING VULTURE",
+      "ArkNova/cards/Zoo_499 CINEREOUS VULTURE",
+      "ArkNova/cards/Zoo_469 NILE CROCODILE",
+      "ArkNova/cards/Zoo_463 PANAMANIAN WHITE-FACED CAPUCHIN",
+      "ArkNova/cards/Zoo_480 BROAD-SNOUTED CAIMAN",
+      "ArkNova/cards/Zoo_502 GREAT HORNBILL",
+      "ArkNova/cards/Zoo_209 TECHNOLOGY INSTITUTE",
+      "ArkNova/cards/Zoo_405 FENNEC FOX",
+      "ArkNova/cards/Zoo_230 EXPERT IN LARGE ANIMALS",
+      "ArkNova/cards/Zoo_443 RED DEER",
+      "ArkNova/cards/Zoo_511 GREATER FLAMINGO",
+      "ArkNova/cards/Zoo_415 RACCOON",
+      "ArkNova/cards/Zoo_426 AFRICAN BUSH ELEPHANT",
+      "ArkNova/cards/Zoo_423 NEW ZEALAND SEA LION",
+      "ArkNova/cards/Zoo_409 SUN BEAR",
+      "ArkNova/cards/Zoo_229 EXPERT IN SMALL ANIMALS",
+      "ArkNova/cards/Zoo_450 COMMON WOMBAT",
+      "ArkNova/cards/Zoo_500 LONG-BILLED VULTURE",
+      "ArkNova/cards/Zoo_472 ROCK MONITOR",
+      "ArkNova/cards/Zoo_474 INDIAN ROCK PYTHON",
+      "ArkNova/cards/Zoo_257 SIDE ENTRANCE",
+      "ArkNova/cards/Zoo_508 SCARLET MACAW",
+      "ArkNova/cards/Zoo_258 NATIVE SEABIRDS",
+      "ArkNova/cards/Zoo_458 JAPANESE MACAQUE",
+      "ArkNova/cards/Zoo_442 MOOSE",
+      "ArkNova/cards/Zoo_524 MANGALICA",
+      "ArkNova/cards/Zoo_241 HYDROLOGIST",
+      "ArkNova/cards/Zoo_490 GOULDS MONITOR",
+      "ArkNova/cards/Zoo_403 LEOPARD",
+      "ArkNova/cards/Zoo_462 NORTHERN PLAINS GRAY LANGUR",
+      "ArkNova/cards/Zoo_504 ANDEAN CONDOR",
+      "ArkNova/cards/Zoo_460 DUSKY LEAF MONKEY",
+      "ArkNova/cards/Zoo_465 GOLDEN LION TAMARIN",
+      "ArkNova/cards/Zoo_528 BENNETTS WALLABY",
+      "ArkNova/cards/Zoo_206 MEDICAL BREAKTHROUGH",
+      "ArkNova/cards/Zoo_445 CRESTED PORCUPINE",
+      "ArkNova/cards/Zoo_455 MANTLED GUEREZA",
+      "ArkNova/cards/Zoo_421 NEW ZEALAND FUR SEAL",
+      "ArkNova/cards/Zoo_419 EUROPEAN BADGER",
+      "ArkNova/cards/Zoo_246 CABLE CAR",
+      "ArkNova/cards/Zoo_124 PREDATOR BREEDING PROGRAM",
+      "ArkNova/cards/Zoo_242 GEOLOGIST",
+      "ArkNova/cards/Zoo_434 RED PANDA",
+      "ArkNova/cards/Zoo_235 SPONSORSHIP ELEPHANTS",
+      "ArkNova/cards/Zoo_407 SUMATRAN TIGER",
+      "ArkNova/cards/Zoo_416 EURASIAN BROWN BEAR",
+      "ArkNova/cards/Zoo_219 DIVERSITY RESEARCHER",
+      "ArkNova/cards/Zoo_217 ENGINEER",
+      "ArkNova/cards/Zoo_116 SERENGETI NATIONAL PARK",
+      "ArkNova/cards/Zoo_402 LION",
+      "ArkNova/cards/Zoo_487 EUROPEAN GRASS SNAKE",
+      "ArkNova/cards/Zoo_120 BAMBOO FOREST",
+      "ArkNova/cards/Zoo_457 MANDRILL",
+      "ArkNova/cards/Zoo_435 MALAYAN TAPIR",
+      "ArkNova/cards/Zoo_485 COMMON EUROPEAN ADDER",
+      "ArkNova/cards/Zoo_471 AFRICAN SPURRED TORTOISE",
+      "ArkNova/cards/Zoo_410 YELLOW-THROATED MARTEN",
+      "ArkNova/cards/Zoo_263 WAZA LARGE ANIMALS PROGRAM",
+      "ArkNova/cards/Zoo_448 KOALA",
+      "ArkNova/cards/Zoo_484 EUROPEAN POND TURTLE",
+      "ArkNova/cards/Zoo_449 PLATYPUS",
+      "ArkNova/cards/Zoo_520 SHEEP",
+      "ArkNova/cards/Zoo_431 ASIAN ELEPHANT",
+      "ArkNova/cards/Zoo_510 WHITE STORK",
+      "ArkNova/cards/Zoo_425 TASMANIAN DEVIL",
+      "ArkNova/cards/Zoo_253 OKAPI STABLE",
+      "ArkNova/cards/Zoo_454 RED TAILED LEMUR",
+      "ArkNova/cards/Zoo_483 BOA CONSTRICTOR",
+      "ArkNova/cards/Zoo_204 SCIENCE MUSEUM",
+      "ArkNova/cards/Zoo_234 SPONSORSHIP LIONS",
+      "ArkNova/cards/Zoo_514 EMU",
+      "ArkNova/cards/Zoo_123 BIRD BREEDING PROGRAM",
+      "ArkNova/cards/Zoo_494 AFRICAN OSTRICH",
+      "ArkNova/cards/Zoo_523 DOMESTIC RABBIT",
+      "ArkNova/cards/Zoo_122 JUNGLE",
+      "ArkNova/cards/Zoo_475 KING COBRA",
+      "ArkNova/cards/Zoo_444 ALPINE IBEX",
+      "ArkNova/cards/Zoo_252 SPOTTED HYENA COMPOUND",
+      "ArkNova/cards/Zoo_216 TALENTED COMMUNICATOR",
+      "ArkNova/cards/Zoo_231 SPONSORSHIP PRIMATES",
+      "ArkNova/cards/Zoo_491 FRILLED LIZARD",
+      "ArkNova/cards/Zoo_451 PROBOSCIS MONKEY",
+      "ArkNova/cards/Zoo_482 ANACONDA",
+      "ArkNova/cards/Zoo_213 EXPERT ON ASIA",
+      "ArkNova/cards/Zoo_401 CHEETAH",
+      "ArkNova/cards/Zoo_212 EXPERT ON AUSTRALIA",
+      "ArkNova/cards/Zoo_408 SLOTH BEAR",
+      "ArkNova/cards/Zoo_237 HERPETOLOGIST",
+      "ArkNova/cards/Zoo_420 STOAT",
+      "ArkNova/cards/Zoo_113 BAVARIAN FOREST NATIONAL PARK",
+      "ArkNova/cards/Zoo_243 MEERKAT DEN",
+      "ArkNova/cards/Zoo_467 ECUADORIAN SQUIRREL MONKEY",
+      "ArkNova/cards/Zoo_466 BOLIVIAN RED HOWLER",
+      "ArkNova/cards/Zoo_259 NATIVE LIZARDS",
+      "ArkNova/cards/Zoo_205 GORILLA FIELD RESEARCH",
+      "ArkNova/cards/Zoo_429 GREVYS ZEBRA",
+      "ArkNova/cards/Zoo_521 HORSE",
+      "ArkNova/cards/Zoo_498 SHOEBILL",
+      "ArkNova/cards/Zoo_439 LAMA",
+      "ArkNova/cards/Zoo_251 POLAR BEAR EXHIBIT",
+      "ArkNova/cards/Zoo_201 SCIENCE LAB",
+      "ArkNova/cards/Zoo_519 DOMESTIC GOAT",
+      "ArkNova/cards/Zoo_211 EXPERT ON EUROPE",
+      "ArkNova/cards/Zoo_486 COMMON WALL LIZARD",
+      "ArkNova/cards/Zoo_254 ZOO SCHOOL",
+      "ArkNova/cards/Zoo_129 GEOLOGICAL",
+      "ArkNova/cards/Zoo_121 SEA CAVE",
+      "ArkNova/cards/Zoo_413 COUGAR",
+      "ArkNova/cards/Zoo_446 DUGONG",
+      "ArkNova/cards/Zoo_464 BROWN SPIDER MONKEY",
+      "ArkNova/cards/Zoo_255 ADVENTURE PLAYGROUND",
+      "ArkNova/cards/Zoo_497 LESSER FLAMINGO",
+      "ArkNova/cards/Zoo_422 AUSTRALIAN SEA LION",
+      "ArkNova/cards/Zoo_526 ALPACA",
+      "ArkNova/cards/Zoo_128 AQUATIC",
+      "ArkNova/cards/Zoo_461 HORSFIELDS TARSIER",
+      "ArkNova/cards/Zoo_512 EURASIAN EAGLE-OWL",
+      "ArkNova/cards/Zoo_452 SENEGAL BUSHBABY",
+      "ArkNova/cards/Zoo_492 INLAND TAIPAN",
+      "ArkNova/cards/Zoo_244 PENGUIN POOL",
+      "ArkNova/cards/Zoo_447 RED KANGAROO",
+      "ArkNova/cards/Zoo_525 GUINEA PIG",
+      "ArkNova/cards/Zoo_522 DONKEY",
+      "ArkNova/cards/Zoo_414 SOUTH AMERICAN COATI",
+      "ArkNova/cards/Zoo_236 PRIMATOLOGIST",
+      "ArkNova/cards/Zoo_260 NATIVE FARM ANIMALS",
+      "ArkNova/cards/Zoo_117 BLUE MOUNTAINS NATIONAL PARK",
+      "ArkNova/cards/Zoo_516 NORTHERN CASSOWARY",
+      "ArkNova/cards/Zoo_493 THORNY DEVIL",
+      "ArkNova/cards/Zoo_221 ARCHAEOLOGIST",
+      "ArkNova/cards/Zoo_240 EXPERT IN HERBIVORES",
+      "ArkNova/cards/Zoo_119 LOW MOUNTAIN RANGE",
+      "ArkNova/cards/Zoo_433 GIANT PANDA",
+      "ArkNova/cards/Zoo_513 BARN OWL",
+      "ArkNova/cards/Zoo_489 SALTWATER CROCODILE",
+      "ArkNova/cards/Zoo_238 ORNITHOLOGIST",
+      "ArkNova/cards/Zoo_125 REPTILE BREEDING PROGRAM"
+    ],
+    "zoo_base_rep": [
+      "ArkNova/cards/ZooBase_208 SCIENCE LIBRARY",
+      "ArkNova/cards/ZooBase_226 FOREIGN INSTITUTE",
+      "ArkNova/cards/ZooBase_207 BASIC RESEARCH",
+      "ArkNova/cards/ZooBase_227 WAZA SPECIAL ASSIGNMENT",
+      "ArkNova/cards/ZooBase_262 EXPLORER",
+      "ArkNova/cards/ZooBase_131 LARGE ANIMALS",
+      "ArkNova/cards/ZooBase_225 QUARANTINE LAB",
+      "ArkNova/cards/ZooBase_250 SEA TURTLE TANK",
+      "ArkNova/cards/ZooBase_261 GUIDED SCHOOL TOURS"
+    ],
+    "zoo_mw_rep": [
+      "ArkNova/cards/ZooMW_208 SCIENCE LIBRARY",
+      "ArkNova/cards/ZooMW_227 WAZA SPECIAL ASSIGNMENT",
+      "ArkNova/cards/ZooMW_262 EXPLORER",
+      "ArkNova/cards/ZooMW_250 SEA TURTLE TANK",
+      "ArkNova/cards/ZooMW_207 BASIC RESEARCH",
+      "ArkNova/cards/ZooMW_261 GUIDED SCHOOL TOURS",
+      "ArkNova/cards/ZooMW_226 FOREIGN INSTITUTE",
+      "ArkNova/cards/ZooMW_225 QUARANTINE LAB",
+      "ArkNova/cards/ZooMW_131 LARGE ANIMALS"
+    ],
+    "zoo_mw_new": [
+      "ArkNova/cards/ZooMW_546 SAND TIGER SHARK",
+      "ArkNova/cards/ZooMW_543 COASTAL MANTA RAY",
+      "ArkNova/cards/ZooMW_540 GUINEAFOWL PUFFER",
+      "ArkNova/cards/ZooMW_138 SEA ANIMAL MANAGEMENT PLAN",
+      "ArkNova/cards/ZooMW_134 PREDATOR MANAGEMENT PLAN",
+      "ArkNova/cards/ZooMW_544 CARRIBEAN REEF SHARK",
+      "ArkNova/cards/ZooMW_551 LOGGERHEAD SEA TURTLE",
+      "ArkNova/cards/ZooMW_277 FIELD RESEARCH TYPE D ORCAS",
+      "ArkNova/cards/ZooMW_536 LONGHORN COWFISH",
+      "ArkNova/cards/ZooMW_539 AMERICAN WHITESPOTTED FILEFISH",
+      "ArkNova/cards/ZooMW_136 REPTILE MANAGEMENT PLAN",
+      "ArkNova/cards/ZooMW_553 TAMBAQUI",
+      "ArkNova/cards/ZooMW_269 CONFERENCE ON AUSTRALIA",
+      "ArkNova/cards/ZooMW_273 PUBLICATIONS",
+      "ArkNova/cards/ZooMW_267 FARM CAT",
+      "ArkNova/cards/ZooMW_556 WOLVERINE",
+      "ArkNova/cards/ZooMW_278 AMAZON HOUSE",
+      "ArkNova/cards/ZooMW_280 RECONSTRUCTION",
+      "ArkNova/cards/ZooMW_548 LINED SEAHORSE",
+      "ArkNova/cards/ZooMW_550 COMPASS JELLYFISH",
+      "ArkNova/cards/ZooMW_549 COMMON OCTOPUS",
+      "ArkNova/cards/ZooMW_276 LANDSCAPE GARDENER",
+      "ArkNova/cards/ZooMW_139 PRIMATE MANAGEMENT PLAN",
+      "ArkNova/cards/ZooMW_135 BIRD MANAGEMENT PLAN",
+      "ArkNova/cards/ZooMW_557 VIATNEMESE POT-BELLIED PIG",
+      "ArkNova/cards/ZooMW_534 SOUTHERN BLUE-RINGED OCTOPUS",
+      "ArkNova/cards/ZooMW_268 CONFERENCE ON EUROPE",
+      "ArkNova/cards/ZooMW_279 UNDERWATER TUNNEL",
+      "ArkNova/cards/ZooMW_559 COQUERELS SIFAKA",
+      "ArkNova/cards/ZooMW_542 HUMPHEAD WRASSE",
+      "ArkNova/cards/ZooMW_560 BRAHMINY KITE",
+      "ArkNova/cards/ZooMW_532 ZOOPLANKTON",
+      "ArkNova/cards/ZooMW_270 MARINE RESEARCH EXPEDITION",
+      "ArkNova/cards/ZooMW_271 EXCAVATION SITE",
+      "ArkNova/cards/ZooMW_272 EXPANSION AREA",
+      "ArkNova/cards/ZooMW_545 LONGCOMB SAWFISH",
+      "ArkNova/cards/ZooMW_529 MAGNIFICENT SEA ANEMONE",
+      "ArkNova/cards/ZooMW_531 PALLETTE SURGEONFISH",
+      "ArkNova/cards/ZooMW_538 DEVIL FIREFISH",
+      "ArkNova/cards/ZooMW_137 HERBIVORE MANAGEMENT PLAN",
+      "ArkNova/cards/ZooMW_265 FRANCHISE BUSINESS",
+      "ArkNova/cards/ZooMW_554 AFRICAN PENGUINS",
+      "ArkNova/cards/ZooMW_547 MEDITERRANEAN RAINBOW",
+      "ArkNova/cards/ZooMW_274 MASCOT STATUE",
+      "ArkNova/cards/ZooMW_541 BLUESPOTTED RIBBONTAIL RAY",
+      "ArkNova/cards/ZooMW_533 BLACKSIDE HAWKFISH",
+      "ArkNova/cards/ZooMW_552 GREEN SEA TURTLE",
+      "ArkNova/cards/ZooMW_275 HORSE WHISPERER",
+      "ArkNova/cards/ZooMW_266 MARINE BIOLIGIST",
+      "ArkNova/cards/ZooMW_555 GOLDEN SNUB-NOSE MONKEY",
+      "ArkNova/cards/ZooMW_535 SHARKNOSE GOBY",
+      "ArkNova/cards/ZooMW_537 BLACKBAR TRIGGERFISH",
+      "ArkNova/cards/ZooMW_530 ORANGE CLOWNFISH",
+      "ArkNova/cards/ZooMW_558 NORTHERN MURIQUI"
+    ],
+    "zoo_promo": [
+      "ArkNova/cards/Zoo_281 ARCADE Promo"
+    ],
+    "cons_base_core": [
+      "ArkNova/cards/Cons_112 BIRDS",
+      "ArkNova/cards/Cons_108 PRIMATES",
+      "ArkNova/cards/Cons_111 HERBIVORES",
+      "ArkNova/cards/Cons_107 EUROPE",
+      "ArkNova/cards/Cons_104 AMERICAS",
+      "ArkNova/cards/Cons_PREDATORS",
+      "ArkNova/cards/Cons_AFRICA",
+      "ArkNova/cards/Cons_105 AUSTRALIA",
+      "ArkNova/cards/Cons_106 ASIA",
+      "ArkNova/cards/Cons_109 REPTILES"
+    ],
+    "cons_base_rep": [
+      "ArkNova/cards/ConsBase_101 HABITAT DIVERSITY",
+      "ArkNova/cards/ConsBase_102 SPECIES DIVERSITY"
+    ],
+    "cons_mw_rep": [
+      "ArkNova/cards/ConsMW_102 HABITAT DIVERSITY",
+      "ArkNova/cards/ConsMW_101 SPECIES DIVERSITY"
+    ],
+    "cons_mw_new": [
+      "ArkNova/cards/ConsMW_133 SEA ANIMALS"
+    ],
+    "final_base_core": [
+      "ArkNova/cards/Final_006 NATURALISTS ZOO",
+      "ArkNova/cards/Final_002 SMALL ANIMAL ZOO",
+      "ArkNova/cards/Final_004 ARCHITECTURAL ZOO",
+      "ArkNova/cards/Final_007 FAVORITE ZOO"
+    ],
+    "final_base_rep": [
+      "ArkNova/cards/FinalBase_003 RESEARCH ZOO",
+      "ArkNova/cards/FinalBase_009 DIVERSE SPECIES ZOO",
+      "ArkNova/cards/FinalBase_011 AQUATIC PARK",
+      "ArkNova/cards/FinalBase_005 CONSERVATION ZOO",
+      "ArkNova/cards/FinalBase_010 CLIMBING PARK",
+      "ArkNova/cards/FinalBase_001 LARGE ANIMAL ZOO",
+      "ArkNova/cards/FinalBase_008 SPONSORED ZOO"
+    ],
+    "final_mw_rep": [
+      "ArkNova/cards/FinalMW_001 LARGE ANIMAL ZOO",
+      "ArkNova/cards/FinalMW_008 SPONSORED ZOO",
+      "ArkNova/cards/FinalMW_005 CONSERVATION ZOO",
+      "ArkNova/cards/FinalMW_009 DIVERSE SPECIES ZOO",
+      "ArkNova/cards/FinalMW_003 RESEARCH ZOO",
+      "ArkNova/cards/FinalMW_011 AQUATIC PARK",
+      "ArkNova/cards/FinalMW_010 CLIMBING PARK"
+    ],
+    "final_mw_new": [
+      "ArkNova/cards/FinalMW_014 SPECIALIZED SPECIES ZOO",
+      "ArkNova/cards/FinalMW_017 INTERNATIONAL ZOO",
+      "ArkNova/cards/FinalMW_013 SPECIALIZED HABITAT ZOO",
+      "ArkNova/cards/FinalMW_012 DESIGNER ZOO",
+      "ArkNova/cards/FinalMW_015 CATERED PICNIC AREAS",
+      "ArkNova/cards/FinalMW_016 ACCESSIBLE ZOO"
+    ],
+    "action_base": {
+      "CARDS": "ArkNova/cards/ActionBase - Cards",
+      "ASSOCIATION": "ArkNova/cards/ActionBase - Association",
+      "SPONSORS": "ArkNova/cards/ActionBase - Sponsors",
+      "BUILD": "ArkNova/cards/ActionBase - Build",
+      "ANIMALS": "ArkNova/cards/ActionBase - Animals"
+    },
+    "action_mw": {
+      "SPONSORS": "ArkNova/cards/ActionMW - Sponsors",
+      "CARDS": "ArkNova/cards/ActionMW - Cards",
+      "ANIMALS": "ArkNova/cards/ActionMW - Animals",
+      "BUILD": "ArkNova/cards/ActionMW - Build",
+      "ASSOCIATION": "ArkNova/cards/ActionMW - Association"
+    },
+    "action_alt": [
+      {
+        "id": "ArkNova/cards/ActionAlt - Build 1",
+        "action": "BUILD"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Association 1",
+        "action": "ASSOCIATION"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Sponsors 1",
+        "action": "SPONSORS"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Cards 1",
+        "action": "CARDS"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Cards 2",
+        "action": "CARDS"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Sponsors 2",
+        "action": "SPONSORS"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Association 2",
+        "action": "ASSOCIATION"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Association 3",
+        "action": "ASSOCIATION"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Association 4",
+        "action": "ASSOCIATION"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Animals 1",
+        "action": "ANIMALS"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Sponsors 3",
+        "action": "SPONSORS"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Build 2",
+        "action": "BUILD"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Cards 3",
+        "action": "CARDS"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Animals 2",
+        "action": "ANIMALS"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Animals 3",
+        "action": "ANIMALS"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Animals 4",
+        "action": "ANIMALS"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Cards 4",
+        "action": "CARDS"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Build 3",
+        "action": "BUILD"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Build 4",
+        "action": "BUILD"
+      },
+      {
+        "id": "ArkNova/cards/ActionAlt - Sponsors 4",
+        "action": "SPONSORS"
+      }
+    ]
+  },
+  "pieces": {
+    "base_bonus_tiles": [
+      "ArkNova/pieces/Bonus Base - Enclosure",
+      "ArkNova/pieces/Bonus Base - Money",
+      "ArkNova/pieces/Bonus Base - Play A Sponsor For Money",
+      "ArkNova/pieces/Bonus Base - Reputation",
+      "ArkNova/pieces/Bonus Base - Snap Within Reputation",
+      "ArkNova/pieces/Bonus Base - University",
+      "ArkNova/pieces/Bonus Base - X-Tokens",
+      "ArkNova/pieces/Bonus Base - Zoo Partnership",
+      "ArkNova/pieces/Bonus Base - X2 Token"
+    ],
+    "mw_bonus_tiles": [
+      "ArkNova/pieces/Bonus MW - Adapt",
+      "ArkNova/pieces/Bonus MW - Extra Shift",
+      "ArkNova/pieces/Bonus MW - Ignore 3 Conditions",
+      "ArkNova/pieces/Bonus MW - Posturing",
+      "ArkNova/pieces/Bonus MW - Snap Hand Size",
+      "ArkNova/pieces/Bonus MW - Wildcard"
+    ],
+    "partner_zoos": {
+      "African Partner Zoo": "ArkNova/pieces/Partner Zoo - African Partner Zoo",
+      "American Partner Zoo": "ArkNova/pieces/Partner Zoo - American Partner Zoo",
+      "Asian Partner Zoo": "ArkNova/pieces/Partner Zoo - Asian Partner Zoo",
+      "Australian Partner Zoo": "ArkNova/pieces/Partner Zoo - Australian Partner Zoo",
+      "European Partner Zoo": "ArkNova/pieces/Partner Zoo - European Partner Zoo"
+    },
+    "base_universities": [
+      "ArkNova/pieces/University - Double Reputation University",
+      "ArkNova/pieces/University - Double Research University",
+      "ArkNova/pieces/University - Hand Size University"
+    ],
+    "mw_universities": [
+      "ArkNova/pieces/University - Bird University",
+      "ArkNova/pieces/University - Generic University",
+      "ArkNova/pieces/University - Herbivore University",
+      "ArkNova/pieces/University - Predator University",
+      "ArkNova/pieces/University - Primate University",
+      "ArkNova/pieces/University - Reptile University",
+      "ArkNova/pieces/University - Sea Creature University"
+    ],
+    "base_sponsor_buildings": [
+      "ArkNova/pieces/Building - Adventure Playground",
+      "ArkNova/pieces/Building - Aquarium",
+      "ArkNova/pieces/Building - Baboon Rock",
+      "ArkNova/pieces/Building - Barred Owl Hut",
+      "ArkNova/pieces/Building - Cable Car",
+      "ArkNova/pieces/Building - Meerkat Den",
+      "ArkNova/pieces/Building - Okapi Stable",
+      "ArkNova/pieces/Building - Penguin Pool",
+      "ArkNova/pieces/Building - Polar Bear Exhibit",
+      "ArkNova/pieces/Building - Rhesus Monkey Park",
+      "ArkNova/pieces/Building - Sea Turtle Tank",
+      "ArkNova/pieces/Building - Side Entrance",
+      "ArkNova/pieces/Building - Spotted Hyena Compound",
+      "ArkNova/pieces/Building - Water Playground",
+      "ArkNova/pieces/Building - Waza Large Animal",
+      "ArkNova/pieces/Building - Zoo School"
+    ],
+    "mw_sponsor_buildings": [
+      "ArkNova/pieces/Building - Amazon House",
+      "ArkNova/pieces/Building - Excavation Site",
+      "ArkNova/pieces/Building - Underwater Tunnel",
+      "ArkNova/pieces/Building - Mascot Statue"
+    ]
+  },
+  "map_cube_offsets": [
+    [
+      -14.79,
+      -6.637
+    ],
+    [
+      -14.79,
+      -4.868
+    ],
+    [
+      -14.79,
+      -3.097
+    ],
+    [
+      -14.79,
+      -1.328
+    ],
+    [
+      -14.79,
+      0.974
+    ],
+    [
+      -14.79,
+      2.744
+    ],
+    [
+      -14.79,
+      4.513
+    ]
+  ],
+  "map_worker_locked_offsets": [
+    [
+      15.13,
+      0.974
+    ],
+    [
+      15.13,
+      3.186
+    ],
+    [
+      15.13,
+      5.575
+    ]
+  ],
+  "map_worker_active_offset": [
+    12.92,
+    -5.31
+  ],
+  "action_slot_offsets": [
+    [
+      -13.6,
+      13.05
+    ],
+    [
+      -6.8,
+      13.05
+    ],
+    [
+      0.0,
+      13.05
+    ],
+    [
+      6.8,
+      13.05
+    ],
+    [
+      13.6,
+      13.05
+    ]
+  ]
+}

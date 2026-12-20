@@ -1,0 +1,16 @@
+newmtl Supply___X_Tokens_Rim
+Ns 36.0
+Ka 1 1 1
+Kd 0.2200 0.2200 0.2200
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Bowl - Wood.jpg
+
+newmtl Supply___X_Tokens_Inside
+Ns 36.0
+Ka 1 1 1
+Kd 0.2200 0.2200 0.2200
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

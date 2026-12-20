@@ -1,0 +1,24 @@
+newmtl Zone___Monster_Expansion_Top
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2
+map_Kd zone_me.jpg
+
+newmtl Zone___Monster_Expansion_Bot
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.4800 0.3600 0.1600
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2
+
+newmtl Zone___Monster_Expansion_Side
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.4800 0.3600 0.1600
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2

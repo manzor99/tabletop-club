@@ -1,0 +1,25 @@
+newmtl Vote_Tile___Capitalist_Top
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd 1906e0fb3585.png
+
+newmtl Vote_Tile___Capitalist_Bot
+Ns 36.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd 0ed960144c26.png
+
+newmtl Vote_Tile___Capitalist_Side
+Ns 28.0
+Ka 1 1 1
+Kd 0.0400 0.5200 0.8000
+Ks 0.06 0.06 0.06
+d 1.0
+illum 2

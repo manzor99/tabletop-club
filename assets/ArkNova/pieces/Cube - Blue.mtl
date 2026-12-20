@@ -1,0 +1,24 @@
+newmtl Cube___Blue_Top
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Wood - Blue.jpg
+
+newmtl Cube___Blue_Bot
+Ns 36.0
+Ka 1 1 1
+Kd 0.1500 0.4100 0.7700
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+
+newmtl Cube___Blue_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.1500 0.4100 0.7700
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

@@ -1,0 +1,24 @@
+newmtl Counter_Appeal___White_Top
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Wood - White.jpg
+
+newmtl Counter_Appeal___White_Bot
+Ns 36.0
+Ka 1 1 1
+Kd 0.9300 0.9100 0.8700
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+
+newmtl Counter_Appeal___White_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.9300 0.9100 0.8700
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

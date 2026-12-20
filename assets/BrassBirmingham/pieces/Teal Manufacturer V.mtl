@@ -1,0 +1,25 @@
+newmtl Teal_Manufacturer_V_Top
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2
+map_Kd ind_teal_manufacturer_v_f.jpg
+
+newmtl Teal_Manufacturer_V_Bot
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2
+map_Kd ind_teal_manufacturer_v_b.jpg
+
+newmtl Teal_Manufacturer_V_Side
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.6800 0.7600 0.7800
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2

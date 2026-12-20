@@ -1,0 +1,25 @@
+newmtl Player_Aid___Middle_Class_Top
+Ns 36
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.08 0.08 0.08
+d 1
+illum 2
+map_Kd 37ac638f8ead.png
+
+newmtl Player_Aid___Middle_Class_Bot
+Ns 36
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.08 0.08 0.08
+d 1
+illum 2
+map_Kd 71a6625b9c7e.png
+
+newmtl Player_Aid___Middle_Class_Side
+Ns 28
+Ka 1 1 1
+Kd 0.7200 0.5600 0.1000
+Ks 0.06 0.06 0.06
+d 1
+illum 2

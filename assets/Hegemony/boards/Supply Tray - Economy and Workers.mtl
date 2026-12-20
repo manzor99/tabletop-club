@@ -1,0 +1,24 @@
+newmtl Supply_Tray___Economy_and_Workers_Top
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Supply Tray - Economy and Workers.jpg
+
+newmtl Supply_Tray___Economy_and_Workers_Bot
+Ns 24.0
+Ka 1 1 1
+Kd 0.4500 0.3600 0.1600
+Ks 0.05 0.05 0.05
+d 1.0
+illum 2
+
+newmtl Supply_Tray___Economy_and_Workers_Side
+Ns 28.0
+Ka 1 1 1
+Kd 0.4500 0.3600 0.1600
+Ks 0.06 0.06 0.06
+d 1.0
+illum 2

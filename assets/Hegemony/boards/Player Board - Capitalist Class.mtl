@@ -1,0 +1,24 @@
+newmtl Player_Board___Capitalist_Class_Top
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd ad3e6ff08780.png
+
+newmtl Player_Board___Capitalist_Class_Bot
+Ns 24.0
+Ka 1 1 1
+Kd 0.0800 0.3200 0.5600
+Ks 0.05 0.05 0.05
+d 1.0
+illum 2
+
+newmtl Player_Board___Capitalist_Class_Side
+Ns 28.0
+Ka 1 1 1
+Kd 0.0800 0.3200 0.5600
+Ks 0.06 0.06 0.06
+d 1.0
+illum 2

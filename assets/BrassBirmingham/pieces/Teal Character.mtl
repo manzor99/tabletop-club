@@ -1,0 +1,25 @@
+newmtl Teal_Character_Top
+Ns 64.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2
+map_Kd char_teal_f.jpg
+
+newmtl Teal_Character_Bot
+Ns 64.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.03 0.03 0.03
+d 1.0
+illum 2
+map_Kd char_teal_b.jpg
+
+newmtl Teal_Character_Side
+Ns 48.0
+Ka 1 1 1
+Kd 0.5780 0.6460 0.6630
+Ks 0.06 0.06 0.06
+d 1.0
+illum 2

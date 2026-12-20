@@ -1,0 +1,5333 @@
+{
+  "pack_version": "v17",
+  "map_thickness": 0.36,
+  "board_thickness": 0.28,
+  "token_thickness": 0.2,
+  "seats": [
+    {
+      "id": 1,
+      "label": "Seat 1 (Bottom-Left)",
+      "x": -62.0,
+      "z": 58.5,
+      "yaw": 0.0,
+      "color": [
+        224,
+        130,
+        62
+      ]
+    },
+    {
+      "id": 2,
+      "label": "Seat 2 (Bottom-Center)",
+      "x": 0.0,
+      "z": 58.5,
+      "yaw": 0.0,
+      "color": [
+        74,
+        148,
+        218
+      ]
+    },
+    {
+      "id": 3,
+      "label": "Seat 3 (Bottom-Right)",
+      "x": 62.0,
+      "z": 58.5,
+      "yaw": 0.0,
+      "color": [
+        94,
+        186,
+        88
+      ]
+    },
+    {
+      "id": 4,
+      "label": "Seat 4 (Top-Left)",
+      "x": -62.0,
+      "z": -58.5,
+      "yaw": 180.0,
+      "color": [
+        214,
+        72,
+        82
+      ]
+    },
+    {
+      "id": 5,
+      "label": "Seat 5 (Top-Center)",
+      "x": 0.0,
+      "z": -58.5,
+      "yaw": 180.0,
+      "color": [
+        172,
+        114,
+        206
+      ]
+    },
+    {
+      "id": 6,
+      "label": "Seat 6 (Top-Right)",
+      "x": 62.0,
+      "z": -58.5,
+      "yaw": 180.0,
+      "color": [
+        224,
+        196,
+        68
+      ]
+    }
+  ],
+  "seat_plaque_size": [
+    28.0,
+    18.0
+  ],
+  "seat_plaque_buttons": [
+    {
+      "action": "faction",
+      "value": "Marquise de Cat",
+      "label": "Marquise",
+      "u0": 0.045,
+      "v0": 0.25,
+      "u1": 0.1647,
+      "v1": 0.56
+    },
+    {
+      "action": "faction",
+      "value": "Eyrie Dynasties",
+      "label": "Eyrie",
+      "u0": 0.1767,
+      "v0": 0.25,
+      "u1": 0.2964,
+      "v1": 0.56
+    },
+    {
+      "action": "faction",
+      "value": "Woodland Alliance",
+      "label": "Woodland",
+      "u0": 0.3084,
+      "v0": 0.25,
+      "u1": 0.4281,
+      "v1": 0.56
+    },
+    {
+      "action": "faction",
+      "value": "Vagabond",
+      "label": "Vagabond",
+      "u0": 0.4401,
+      "v0": 0.25,
+      "u1": 0.5598,
+      "v1": 0.56
+    },
+    {
+      "action": "faction",
+      "value": "Riverfolk Company",
+      "label": "Riverfolk",
+      "u0": 0.5719,
+      "v0": 0.25,
+      "u1": 0.6916,
+      "v1": 0.56
+    },
+    {
+      "action": "faction",
+      "value": "The Lizard Cult",
+      "label": "Lizard Cult",
+      "u0": 0.7036,
+      "v0": 0.25,
+      "u1": 0.8233,
+      "v1": 0.56
+    },
+    {
+      "action": "faction",
+      "value": "Underground Duchy",
+      "label": "Duchy",
+      "u0": 0.8353,
+      "v0": 0.25,
+      "u1": 0.955,
+      "v1": 0.56
+    },
+    {
+      "action": "faction",
+      "value": "Corvid Conspiracy",
+      "label": "Corvids",
+      "u0": 0.045,
+      "v0": 0.6,
+      "u1": 0.1867,
+      "v1": 0.91
+    },
+    {
+      "action": "faction",
+      "value": "Lord of the Hundreds",
+      "label": "Hundreds",
+      "u0": 0.1987,
+      "v0": 0.6,
+      "u1": 0.3404,
+      "v1": 0.91
+    },
+    {
+      "action": "faction",
+      "value": "Keepers in Iron",
+      "label": "Keepers",
+      "u0": 0.3523,
+      "v0": 0.6,
+      "u1": 0.494,
+      "v1": 0.91
+    },
+    {
+      "action": "faction",
+      "value": "Lilypad Diaspora",
+      "label": "Diaspora",
+      "u0": 0.506,
+      "v0": 0.6,
+      "u1": 0.6477,
+      "v1": 0.91
+    },
+    {
+      "action": "faction",
+      "value": "Twilight Council",
+      "label": "Council",
+      "u0": 0.6597,
+      "v0": 0.6,
+      "u1": 0.8014,
+      "v1": 0.91
+    },
+    {
+      "action": "faction",
+      "value": "Knaves of the Deepwood",
+      "label": "Knaves",
+      "u0": 0.8133,
+      "v0": 0.6,
+      "u1": 0.955,
+      "v1": 0.91
+    }
+  ],
+  "vag_plaque_buttons": [
+    {
+      "action": "vagabond",
+      "value": "Thief",
+      "label": "Thief",
+      "u0": 0.05,
+      "v0": 0.22,
+      "u1": 0.263,
+      "v1": 0.445
+    },
+    {
+      "action": "vagabond",
+      "value": "Tinker",
+      "label": "Tinker",
+      "u0": 0.279,
+      "v0": 0.22,
+      "u1": 0.492,
+      "v1": 0.445
+    },
+    {
+      "action": "vagabond",
+      "value": "Ranger",
+      "label": "Ranger",
+      "u0": 0.508,
+      "v0": 0.22,
+      "u1": 0.721,
+      "v1": 0.445
+    },
+    {
+      "action": "vagabond",
+      "value": "Vagrant",
+      "label": "Vagrant",
+      "u0": 0.737,
+      "v0": 0.22,
+      "u1": 0.95,
+      "v1": 0.445
+    },
+    {
+      "action": "vagabond",
+      "value": "Arbiter",
+      "label": "Arbiter",
+      "u0": 0.05,
+      "v0": 0.465,
+      "u1": 0.263,
+      "v1": 0.69
+    },
+    {
+      "action": "vagabond",
+      "value": "Scoundrel",
+      "label": "Scoundrel",
+      "u0": 0.279,
+      "v0": 0.465,
+      "u1": 0.492,
+      "v1": 0.69
+    },
+    {
+      "action": "vagabond",
+      "value": "Adventurer",
+      "label": "Adventurer",
+      "u0": 0.508,
+      "v0": 0.465,
+      "u1": 0.721,
+      "v1": 0.69
+    },
+    {
+      "action": "vagabond",
+      "value": "Ronin",
+      "label": "Ronin",
+      "u0": 0.737,
+      "v0": 0.465,
+      "u1": 0.95,
+      "v1": 0.69
+    },
+    {
+      "action": "vagabond",
+      "value": "Harrier",
+      "label": "Harrier",
+      "u0": 0.05,
+      "v0": 0.71,
+      "u1": 0.263,
+      "v1": 0.935
+    },
+    {
+      "action": "vagabond",
+      "value": "Jailor",
+      "label": "Jailor",
+      "u0": 0.279,
+      "v0": 0.71,
+      "u1": 0.492,
+      "v1": 0.935
+    },
+    {
+      "action": "vagabond",
+      "value": "Cheat",
+      "label": "Cheat",
+      "u0": 0.508,
+      "v0": 0.71,
+      "u1": 0.721,
+      "v1": 0.935
+    },
+    {
+      "action": "vagabond",
+      "value": "Gladiator",
+      "label": "Gladiator",
+      "u0": 0.737,
+      "v0": 0.71,
+      "u1": 0.95,
+      "v1": 0.935
+    },
+    {
+      "action": "back",
+      "value": "",
+      "label": "<- Back",
+      "u0": 0.04,
+      "v0": 0.06,
+      "u1": 0.18,
+      "v1": 0.16
+    }
+  ],
+  "knaves_plaque_buttons": [
+    {
+      "action": "knave_captain",
+      "value": "Adventurer",
+      "label": "Adventurer",
+      "u0": 0.05,
+      "v0": 0.22,
+      "u1": 0.263,
+      "v1": 0.445
+    },
+    {
+      "action": "knave_captain",
+      "value": "Arbiter",
+      "label": "Arbiter",
+      "u0": 0.279,
+      "v0": 0.22,
+      "u1": 0.492,
+      "v1": 0.445
+    },
+    {
+      "action": "knave_captain",
+      "value": "Cheat",
+      "label": "Cheat",
+      "u0": 0.508,
+      "v0": 0.22,
+      "u1": 0.721,
+      "v1": 0.445
+    },
+    {
+      "action": "knave_captain",
+      "value": "Gladiator",
+      "label": "Gladiator",
+      "u0": 0.737,
+      "v0": 0.22,
+      "u1": 0.95,
+      "v1": 0.445
+    },
+    {
+      "action": "knave_captain",
+      "value": "Harrier",
+      "label": "Harrier",
+      "u0": 0.05,
+      "v0": 0.465,
+      "u1": 0.263,
+      "v1": 0.69
+    },
+    {
+      "action": "knave_captain",
+      "value": "Jailor",
+      "label": "Jailor",
+      "u0": 0.279,
+      "v0": 0.465,
+      "u1": 0.492,
+      "v1": 0.69
+    },
+    {
+      "action": "knave_captain",
+      "value": "Ranger",
+      "label": "Ranger",
+      "u0": 0.508,
+      "v0": 0.465,
+      "u1": 0.721,
+      "v1": 0.69
+    },
+    {
+      "action": "knave_captain",
+      "value": "Ronin",
+      "label": "Ronin",
+      "u0": 0.737,
+      "v0": 0.465,
+      "u1": 0.95,
+      "v1": 0.69
+    },
+    {
+      "action": "knave_captain",
+      "value": "Scoundrel",
+      "label": "Scoundrel",
+      "u0": 0.05,
+      "v0": 0.71,
+      "u1": 0.263,
+      "v1": 0.935
+    },
+    {
+      "action": "knave_captain",
+      "value": "Thief",
+      "label": "Thief",
+      "u0": 0.279,
+      "v0": 0.71,
+      "u1": 0.492,
+      "v1": 0.935
+    },
+    {
+      "action": "knave_captain",
+      "value": "Tinker",
+      "label": "Tinker",
+      "u0": 0.508,
+      "v0": 0.71,
+      "u1": 0.721,
+      "v1": 0.935
+    },
+    {
+      "action": "knave_captain",
+      "value": "Vagrant",
+      "label": "Vagrant",
+      "u0": 0.737,
+      "v0": 0.71,
+      "u1": 0.95,
+      "v1": 0.935
+    },
+    {
+      "action": "back",
+      "value": "",
+      "label": "<- Back",
+      "u0": 0.04,
+      "v0": 0.06,
+      "u1": 0.18,
+      "v1": 0.16
+    }
+  ],
+  "setup_board_size": [
+    24.0,
+    32.0
+  ],
+  "setup_board_buttons": [
+    {
+      "action": "map",
+      "value": "Autumn",
+      "label": "Autumn",
+      "u0": 0.06,
+      "v0": 0.16,
+      "u1": 0.48,
+      "v1": 0.225
+    },
+    {
+      "action": "map",
+      "value": "Winter",
+      "label": "Winter",
+      "u0": 0.52,
+      "v0": 0.16,
+      "u1": 0.94,
+      "v1": 0.225
+    },
+    {
+      "action": "map",
+      "value": "Lake",
+      "label": "Lake",
+      "u0": 0.06,
+      "v0": 0.235,
+      "u1": 0.48,
+      "v1": 0.3
+    },
+    {
+      "action": "map",
+      "value": "Mountain",
+      "label": "Mountain",
+      "u0": 0.52,
+      "v0": 0.235,
+      "u1": 0.94,
+      "v1": 0.3
+    },
+    {
+      "action": "map",
+      "value": "Gorge",
+      "label": "Gorge",
+      "u0": 0.06,
+      "v0": 0.31,
+      "u1": 0.48,
+      "v1": 0.375
+    },
+    {
+      "action": "map",
+      "value": "Marsh",
+      "label": "Marsh",
+      "u0": 0.52,
+      "v0": 0.31,
+      "u1": 0.94,
+      "v1": 0.375
+    },
+    {
+      "action": "rand_clearings",
+      "value": "",
+      "label": "Randomize Clearing Suits",
+      "u0": 0.06,
+      "v0": 0.39,
+      "u1": 0.94,
+      "v1": 0.445
+    },
+    {
+      "action": "deck",
+      "value": "Standard",
+      "label": "Standard",
+      "u0": 0.06,
+      "v0": 0.515,
+      "u1": 0.34,
+      "v1": 0.58
+    },
+    {
+      "action": "deck",
+      "value": "ExilesAndPartisans",
+      "label": "Exiles & Partisans",
+      "u0": 0.355,
+      "v0": 0.515,
+      "u1": 0.645,
+      "v1": 0.58
+    },
+    {
+      "action": "deck",
+      "value": "SquiresAndDisciples",
+      "label": "Squires & Disciples",
+      "u0": 0.66,
+      "v0": 0.515,
+      "u1": 0.94,
+      "v1": 0.58
+    },
+    {
+      "action": "deal_hirelings",
+      "value": "",
+      "label": "Deal 3 Random Hirelings",
+      "u0": 0.06,
+      "v0": 0.65,
+      "u1": 0.94,
+      "v1": 0.71
+    },
+    {
+      "action": "open_hirelings",
+      "value": "",
+      "label": "Pick Hirelings...",
+      "u0": 0.06,
+      "v0": 0.72,
+      "u1": 0.48,
+      "v1": 0.775
+    },
+    {
+      "action": "clear_hirelings",
+      "value": "",
+      "label": "Clear Hirelings",
+      "u0": 0.52,
+      "v0": 0.72,
+      "u1": 0.94,
+      "v1": 0.775
+    },
+    {
+      "action": "open_landmarks",
+      "value": "",
+      "label": "Pick Landmarks (9)...",
+      "u0": 0.06,
+      "v0": 0.84,
+      "u1": 0.6,
+      "v1": 0.895
+    },
+    {
+      "action": "clear_landmarks",
+      "value": "",
+      "label": "Clear",
+      "u0": 0.62,
+      "v0": 0.84,
+      "u1": 0.94,
+      "v1": 0.895
+    },
+    {
+      "action": "reset_seats",
+      "value": "",
+      "label": "Reset All 6 Seats",
+      "u0": 0.06,
+      "v0": 0.91,
+      "u1": 0.94,
+      "v1": 0.96
+    }
+  ],
+  "map_order": [
+    "Autumn",
+    "Winter",
+    "Lake",
+    "Mountain",
+    "Gorge",
+    "Marsh"
+  ],
+  "maps": {
+    "Autumn": {
+      "board_ep": "Root/boards/Map - Autumn",
+      "items": [
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": 28.003,
+          "dz": 4.56,
+          "yaw": 44.99,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": 24.528,
+          "dz": 18.804,
+          "yaw": 120.01,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": 25.107,
+          "dz": -0.957,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": 19.764,
+          "dz": -11.405,
+          "yaw": -45.01,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": 12.417,
+          "dz": 2.501,
+          "yaw": 44.98,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": 5.132,
+          "dz": 19.753,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": 6.72,
+          "dz": 0.95,
+          "yaw": 0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": 3.227,
+          "dz": -18.303,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": -3.664,
+          "dz": -8.979,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": -11.268,
+          "dz": 18.097,
+          "yaw": -150.02,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": -10.838,
+          "dz": 7.352,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": -9.116,
+          "dz": 2.487,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": -8.94,
+          "dz": -8.881,
+          "yaw": -60.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token",
+          "dx": -5.725,
+          "dz": -23.942,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token",
+          "dx": -5.736,
+          "dz": -26.062,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 2",
+          "dx": -7.945,
+          "dz": -23.946,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 2",
+          "dx": -7.946,
+          "dz": -26.056,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Sword",
+          "dx": -10.147,
+          "dz": -23.949,
+          "yaw": 0.04,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Sword",
+          "dx": -10.148,
+          "dz": -26.054,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": -23.691,
+          "dz": 22.09,
+          "yaw": 0.01,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Hammer",
+          "dx": -12.368,
+          "dz": -23.932,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 3",
+          "dx": -12.364,
+          "dz": -26.057,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": -18.785,
+          "dz": -6.36,
+          "yaw": 89.99,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Boot",
+          "dx": -14.582,
+          "dz": -23.946,
+          "yaw": 0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Boot",
+          "dx": -14.574,
+          "dz": -26.061,
+          "yaw": -0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Bag",
+          "dx": -16.789,
+          "dz": -23.944,
+          "yaw": -0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Bag",
+          "dx": -16.789,
+          "dz": -26.069,
+          "yaw": 0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": -20.727,
+          "dz": -17.29,
+          "yaw": 45.02,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        }
+      ]
+    },
+    "Winter": {
+      "board_ep": "Root/boards/Map - Winter",
+      "items": [
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": 25.88,
+          "dz": 19.935,
+          "yaw": 90.04,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": 27.899,
+          "dz": -14.546,
+          "yaw": 90.01,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": 20.965,
+          "dz": 7.732,
+          "yaw": -44.98,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": 5.608,
+          "dz": 17.275,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": 4.291,
+          "dz": 11.799,
+          "yaw": 0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token",
+          "dx": 11.266,
+          "dz": -22.302,
+          "yaw": -0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token",
+          "dx": 11.269,
+          "dz": -24.432,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": 5.653,
+          "dz": -10.153,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": 3.079,
+          "dz": 1.146,
+          "yaw": -45.01,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": 5.863,
+          "dz": -3.909,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 2",
+          "dx": 9.044,
+          "dz": -22.292,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 2",
+          "dx": 9.042,
+          "dz": -24.405,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": -3.236,
+          "dz": 21.125,
+          "yaw": 75.01,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Sword",
+          "dx": 6.833,
+          "dz": -22.302,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Sword",
+          "dx": 6.832,
+          "dz": -24.416,
+          "yaw": -0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Hammer",
+          "dx": 4.621,
+          "dz": -22.302,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 3",
+          "dx": 4.61,
+          "dz": -24.416,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": -3.928,
+          "dz": 3.047,
+          "yaw": 60.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Boot",
+          "dx": 2.376,
+          "dz": -22.282,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Boot",
+          "dx": 2.386,
+          "dz": -24.416,
+          "yaw": -0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": -8.346,
+          "dz": 21.292,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Bag",
+          "dx": 0.185,
+          "dz": -22.317,
+          "yaw": -0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Bag",
+          "dx": 0.188,
+          "dz": -24.414,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": -6.876,
+          "dz": -13.837,
+          "yaw": -0.03,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": -9.264,
+          "dz": -1.722,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": -21.999,
+          "dz": 21.633,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": -26.799,
+          "dz": -1.791,
+          "yaw": -75.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": -28.009,
+          "dz": -21.48,
+          "yaw": -90.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        }
+      ]
+    },
+    "Lake": {
+      "board_ep": "Root/boards/Map - Lake",
+      "items": [
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": 26.327,
+          "dz": 20.952,
+          "yaw": 75.01,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": 24.105,
+          "dz": 6.656,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": 19.298,
+          "dz": 7.183,
+          "yaw": -44.98,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": 21.271,
+          "dz": -5.844,
+          "yaw": -29.98,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/The Ferry",
+          "dx": 15.457,
+          "dz": 15.818,
+          "yaw": -120.0,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": 10.68,
+          "dz": -3.278,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": 8.058,
+          "dz": -12.158,
+          "yaw": -44.98,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": 0.293,
+          "dz": 17.622,
+          "yaw": 135.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": 4.428,
+          "dz": -3.116,
+          "yaw": -120.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": -11.507,
+          "dz": 14.515,
+          "yaw": -14.98,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": -10.323,
+          "dz": 11.503,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": -7.764,
+          "dz": -18.036,
+          "yaw": -60.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": -9.289,
+          "dz": -7.809,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token",
+          "dx": -8.676,
+          "dz": -23.591,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token",
+          "dx": -8.699,
+          "dz": -25.729,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 2",
+          "dx": -10.925,
+          "dz": -23.603,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 2",
+          "dx": -10.92,
+          "dz": -25.739,
+          "yaw": -0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Sword",
+          "dx": -13.168,
+          "dz": -23.581,
+          "yaw": -0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": -20.539,
+          "dz": 1.79,
+          "yaw": 45.03,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": -16.785,
+          "dz": -9.088,
+          "yaw": -105.03,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Sword",
+          "dx": -13.166,
+          "dz": -25.725,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": -26.535,
+          "dz": 21.63,
+          "yaw": -45.01,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Hammer",
+          "dx": -15.396,
+          "dz": -23.569,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 3",
+          "dx": -15.391,
+          "dz": -25.732,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Boot",
+          "dx": -17.607,
+          "dz": -23.574,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Boot",
+          "dx": -17.63,
+          "dz": -25.731,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Bag",
+          "dx": -19.86,
+          "dz": -23.596,
+          "yaw": -0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Bag",
+          "dx": -19.857,
+          "dz": -25.725,
+          "yaw": 0.04,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": -27.548,
+          "dz": -18.33,
+          "yaw": -90.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        }
+      ]
+    },
+    "Mountain": {
+      "board_ep": "Root/boards/Map - Mountain",
+      "items": [
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": 27.969,
+          "dz": -3.632,
+          "yaw": 135.04,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": 22.374,
+          "dz": 20.321,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": 25.118,
+          "dz": -14.405,
+          "yaw": 75.02,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Mountain Token",
+          "dx": 16.288,
+          "dz": 3.057,
+          "yaw": -70.14,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Mountain Token",
+          "dx": 13.533,
+          "dz": 17.794,
+          "yaw": -74.99,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Mountain Token",
+          "dx": 10.719,
+          "dz": -17.599,
+          "yaw": -101.34,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": 8.264,
+          "dz": 10.823,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": 7.739,
+          "dz": 4.113,
+          "yaw": 0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": 3.644,
+          "dz": 14.954,
+          "yaw": -164.98,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Mountain Token",
+          "dx": -0.627,
+          "dz": 7.954,
+          "yaw": -80.51,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": -2.055,
+          "dz": -7.739,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Mountain Token",
+          "dx": -5.353,
+          "dz": -14.033,
+          "yaw": -54.68,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/The Tower",
+          "dx": -3.779,
+          "dz": -6.233,
+          "yaw": 0.0,
+          "h": 4.3,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": -2.284,
+          "dz": -23.228,
+          "yaw": -134.97,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token",
+          "dx": -6.211,
+          "dz": -23.474,
+          "yaw": -0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": -10.948,
+          "dz": 11.003,
+          "yaw": 0.04,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token",
+          "dx": -6.201,
+          "dz": -25.606,
+          "yaw": 0.04,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": -11.029,
+          "dz": -10.635,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 2",
+          "dx": -8.43,
+          "dz": -25.592,
+          "yaw": 0.04,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": -15.028,
+          "dz": 7.645,
+          "yaw": -104.99,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 2",
+          "dx": -8.437,
+          "dz": -23.462,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Sword",
+          "dx": -10.658,
+          "dz": -23.477,
+          "yaw": -0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": -12.982,
+          "dz": -13.357,
+          "yaw": -179.97,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Sword",
+          "dx": -10.656,
+          "dz": -25.594,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Mountain Token",
+          "dx": -18.753,
+          "dz": -2.677,
+          "yaw": -44.95,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Boot",
+          "dx": -15.098,
+          "dz": -23.466,
+          "yaw": 0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Hammer",
+          "dx": -12.869,
+          "dz": -23.478,
+          "yaw": 0.04,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 3",
+          "dx": -12.862,
+          "dz": -25.587,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Boot",
+          "dx": -15.09,
+          "dz": -25.598,
+          "yaw": -0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Bag",
+          "dx": -17.302,
+          "dz": -25.593,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Bag",
+          "dx": -17.312,
+          "dz": -23.471,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": -26.011,
+          "dz": 16.33,
+          "yaw": -105.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": -27.845,
+          "dz": 8.469,
+          "yaw": -29.98,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": -26.765,
+          "dz": -21.873,
+          "yaw": -135.03,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": -0.173,
+          "dz": -0.281,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        }
+      ]
+    },
+    "Gorge": {
+      "board_ep": "Root/boards/Map - Gorge",
+      "items": [
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": 27.106,
+          "dz": -18.227,
+          "yaw": 75.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": 22.848,
+          "dz": -8.242,
+          "yaw": 89.97,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": 18.485,
+          "dz": 2.812,
+          "yaw": -120.01,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": 13.823,
+          "dz": 17.442,
+          "yaw": -179.97,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": 15.445,
+          "dz": -5.013,
+          "yaw": 0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": 2.026,
+          "dz": 16.469,
+          "yaw": 105.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": 2.002,
+          "dz": 7.875,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": 4.294,
+          "dz": -7.038,
+          "yaw": 59.99,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": 3.697,
+          "dz": -24.592,
+          "yaw": -150.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": 0.877,
+          "dz": -6.783,
+          "yaw": 0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": -4.934,
+          "dz": 4.925,
+          "yaw": -105.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token",
+          "dx": -8.631,
+          "dz": -23.483,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token",
+          "dx": -8.617,
+          "dz": -25.6,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": -14.461,
+          "dz": -9.735,
+          "yaw": 135.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 2",
+          "dx": -10.83,
+          "dz": -23.481,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 2",
+          "dx": -10.825,
+          "dz": -25.585,
+          "yaw": -0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Sword",
+          "dx": -13.023,
+          "dz": -23.482,
+          "yaw": 0.04,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Sword",
+          "dx": -13.034,
+          "dz": -25.596,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": -19.604,
+          "dz": 4.782,
+          "yaw": 0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Hammer",
+          "dx": -15.261,
+          "dz": -23.477,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": -25.112,
+          "dz": 18.076,
+          "yaw": -135.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 3",
+          "dx": -15.261,
+          "dz": -25.593,
+          "yaw": 0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Boot",
+          "dx": -17.483,
+          "dz": -23.476,
+          "yaw": 0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Boot",
+          "dx": -17.464,
+          "dz": -25.597,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Bag",
+          "dx": -19.698,
+          "dz": -23.501,
+          "yaw": -0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Bag",
+          "dx": -19.706,
+          "dz": -25.609,
+          "yaw": -0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": -26.217,
+          "dz": 4.713,
+          "yaw": -105.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": -26.879,
+          "dz": -22.02,
+          "yaw": -120.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        }
+      ]
+    },
+    "Marsh": {
+      "board_ep": "Root/boards/Map - Marsh",
+      "items": [
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": 24.926,
+          "dz": 20.292,
+          "yaw": 105.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": -13.352,
+          "dz": 19.149,
+          "yaw": -45.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": -21.593,
+          "dz": 16.112,
+          "yaw": 150.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Marsh Flooded Clearing",
+          "dx": -25.155,
+          "dz": 3.148,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Marsh Flooded Clearing 2",
+          "dx": 19.053,
+          "dz": -4.592,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Marsh Flooded Clearing 3",
+          "dx": 1.017,
+          "dz": 20.188,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": 5.283,
+          "dz": -8.583,
+          "yaw": -0.01,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": -4.894,
+          "dz": 2.806,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": 27.455,
+          "dz": 12.584,
+          "yaw": 15.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": -0.901,
+          "dz": 0.21,
+          "yaw": 105.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": 7.19,
+          "dz": -3.588,
+          "yaw": 45.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 2",
+          "dx": 20.29,
+          "dz": -14.1,
+          "yaw": -60.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": 7.345,
+          "dz": 7.93,
+          "yaw": -0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": -28.34,
+          "dz": -23.652,
+          "yaw": -120.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/RUIN",
+          "dx": 9.658,
+          "dz": -18.582,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": true
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": -2.489,
+          "dz": -25.848,
+          "yaw": 150.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker 3",
+          "dx": -16.244,
+          "dz": -6.524,
+          "yaw": -45.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token",
+          "dx": -8.558,
+          "dz": -23.503,
+          "yaw": -0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token",
+          "dx": -8.543,
+          "dz": -25.616,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 2",
+          "dx": -10.775,
+          "dz": -23.503,
+          "yaw": -0.04,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 2",
+          "dx": -10.782,
+          "dz": -25.619,
+          "yaw": 0.04,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": 4.534,
+          "dz": 10.2,
+          "yaw": -60.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Sword",
+          "dx": -12.993,
+          "dz": -23.498,
+          "yaw": -0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Sword",
+          "dx": -12.976,
+          "dz": -25.628,
+          "yaw": -0.02,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Hammer",
+          "dx": -15.207,
+          "dz": -23.496,
+          "yaw": -0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Token 3",
+          "dx": -15.214,
+          "dz": -25.625,
+          "yaw": -0.05,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Boot",
+          "dx": -17.435,
+          "dz": -23.505,
+          "yaw": -0.05,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Boot",
+          "dx": -17.435,
+          "dz": -25.629,
+          "yaw": 0.0,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Bag",
+          "dx": -19.669,
+          "dz": -23.51,
+          "yaw": -0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Ruin Item - Bag",
+          "dx": -19.668,
+          "dz": -25.612,
+          "yaw": -0.03,
+          "h": 0.2,
+          "is_clearing_marker": false,
+          "is_ruin": false
+        },
+        {
+          "entry_path": "Root/pieces/Autumn Clearing Marker",
+          "dx": 7.097,
+          "dz": -24.822,
+          "yaw": -165.0,
+          "h": 0.2,
+          "is_clearing_marker": true,
+          "is_ruin": false
+        }
+      ]
+    }
+  },
+  "ruin_items": [
+    "Root/pieces/Ruin Item - Boot",
+    "Root/pieces/Ruin Item - Bag",
+    "Root/pieces/Ruin Item - Hammer",
+    "Root/pieces/Ruin Item - Sword"
+  ],
+  "faction_order": [
+    "Marquise de Cat",
+    "Eyrie Dynasties",
+    "Woodland Alliance",
+    "Vagabond",
+    "Riverfolk Company",
+    "The Lizard Cult",
+    "Underground Duchy",
+    "Corvid Conspiracy",
+    "Lord of the Hundreds",
+    "Keepers in Iron",
+    "Lilypad Diaspora",
+    "Twilight Council",
+    "Knaves of the Deepwood"
+  ],
+  "factions": {
+    "Marquise de Cat": {
+      "boards": [
+        {
+          "entry_path": "Root/boards/Marquise de Cat Board",
+          "dx": 0.0,
+          "dz": -0.0,
+          "yaw": 0.01,
+          "h": 0.28
+        }
+      ],
+      "pieces": [
+        {
+          "entry_path": "Root/pieces/Cat Warrior",
+          "dx": 3.902,
+          "dz": -12.481,
+          "yaw": 0.04,
+          "h": 2.064,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Cat Warrior",
+          "dx": 2.075,
+          "dz": -12.481,
+          "yaw": 0.04,
+          "h": 2.064,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Cat Warrior",
+          "dx": 0.248,
+          "dz": -12.481,
+          "yaw": 0.04,
+          "h": 2.064,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Recruiter",
+          "dx": 0.5,
+          "dz": 2.97,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Workshop",
+          "dx": 0.5,
+          "dz": 0.73,
+          "yaw": -0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Saw Mill",
+          "dx": 0.5,
+          "dz": -1.53,
+          "yaw": -0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Keep",
+          "dx": -2.75,
+          "dz": -14.718,
+          "yaw": -0.06,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Marquise VP",
+          "dx": -12.567,
+          "dz": -12.53,
+          "yaw": -0.01,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Recruiter",
+          "dx": 11.031,
+          "dz": 3.029,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Workshop",
+          "dx": 11.108,
+          "dz": 0.724,
+          "yaw": 0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Saw Mill",
+          "dx": 11.047,
+          "dz": -1.518,
+          "yaw": -0.03,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Recruiter",
+          "dx": 8.812,
+          "dz": 2.974,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Workshop",
+          "dx": 8.877,
+          "dz": 0.756,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Saw Mill",
+          "dx": 8.804,
+          "dz": -1.541,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Recruiter",
+          "dx": 6.706,
+          "dz": 2.972,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Workshop",
+          "dx": 6.752,
+          "dz": 0.78,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Saw Mill",
+          "dx": 6.647,
+          "dz": -1.536,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Recruiter",
+          "dx": 4.592,
+          "dz": 2.985,
+          "yaw": 0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Workshop",
+          "dx": 4.627,
+          "dz": 0.697,
+          "yaw": -0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Saw Mill",
+          "dx": 4.542,
+          "dz": -1.514,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Recruiter",
+          "dx": 2.571,
+          "dz": 2.903,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Workshop",
+          "dx": 2.576,
+          "dz": 0.684,
+          "yaw": -0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Saw Mill",
+          "dx": 2.644,
+          "dz": -1.589,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        }
+      ],
+      "cards": [],
+      "decks": [],
+      "bags": [
+        {
+          "bag_ep": "Root/containers/Wood Supply",
+          "inner_ep": "Root/pieces/Wood",
+          "count": 8,
+          "dx": 11.937,
+          "dz": -13.157,
+          "h": 0.72
+        },
+        {
+          "bag_ep": "Root/containers/Marquise Supply",
+          "inner_ep": "Root/pieces/Cat Warrior",
+          "count": 22,
+          "dx": -9.664,
+          "dz": -13.434,
+          "h": 3.2
+        }
+      ]
+    },
+    "Eyrie Dynasties": {
+      "boards": [
+        {
+          "entry_path": "Root/boards/Eyrie Dynasties Board",
+          "dx": 0.0,
+          "dz": -0.0,
+          "yaw": 0.03,
+          "h": 0.28
+        },
+        {
+          "entry_path": "Root/boards/Eyrie Dynasties Mat",
+          "dx": 0.064,
+          "dz": -19.195,
+          "yaw": 0.03,
+          "h": 0.28
+        },
+        {
+          "entry_path": "Root/boards/Eyrie Dynasties Board 2",
+          "dx": -21.115,
+          "dz": -0.046,
+          "yaw": 0.03,
+          "h": 0.28
+        }
+      ],
+      "pieces": [
+        {
+          "entry_path": "Root/pieces/Eyrie VP",
+          "dx": -19.452,
+          "dz": -12.545,
+          "yaw": -0.18,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Eyrie Warrior",
+          "dx": -20.517,
+          "dz": -15.186,
+          "yaw": 0.0,
+          "h": 1.925,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Eyrie Warrior",
+          "dx": -20.517,
+          "dz": -15.933,
+          "yaw": 0.0,
+          "h": 1.925,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Eyrie Warrior",
+          "dx": -22.173,
+          "dz": -15.188,
+          "yaw": -0.01,
+          "h": 1.925,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Eyrie Warrior",
+          "dx": -22.172,
+          "dz": -15.934,
+          "yaw": 0.0,
+          "h": 1.925,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Roost",
+          "dx": -23.524,
+          "dz": -13.003,
+          "yaw": 0.03,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Eyrie Warrior",
+          "dx": -23.828,
+          "dz": -15.188,
+          "yaw": 0.0,
+          "h": 1.925,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Eyrie Warrior",
+          "dx": -23.827,
+          "dz": -15.935,
+          "yaw": -0.01,
+          "h": 1.925,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Roost",
+          "dx": 11.584,
+          "dz": -0.862,
+          "yaw": -0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Roost",
+          "dx": 9.662,
+          "dz": -0.866,
+          "yaw": -0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Roost",
+          "dx": 7.702,
+          "dz": -0.871,
+          "yaw": -0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Roost",
+          "dx": 5.823,
+          "dz": -0.879,
+          "yaw": -0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Roost",
+          "dx": 3.922,
+          "dz": -0.88,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Roost",
+          "dx": 2.009,
+          "dz": -0.885,
+          "yaw": -0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        }
+      ],
+      "cards": [
+        {
+          "entry_path": "Root/cards/F02_213278_Eyrie Dynasties Card",
+          "dx": 3.43,
+          "dz": -20.46,
+          "yaw": -0.01
+        },
+        {
+          "entry_path": "Root/cards/F02_213278_Eyrie Dynasties Card 2",
+          "dx": -9.82,
+          "dz": -20.46,
+          "yaw": -0.01
+        },
+        {
+          "entry_path": "Root/cards/F02_083ae7_Eyrie Leader - Commander",
+          "dx": -17.769,
+          "dz": 5.507,
+          "yaw": 0.01
+        },
+        {
+          "entry_path": "Root/cards/F02_083ae7_Eyrie Leader - Builder",
+          "dx": -17.735,
+          "dz": -3.613,
+          "yaw": 0.01
+        },
+        {
+          "entry_path": "Root/cards/F02_083ae7_Eyrie Leader - Despot",
+          "dx": -24.465,
+          "dz": 5.482,
+          "yaw": 0.0
+        },
+        {
+          "entry_path": "Root/cards/F02_083ae7_Eyrie Leader - Charismatic",
+          "dx": -24.431,
+          "dz": -3.638,
+          "yaw": 0.0
+        }
+      ],
+      "decks": [],
+      "bags": [
+        {
+          "bag_ep": "Root/containers/Eyrie Supply",
+          "inner_ep": "Root/pieces/Eyrie Warrior",
+          "count": 14,
+          "dx": -16.167,
+          "dz": -12.727,
+          "h": 3.2
+        }
+      ]
+    },
+    "Woodland Alliance": {
+      "boards": [
+        {
+          "entry_path": "Root/boards/Woodland Alliance Board",
+          "dx": 0.0,
+          "dz": -0.0,
+          "yaw": 0.02,
+          "h": 0.28
+        }
+      ],
+      "pieces": [
+        {
+          "entry_path": "Root/pieces/Alliance VP",
+          "dx": -12.563,
+          "dz": -12.262,
+          "yaw": -0.01,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Sympathy",
+          "dx": 11.73,
+          "dz": 7.082,
+          "yaw": 0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Sympathy",
+          "dx": 9.883,
+          "dz": 7.928,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Sympathy",
+          "dx": 8.038,
+          "dz": 7.067,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Sympathy",
+          "dx": 6.192,
+          "dz": 7.962,
+          "yaw": -0.08,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Sympathy",
+          "dx": 4.343,
+          "dz": 7.048,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Sympathy",
+          "dx": 2.48,
+          "dz": 7.919,
+          "yaw": 0.03,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Mouse Base",
+          "dx": 2.164,
+          "dz": 2.004,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Sympathy",
+          "dx": 0.612,
+          "dz": 7.027,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Rabbit Base",
+          "dx": 0.26,
+          "dz": 2.029,
+          "yaw": 0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Sympathy",
+          "dx": -1.224,
+          "dz": 7.918,
+          "yaw": 0.03,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Fox Base",
+          "dx": -1.584,
+          "dz": 2.039,
+          "yaw": 0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Sympathy",
+          "dx": -3.064,
+          "dz": 7.065,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Sympathy",
+          "dx": -4.954,
+          "dz": 7.942,
+          "yaw": 0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        }
+      ],
+      "cards": [],
+      "decks": [],
+      "bags": [
+        {
+          "bag_ep": "Root/containers/Alliance Supply",
+          "inner_ep": "Root/pieces/Alliance Warrior",
+          "count": 10,
+          "dx": -0.536,
+          "dz": -12.443,
+          "h": 3.2
+        }
+      ]
+    },
+    "Vagabond": {
+      "boards": [
+        {
+          "entry_path": "Root/boards/Vagabond Board",
+          "dx": 0.0,
+          "dz": -0.0,
+          "yaw": 0.0,
+          "h": 0.28
+        },
+        {
+          "entry_path": "Root/boards/Vagabond Mat",
+          "dx": -0.648,
+          "dz": -19.777,
+          "yaw": 0.0,
+          "h": 0.28
+        },
+        {
+          "entry_path": "Root/boards/Vagabond Board 2",
+          "dx": -21.857,
+          "dz": -4.997,
+          "yaw": 0.0,
+          "h": 0.28
+        }
+      ],
+      "pieces": [
+        {
+          "entry_path": "Root/pieces/Marquise Relationship",
+          "dx": -3.03,
+          "dz": -12.095,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Eyrie Relationship",
+          "dx": -1.433,
+          "dz": -12.094,
+          "yaw": -0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Woodland Alliance Relationship",
+          "dx": 0.165,
+          "dz": -12.094,
+          "yaw": -0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/The Lizard Cult Relationship",
+          "dx": 1.762,
+          "dz": -12.094,
+          "yaw": 0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Riverfolk Company Relationship",
+          "dx": 3.36,
+          "dz": -12.094,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Duchy Relationship",
+          "dx": 4.957,
+          "dz": -12.094,
+          "yaw": -0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Corvids Relationship",
+          "dx": 6.555,
+          "dz": -12.094,
+          "yaw": 0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Hundreds Relationship",
+          "dx": 8.152,
+          "dz": -12.093,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Keepers Relationship",
+          "dx": 9.75,
+          "dz": -12.093,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Council Relationship",
+          "dx": 11.347,
+          "dz": -12.093,
+          "yaw": -0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Diaspora Relationship",
+          "dx": 12.945,
+          "dz": -12.093,
+          "yaw": -0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Vagabond VP",
+          "dx": -18.291,
+          "dz": -12.114,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        }
+      ],
+      "cards": [],
+      "decks": [
+        {
+          "stack_ep": "Root/cards/Vagabond Deck",
+          "dx": -11.325,
+          "dz": -18.802,
+          "face_down": true
+        }
+      ],
+      "bags": []
+    },
+    "Riverfolk Company": {
+      "boards": [
+        {
+          "entry_path": "Root/boards/Riverfolk Company Mat",
+          "dx": 1.983,
+          "dz": -20.45,
+          "yaw": 0.02,
+          "h": 0.28
+        },
+        {
+          "entry_path": "Root/boards/Riverfolk Company Board",
+          "dx": 0.0,
+          "dz": -0.0,
+          "yaw": 0.02,
+          "h": 0.28
+        }
+      ],
+      "pieces": [
+        {
+          "entry_path": "Root/pieces/Riverfolk Warrior",
+          "dx": -2.822,
+          "dz": -12.509,
+          "yaw": -179.98,
+          "h": 2.118,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Riverfolk Warrior",
+          "dx": -4.307,
+          "dz": -12.508,
+          "yaw": -179.98,
+          "h": 2.118,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Riverfolk Warrior",
+          "dx": -5.794,
+          "dz": -12.509,
+          "yaw": -179.98,
+          "h": 2.118,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Riverfolk Warrior",
+          "dx": -7.278,
+          "dz": -12.508,
+          "yaw": -179.98,
+          "h": 2.118,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Riverfolk VP",
+          "dx": -12.332,
+          "dz": -12.332,
+          "yaw": 0.01,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Mouse Trade Post",
+          "dx": 7.863,
+          "dz": 8.78,
+          "yaw": -0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Mouse Trade Post",
+          "dx": 9.794,
+          "dz": 8.718,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Mouse Trade Post",
+          "dx": 11.768,
+          "dz": 8.73,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Rabbit Trade Post",
+          "dx": 7.777,
+          "dz": 6.835,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Rabbit Trade Post",
+          "dx": 9.709,
+          "dz": 6.77,
+          "yaw": -0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Rabbit Trade Post",
+          "dx": 11.678,
+          "dz": 6.769,
+          "yaw": 1.03,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Fox Trade Post",
+          "dx": 7.805,
+          "dz": 4.932,
+          "yaw": 0.03,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Fox Trade Post",
+          "dx": 9.726,
+          "dz": 4.855,
+          "yaw": -0.03,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Fox Trade Post",
+          "dx": 11.676,
+          "dz": 4.821,
+          "yaw": -0.06,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Riverfolk Price Marker",
+          "dx": 11.96,
+          "dz": -0.308,
+          "yaw": 0.03,
+          "h": 0.55,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Riverfolk Price Marker",
+          "dx": 12.005,
+          "dz": -1.574,
+          "yaw": 0.03,
+          "h": 0.55,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Riverfolk Warrior",
+          "dx": 0.35,
+          "dz": -2.926,
+          "yaw": 0.01,
+          "h": 2.118,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Riverfolk Warrior",
+          "dx": 1.835,
+          "dz": -2.925,
+          "yaw": 0.0,
+          "h": 2.118,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Riverfolk Warrior",
+          "dx": 3.32,
+          "dz": -2.925,
+          "yaw": 0.01,
+          "h": 2.118,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Riverfolk Price Marker",
+          "dx": 11.989,
+          "dz": -2.918,
+          "yaw": 0.02,
+          "h": 0.55,
+          "on_board": true,
+          "extra_y": 0.0
+        }
+      ],
+      "cards": [],
+      "decks": [],
+      "bags": [
+        {
+          "bag_ep": "Root/containers/Riverfolk Supply",
+          "inner_ep": "Root/pieces/Riverfolk Warrior",
+          "count": 8,
+          "dx": 1.654,
+          "dz": -12.456,
+          "h": 3.2
+        }
+      ]
+    },
+    "The Lizard Cult": {
+      "boards": [
+        {
+          "entry_path": "Root/boards/Lizard Board",
+          "dx": 0.0,
+          "dz": -0.0,
+          "yaw": 0.04,
+          "h": 0.28
+        }
+      ],
+      "pieces": [
+        {
+          "entry_path": "Root/pieces/Fox Garden",
+          "dx": -3.04,
+          "dz": 8.55,
+          "yaw": 0.06,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Rabbit Garden",
+          "dx": -3.04,
+          "dz": 6.61,
+          "yaw": 0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Mouse Garden",
+          "dx": -3.04,
+          "dz": 4.71,
+          "yaw": -0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Lizard Cult Warrior",
+          "dx": -7.429,
+          "dz": -13.546,
+          "yaw": 0.02,
+          "h": 1.737,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Lizard Cult Warrior",
+          "dx": -2.231,
+          "dz": 0.359,
+          "yaw": 0.02,
+          "h": 1.737,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Lizard Cult Warrior",
+          "dx": -2.231,
+          "dz": -0.443,
+          "yaw": 0.02,
+          "h": 1.737,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Lizard Cult Warrior",
+          "dx": -9.014,
+          "dz": -13.546,
+          "yaw": 0.02,
+          "h": 1.737,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Lizard Cult Warrior",
+          "dx": -7.429,
+          "dz": -12.743,
+          "yaw": 0.01,
+          "h": 1.737,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Lizard Cult Warrior",
+          "dx": -9.014,
+          "dz": -12.743,
+          "yaw": 0.01,
+          "h": 1.737,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Lizard Cult Warrior",
+          "dx": -4.565,
+          "dz": -13.894,
+          "yaw": 0.01,
+          "h": 1.737,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Lizard Cult Warrior",
+          "dx": -4.565,
+          "dz": -13.092,
+          "yaw": 0.01,
+          "h": 1.737,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Lizard Cult Warrior",
+          "dx": -4.565,
+          "dz": -12.289,
+          "yaw": 0.01,
+          "h": 1.737,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Lizard VP",
+          "dx": -12.11,
+          "dz": -12.6,
+          "yaw": 0.01,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Fox Garden",
+          "dx": 4.872,
+          "dz": 8.565,
+          "yaw": 0.06,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Fox Garden",
+          "dx": 2.877,
+          "dz": 8.55,
+          "yaw": 0.05,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Fox Garden",
+          "dx": 0.866,
+          "dz": 8.524,
+          "yaw": 0.06,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Rabbit Garden",
+          "dx": 4.949,
+          "dz": 6.634,
+          "yaw": 0.06,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Fox Garden",
+          "dx": -1.05,
+          "dz": 8.58,
+          "yaw": 0.06,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Rabbit Garden",
+          "dx": 2.887,
+          "dz": 6.59,
+          "yaw": 0.06,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Rabbit Garden",
+          "dx": 0.896,
+          "dz": 6.596,
+          "yaw": 0.06,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Mouse Garden",
+          "dx": 4.897,
+          "dz": 4.74,
+          "yaw": 0.06,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Rabbit Garden",
+          "dx": -1.04,
+          "dz": 6.624,
+          "yaw": 0.06,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Mouse Garden",
+          "dx": 2.834,
+          "dz": 4.694,
+          "yaw": 0.06,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Mouse Garden",
+          "dx": 0.845,
+          "dz": 4.705,
+          "yaw": 0.05,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Mouse Garden",
+          "dx": -1.084,
+          "dz": 4.723,
+          "yaw": 0.04,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Outcast Marker",
+          "dx": 9.51,
+          "dz": -0.6,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        }
+      ],
+      "cards": [],
+      "decks": [],
+      "bags": [
+        {
+          "bag_ep": "Root/containers/Lizard Supply",
+          "inner_ep": "Root/pieces/Lizard Cult Warrior",
+          "count": 16,
+          "dx": -0.858,
+          "dz": -13.536,
+          "h": 3.2
+        }
+      ]
+    },
+    "Underground Duchy": {
+      "boards": [
+        {
+          "entry_path": "Root/boards/Underground Duchy Board",
+          "dx": 0.0,
+          "dz": -0.0,
+          "yaw": 0.02,
+          "h": 0.28
+        },
+        {
+          "entry_path": "Root/boards/The Burrow",
+          "dx": 6.784,
+          "dz": -17.223,
+          "yaw": 0.02,
+          "h": 0.28
+        }
+      ],
+      "pieces": [
+        {
+          "entry_path": "Root/pieces/Tunnel",
+          "dx": 12.791,
+          "dz": -12.12,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Tunnel",
+          "dx": 12.873,
+          "dz": -14.13,
+          "yaw": 0.01,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Duchy Warrior",
+          "dx": -5.979,
+          "dz": -11.893,
+          "yaw": -0.01,
+          "h": 1.516,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Duchy Warrior",
+          "dx": -4.323,
+          "dz": -13.463,
+          "yaw": -0.01,
+          "h": 1.516,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Duchy Warrior",
+          "dx": -4.323,
+          "dz": -11.893,
+          "yaw": 0.0,
+          "h": 1.516,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Duchy Warrior",
+          "dx": -4.323,
+          "dz": -12.678,
+          "yaw": 0.0,
+          "h": 1.516,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Tunnel",
+          "dx": -9.371,
+          "dz": -14.883,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Duchy Warrior",
+          "dx": -5.979,
+          "dz": -12.678,
+          "yaw": 0.0,
+          "h": 1.516,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Duchy Warrior",
+          "dx": -9.288,
+          "dz": -12.678,
+          "yaw": -0.16,
+          "h": 1.516,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Duchy Warrior",
+          "dx": -9.288,
+          "dz": -11.893,
+          "yaw": -0.01,
+          "h": 1.516,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Duchy VP",
+          "dx": -12.157,
+          "dz": -12.656,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Market",
+          "dx": 8.652,
+          "dz": -1.17,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Citadel",
+          "dx": 8.652,
+          "dz": -3.21,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Market",
+          "dx": 6.699,
+          "dz": -1.205,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Citadel",
+          "dx": 6.679,
+          "dz": -3.205,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Market",
+          "dx": 4.698,
+          "dz": -1.208,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Citadel",
+          "dx": 4.706,
+          "dz": -3.226,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Crown",
+          "dx": -0.039,
+          "dz": 3.742,
+          "yaw": 0.0,
+          "h": 0.72,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Crown",
+          "dx": -1.253,
+          "dz": 3.738,
+          "yaw": 0.0,
+          "h": 0.72,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Crown",
+          "dx": -2.438,
+          "dz": 3.735,
+          "yaw": 0.0,
+          "h": 0.72,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Crown",
+          "dx": -4.556,
+          "dz": 3.731,
+          "yaw": 0.0,
+          "h": 0.72,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Crown",
+          "dx": -5.77,
+          "dz": 3.727,
+          "yaw": 0.0,
+          "h": 0.72,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Crown",
+          "dx": -6.955,
+          "dz": 3.724,
+          "yaw": 0.0,
+          "h": 0.72,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Crown",
+          "dx": -8.972,
+          "dz": 3.719,
+          "yaw": 0.0,
+          "h": 0.72,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Crown",
+          "dx": -10.16,
+          "dz": 3.718,
+          "yaw": 0.0,
+          "h": 0.72,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Crown",
+          "dx": -11.381,
+          "dz": 3.728,
+          "yaw": 0.0,
+          "h": 0.72,
+          "on_board": true,
+          "extra_y": 0.0
+        }
+      ],
+      "cards": [],
+      "decks": [
+        {
+          "stack_ep": "Root/cards/Underground Duchy Deck",
+          "dx": 5.947,
+          "dz": 5.318,
+          "face_down": false
+        }
+      ],
+      "bags": [
+        {
+          "bag_ep": "Root/containers/Duchy Supply",
+          "inner_ep": "Root/pieces/Duchy Warrior",
+          "count": 13,
+          "dx": 0.116,
+          "dz": -12.457,
+          "h": 3.2
+        }
+      ]
+    },
+    "Corvid Conspiracy": {
+      "boards": [
+        {
+          "entry_path": "Root/boards/Corvid Conspiracy Board",
+          "dx": 0.0,
+          "dz": -0.0,
+          "yaw": 0.04,
+          "h": 0.28
+        }
+      ],
+      "pieces": [
+        {
+          "entry_path": "Root/pieces/Corvid Warrior",
+          "dx": -9.869,
+          "dz": -18.862,
+          "yaw": 0.0,
+          "h": 1.614,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Corvid Warrior",
+          "dx": -8.078,
+          "dz": -18.862,
+          "yaw": 0.01,
+          "h": 1.614,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Corvid Warrior",
+          "dx": -9.868,
+          "dz": -18.138,
+          "yaw": 0.01,
+          "h": 1.614,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Corvid Warrior",
+          "dx": -8.078,
+          "dz": -18.139,
+          "yaw": 0.01,
+          "h": 1.614,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Crows VP",
+          "dx": -12.285,
+          "dz": -12.701,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Plot",
+          "dx": 8.672,
+          "dz": -12.274,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0,
+          "face_down": true
+        },
+        {
+          "entry_path": "Root/pieces/Plot",
+          "dx": 8.672,
+          "dz": -14.254,
+          "yaw": -0.02,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0,
+          "face_down": true
+        },
+        {
+          "entry_path": "Root/pieces/Plot",
+          "dx": 8.672,
+          "dz": -16.234,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0,
+          "face_down": true
+        },
+        {
+          "entry_path": "Root/pieces/Plot 2",
+          "dx": 10.652,
+          "dz": -12.274,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0,
+          "face_down": true
+        },
+        {
+          "entry_path": "Root/pieces/Plot 2",
+          "dx": 10.652,
+          "dz": -14.254,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0,
+          "face_down": true
+        },
+        {
+          "entry_path": "Root/pieces/Plot 2",
+          "dx": 10.652,
+          "dz": -16.234,
+          "yaw": 0.01,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0,
+          "face_down": true
+        },
+        {
+          "entry_path": "Root/pieces/Plot 3",
+          "dx": 12.632,
+          "dz": -12.274,
+          "yaw": 0.03,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0,
+          "face_down": true
+        },
+        {
+          "entry_path": "Root/pieces/Plot 3",
+          "dx": 12.632,
+          "dz": -14.254,
+          "yaw": -0.03,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0,
+          "face_down": true
+        },
+        {
+          "entry_path": "Root/pieces/Plot 3",
+          "dx": 12.632,
+          "dz": -16.234,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0,
+          "face_down": true
+        },
+        {
+          "entry_path": "Root/pieces/Plot 4",
+          "dx": 14.612,
+          "dz": -12.274,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0,
+          "face_down": true
+        },
+        {
+          "entry_path": "Root/pieces/Plot 4",
+          "dx": 14.612,
+          "dz": -14.254,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0,
+          "face_down": true
+        },
+        {
+          "entry_path": "Root/pieces/Plot 4",
+          "dx": 14.612,
+          "dz": -16.234,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0,
+          "face_down": true
+        }
+      ],
+      "cards": [],
+      "decks": [],
+      "bags": [
+        {
+          "bag_ep": "Root/containers/Corvid Supply",
+          "inner_ep": "Root/pieces/Corvid Warrior",
+          "count": 11,
+          "dx": -8.762,
+          "dz": -13.409,
+          "h": 3.2
+        }
+      ]
+    },
+    "Lord of the Hundreds": {
+      "boards": [
+        {
+          "entry_path": "Root/boards/Lord of the Hundreds Board",
+          "dx": 0.0,
+          "dz": -0.0,
+          "yaw": 0.05,
+          "h": 0.28
+        }
+      ],
+      "pieces": [
+        {
+          "entry_path": "Root/pieces/Stronghold",
+          "dx": 13.467,
+          "dz": -12.842,
+          "yaw": -0.04,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Mob",
+          "dx": 13.752,
+          "dz": -14.748,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Stronghold",
+          "dx": 11.78,
+          "dz": -12.843,
+          "yaw": -0.04,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Mob",
+          "dx": 11.925,
+          "dz": -14.749,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Stronghold",
+          "dx": 10.092,
+          "dz": -12.844,
+          "yaw": -0.04,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Mob",
+          "dx": 10.098,
+          "dz": -14.75,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Stronghold",
+          "dx": 8.405,
+          "dz": -12.845,
+          "yaw": -0.03,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Mob",
+          "dx": 8.271,
+          "dz": -14.751,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Stronghold",
+          "dx": 6.718,
+          "dz": -12.846,
+          "yaw": -0.04,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Mob",
+          "dx": 6.444,
+          "dz": -14.752,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/The Warlord",
+          "dx": -4.215,
+          "dz": -13.118,
+          "yaw": 0.0,
+          "h": 2.346,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Hundreds Warrior",
+          "dx": -3.363,
+          "dz": -15.562,
+          "yaw": 0.0,
+          "h": 1.413,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Hundreds Warrior",
+          "dx": -3.363,
+          "dz": -16.373,
+          "yaw": 0.0,
+          "h": 1.413,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Hundreds Warrior",
+          "dx": -5.442,
+          "dz": -15.562,
+          "yaw": -0.01,
+          "h": 1.413,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Hundreds Warrior",
+          "dx": -5.441,
+          "dz": -16.373,
+          "yaw": 0.0,
+          "h": 1.413,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Stronghold",
+          "dx": -8.851,
+          "dz": -13.43,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Rats VP",
+          "dx": -12.719,
+          "dz": -13.392,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        }
+      ],
+      "cards": [
+        {
+          "entry_path": "Root/cards/F09_4cea52_Stubborn (Crossbow)",
+          "dx": 7.132,
+          "dz": 5.739,
+          "yaw": 0.0
+        }
+      ],
+      "decks": [
+        {
+          "stack_ep": "Root/cards/Lord of the Hundreds Moods",
+          "dx": 19.5,
+          "dz": 0.0,
+          "face_down": false
+        }
+      ],
+      "bags": [
+        {
+          "bag_ep": "Root/containers/Hundreds Supply",
+          "inner_ep": "Root/pieces/Hundreds Warrior",
+          "count": 16,
+          "dx": 0.551,
+          "dz": -13.0,
+          "h": 3.2
+        }
+      ]
+    },
+    "Keepers in Iron": {
+      "boards": [
+        {
+          "entry_path": "Root/boards/Keepers in Iron Board",
+          "dx": 0.0,
+          "dz": -0.0,
+          "yaw": 0.03,
+          "h": 0.28
+        },
+        {
+          "entry_path": "Root/boards/Keepers in Iron Mat",
+          "dx": 0.041,
+          "dz": -19.653,
+          "yaw": 0.0,
+          "h": 0.28
+        }
+      ],
+      "pieces": [
+        {
+          "entry_path": "Root/pieces/Keeper Warrior",
+          "dx": -18.514,
+          "dz": -23.185,
+          "yaw": 0.0,
+          "h": 1.628,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Keeper Warrior",
+          "dx": -16.513,
+          "dz": -23.185,
+          "yaw": 0.0,
+          "h": 1.628,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Relic",
+          "dx": -18.967,
+          "dz": -2.581,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Relic 2",
+          "dx": -17.107,
+          "dz": -2.581,
+          "yaw": 0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Relic 3",
+          "dx": -15.247,
+          "dz": -2.581,
+          "yaw": -0.17,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Relic 4",
+          "dx": -18.967,
+          "dz": -4.441,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Relic 4",
+          "dx": -17.107,
+          "dz": -4.441,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Relic 5",
+          "dx": -15.247,
+          "dz": -4.441,
+          "yaw": -0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Relic 6",
+          "dx": -18.967,
+          "dz": -6.301,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Relic 5",
+          "dx": -17.107,
+          "dz": -6.301,
+          "yaw": -0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Relic 3",
+          "dx": -15.247,
+          "dz": -6.301,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Relic 7",
+          "dx": -18.967,
+          "dz": -8.161,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Relic 8",
+          "dx": -17.107,
+          "dz": -8.161,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Relic 9",
+          "dx": -15.247,
+          "dz": -8.161,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Keeper Warrior",
+          "dx": -16.513,
+          "dz": -19.633,
+          "yaw": 0.0,
+          "h": 1.628,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Keeper Warrior",
+          "dx": -18.514,
+          "dz": -20.521,
+          "yaw": 0.0,
+          "h": 1.628,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Badgers VP",
+          "dx": -17.013,
+          "dz": -10.934,
+          "yaw": -0.03,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Keeper Warrior",
+          "dx": -16.513,
+          "dz": -20.521,
+          "yaw": 0.0,
+          "h": 1.628,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Keeper Warrior",
+          "dx": -16.513,
+          "dz": -24.073,
+          "yaw": 0.0,
+          "h": 1.628,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Keeper Warrior",
+          "dx": -18.514,
+          "dz": -19.633,
+          "yaw": 0.0,
+          "h": 1.628,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Keeper Warrior",
+          "dx": -18.514,
+          "dz": -24.073,
+          "yaw": 0.0,
+          "h": 1.628,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/TabletFigure Waystation",
+          "dx": 4.745,
+          "dz": 8.163,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/JewelryTablet Waystation",
+          "dx": 2.609,
+          "dz": 8.15,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/FigureJewelry Waystation",
+          "dx": 0.433,
+          "dz": 8.161,
+          "yaw": 0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        }
+      ],
+      "cards": [
+        {
+          "entry_path": "Root/cards/F10_67cb41_Faithful Retainer",
+          "dx": 8.74,
+          "dz": -21.37,
+          "yaw": 0.03
+        },
+        {
+          "entry_path": "Root/cards/F10_67cb41_Faithful Retainer 2",
+          "dx": 0.17,
+          "dz": -21.37,
+          "yaw": 0.03
+        },
+        {
+          "entry_path": "Root/cards/F10_67cb41_Faithful Retainer 3",
+          "dx": -8.71,
+          "dz": -21.37,
+          "yaw": 0.03
+        }
+      ],
+      "decks": [],
+      "bags": [
+        {
+          "bag_ep": "Root/containers/Keeper Supply",
+          "inner_ep": "Root/pieces/Keeper Warrior",
+          "count": 7,
+          "dx": -17.31,
+          "dz": -12.568,
+          "h": 3.2
+        }
+      ]
+    },
+    "Lilypad Diaspora": {
+      "boards": [
+        {
+          "entry_path": "Root/boards/Lilypad Diaspora Board",
+          "dx": 0.0,
+          "dz": -0.0,
+          "yaw": 0.11,
+          "h": 0.28
+        },
+        {
+          "entry_path": "Root/boards/The Pond",
+          "dx": -19.2,
+          "dz": -0.003,
+          "yaw": 0.05,
+          "h": 0.28
+        }
+      ],
+      "pieces": [
+        {
+          "entry_path": "Root/pieces/Diaspora VP",
+          "dx": 13.106,
+          "dz": -12.504,
+          "yaw": 0.05,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Enclave",
+          "dx": 0.0,
+          "dz": -12.4,
+          "yaw": 0.04,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Diaspora Warrior",
+          "dx": -2.274,
+          "dz": -12.291,
+          "yaw": 0.04,
+          "h": 1.52,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Diaspora Warrior",
+          "dx": -2.274,
+          "dz": -13.091,
+          "yaw": 0.05,
+          "h": 1.52,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Diaspora Warrior",
+          "dx": -3.857,
+          "dz": -12.29,
+          "yaw": 0.05,
+          "h": 1.52,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Diaspora Warrior",
+          "dx": -3.857,
+          "dz": -13.09,
+          "yaw": 0.06,
+          "h": 1.52,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Diaspora Warrior",
+          "dx": -3.858,
+          "dz": -13.89,
+          "yaw": 0.04,
+          "h": 1.52,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Enclave",
+          "dx": 1.95,
+          "dz": -12.4,
+          "yaw": 0.04,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Enclave",
+          "dx": 3.9,
+          "dz": -12.4,
+          "yaw": 0.05,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Enclave",
+          "dx": 5.85,
+          "dz": -12.4,
+          "yaw": 0.06,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Enclave",
+          "dx": 7.8,
+          "dz": -12.4,
+          "yaw": 0.04,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Enclave",
+          "dx": 9.75,
+          "dz": -12.4,
+          "yaw": 0.04,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Enclave",
+          "dx": 0.0,
+          "dz": -14.35,
+          "yaw": 0.04,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Enclave",
+          "dx": 1.95,
+          "dz": -14.35,
+          "yaw": 0.04,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Enclave",
+          "dx": 3.9,
+          "dz": -14.35,
+          "yaw": 0.04,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Enclave",
+          "dx": 5.85,
+          "dz": -14.35,
+          "yaw": 0.03,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Enclave",
+          "dx": 7.8,
+          "dz": -14.35,
+          "yaw": 0.04,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Enclave",
+          "dx": 9.75,
+          "dz": -14.35,
+          "yaw": 0.04,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        }
+      ],
+      "cards": [
+        {
+          "entry_path": "Root/cards/F11_1a601e_Dominance",
+          "dx": 26.472,
+          "dz": 1.534,
+          "yaw": 0.0
+        }
+      ],
+      "decks": [
+        {
+          "stack_ep": "Root/cards/Lilypad Diaspora Deck",
+          "dx": 26.473,
+          "dz": -7.552,
+          "face_down": true
+        }
+      ],
+      "bags": [
+        {
+          "bag_ep": "Root/containers/Diaspora Supply",
+          "inner_ep": "Root/pieces/Diaspora Warrior",
+          "count": 15,
+          "dx": -9.0,
+          "dz": -13.8,
+          "h": 3.2
+        }
+      ]
+    },
+    "Twilight Council": {
+      "boards": [
+        {
+          "entry_path": "Root/boards/Twilight Council Board",
+          "dx": 0.0,
+          "dz": -0.0,
+          "yaw": 0.04,
+          "h": 0.28
+        }
+      ],
+      "pieces": [
+        {
+          "entry_path": "Root/pieces/Council VP",
+          "dx": 11.469,
+          "dz": -13.335,
+          "yaw": 0.06,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Council Warrior",
+          "dx": -7.132,
+          "dz": -13.451,
+          "yaw": 0.0,
+          "h": 2.286,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Council Warrior",
+          "dx": -7.131,
+          "dz": -12.649,
+          "yaw": 0.0,
+          "h": 2.286,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Assembly",
+          "dx": 0.346,
+          "dz": -3.04,
+          "yaw": 0.03,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Council Warrior",
+          "dx": -8.649,
+          "dz": -12.648,
+          "yaw": 0.02,
+          "h": 2.286,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Council Warrior",
+          "dx": -8.65,
+          "dz": -13.45,
+          "yaw": 0.02,
+          "h": 2.286,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Council Warrior",
+          "dx": -4.074,
+          "dz": -12.651,
+          "yaw": 0.02,
+          "h": 2.286,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Council Warrior",
+          "dx": -4.075,
+          "dz": -13.453,
+          "yaw": 0.02,
+          "h": 2.286,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Assembly",
+          "dx": 11.712,
+          "dz": -3.04,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Assembly",
+          "dx": 9.444,
+          "dz": -3.04,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Assembly",
+          "dx": 7.203,
+          "dz": -3.04,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Assembly",
+          "dx": 4.928,
+          "dz": -3.04,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Assembly",
+          "dx": 2.615,
+          "dz": -3.04,
+          "yaw": 0.0,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        }
+      ],
+      "cards": [],
+      "decks": [],
+      "bags": [
+        {
+          "bag_ep": "Root/containers/Council Supply",
+          "inner_ep": "Root/pieces/Council Warrior",
+          "count": 14,
+          "dx": -13.0,
+          "dz": -14.2,
+          "h": 3.2
+        }
+      ]
+    },
+    "Knaves of the Deepwood": {
+      "boards": [
+        {
+          "entry_path": "Root/boards/Knaves of the Deepwood Board",
+          "dx": 0.0,
+          "dz": -0.0,
+          "yaw": 0.05,
+          "h": 0.28
+        }
+      ],
+      "pieces": [
+        {
+          "entry_path": "Root/pieces/Knaves Warrior",
+          "dx": -12.5,
+          "dz": -12.6,
+          "yaw": 0.04,
+          "h": 2.04,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Knaves Warrior",
+          "dx": -10.95,
+          "dz": -12.6,
+          "yaw": 0.04,
+          "h": 2.04,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Knaves Warrior",
+          "dx": -9.4,
+          "dz": -12.6,
+          "yaw": 0.04,
+          "h": 2.04,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Knaves VP",
+          "dx": -12.965,
+          "dz": -11.74,
+          "yaw": 0.04,
+          "h": 0.2,
+          "on_board": false,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Acclaim",
+          "dx": 10.805,
+          "dz": -0.651,
+          "yaw": -0.02,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Acclaim",
+          "dx": 10.796,
+          "dz": -2.925,
+          "yaw": 0.04,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Acclaim",
+          "dx": 8.494,
+          "dz": -0.638,
+          "yaw": -0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Acclaim",
+          "dx": 8.489,
+          "dz": -2.914,
+          "yaw": 0.03,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.0
+        },
+        {
+          "entry_path": "Root/pieces/Acclaim",
+          "dx": 10.805,
+          "dz": -0.651,
+          "yaw": -0.04,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.25
+        },
+        {
+          "entry_path": "Root/pieces/Acclaim",
+          "dx": 10.796,
+          "dz": -2.924,
+          "yaw": -0.04,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.25
+        },
+        {
+          "entry_path": "Root/pieces/Acclaim",
+          "dx": 8.494,
+          "dz": -0.637,
+          "yaw": -0.01,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.25
+        },
+        {
+          "entry_path": "Root/pieces/Acclaim",
+          "dx": 8.488,
+          "dz": -2.914,
+          "yaw": 0.03,
+          "h": 0.2,
+          "on_board": true,
+          "extra_y": 0.25
+        }
+      ],
+      "cards": [],
+      "decks": [],
+      "bags": [
+        {
+          "bag_ep": "Root/containers/Knaves Supply",
+          "inner_ep": "Root/pieces/Knaves Warrior",
+          "count": 7,
+          "dx": -15.5,
+          "dz": -13.8,
+          "h": 3.2
+        }
+      ]
+    }
+  },
+  "vagabond_order": [
+    "Thief",
+    "Tinker",
+    "Ranger",
+    "Vagrant",
+    "Arbiter",
+    "Scoundrel",
+    "Adventurer",
+    "Ronin",
+    "Harrier",
+    "Jailor",
+    "Cheat",
+    "Gladiator"
+  ],
+  "vagabonds": {
+    "Thief": {
+      "meeple": "Root/pieces/Vagabond - Thief",
+      "meeple_h": 1.92,
+      "card": "Root/cards/Vag01_f99b8b_Thief Character",
+      "items": [
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Thief Item",
+        "Root/pieces/Item - Sword (S)",
+        "Root/pieces/Item - Tea (S)"
+      ]
+    },
+    "Tinker": {
+      "meeple": "Root/pieces/Vagabond - Tinker",
+      "meeple_h": 1.926,
+      "card": "Root/cards/Vag02_f99b8b_Tinker Character",
+      "items": [
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Thief Item",
+        "Root/pieces/Item - Hammer (S)",
+        "Root/pieces/Item - Bag (S)"
+      ]
+    },
+    "Ranger": {
+      "meeple": "Root/pieces/Vagabond - Ranger",
+      "meeple_h": 1.908,
+      "card": "Root/cards/Vag03_f99b8b_Ranger Character",
+      "items": [
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Thief Item",
+        "Root/pieces/Item - Crossbow (S)",
+        "Root/pieces/Item - Sword (S)"
+      ]
+    },
+    "Vagrant": {
+      "meeple": "Root/pieces/Vagabond - Vagrant",
+      "meeple_h": 1.925,
+      "card": "Root/cards/Vag04_f99b8b_Vagrant Character",
+      "items": [
+        "Root/pieces/Thief Item",
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Item - Coins (S)"
+      ]
+    },
+    "Arbiter": {
+      "meeple": "Root/pieces/Vagabond - Arbiter",
+      "meeple_h": 1.9,
+      "card": "Root/cards/Vag05_f99b8b_Arbiter Character",
+      "items": [
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Thief Item",
+        "Root/pieces/Item - Sword (S)",
+        "Root/pieces/Item - Sword (S)"
+      ]
+    },
+    "Scoundrel": {
+      "meeple": "Root/pieces/Vagabond - Scoundrel",
+      "meeple_h": 1.925,
+      "card": "Root/cards/Vag06_f99b8b_Scoundrel Character",
+      "items": [
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Thief Item",
+        "Root/pieces/Item - Crossbow (S)"
+      ]
+    },
+    "Adventurer": {
+      "meeple": "Root/pieces/Vagabond - Adventurer",
+      "meeple_h": 1.766,
+      "card": "Root/cards/Vag07_f99b8b_Adventurer Character",
+      "items": [
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Thief Item",
+        "Root/pieces/Item - Hammer (S)"
+      ]
+    },
+    "Ronin": {
+      "meeple": "Root/pieces/Vagabond - Ronin",
+      "meeple_h": 1.92,
+      "card": "Root/cards/Vag08_f99b8b_Ronin Character",
+      "items": [
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Thief Item",
+        "Root/pieces/Item - Sword (S)"
+      ]
+    },
+    "Harrier": {
+      "meeple": "Root/pieces/Vagabond - Harrier",
+      "meeple_h": 1.864,
+      "card": "Root/cards/Vag09_f99b8b_Harrier Character",
+      "items": [
+        "Root/pieces/Thief Item",
+        "Root/pieces/Item - Crossbow (S)",
+        "Root/pieces/Item - Sword (S)",
+        "Root/pieces/Item - Coins (S)"
+      ]
+    },
+    "Jailor": {
+      "meeple": "Root/pieces/Captain - Jailor",
+      "meeple_h": 1.385,
+      "card": "Root/cards/Vag10_f99b8b_Jailor Character",
+      "items": [
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Item - Crossbow (S)",
+        "Root/pieces/Thief Item"
+      ]
+    },
+    "Cheat": {
+      "meeple": "Root/pieces/Captain - Cheat",
+      "meeple_h": 1.524,
+      "card": "Root/cards/Vag11_f99b8b_Cheat Character",
+      "items": [
+        "Root/pieces/Item - Tea (S)",
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Item - Crossbow (S)",
+        "Root/pieces/Thief Item"
+      ]
+    },
+    "Gladiator": {
+      "meeple": "Root/pieces/Captain - Gladiator",
+      "meeple_h": 1.481,
+      "card": "Root/cards/Vag12_f99b8b_Gladiator Character",
+      "items": [
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Item - Hammer (S)",
+        "Root/pieces/Thief Item"
+      ]
+    }
+  },
+  "knaves_captain_order": [
+    "Adventurer",
+    "Arbiter",
+    "Cheat",
+    "Gladiator",
+    "Harrier",
+    "Jailor",
+    "Ranger",
+    "Ronin",
+    "Scoundrel",
+    "Thief",
+    "Tinker",
+    "Vagrant"
+  ],
+  "knaves_captains": {
+    "Ronin": {
+      "meeple": "Root/pieces/Captain - Ronin",
+      "meeple_h": 1.92,
+      "card": "Root/cards/KnaveCap_3ad69c_Captain Ronin",
+      "items": [
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Item - Sword (S)"
+      ]
+    },
+    "Scoundrel": {
+      "meeple": "Root/pieces/Captain - Scoundrel",
+      "meeple_h": 1.245,
+      "card": "Root/cards/KnaveCap_3ad69c_Captain Scoundrel",
+      "items": [
+        "Root/pieces/Item - Crossbow (S)",
+        "Root/pieces/Item - Tea (S)"
+      ]
+    },
+    "Adventurer": {
+      "meeple": "Root/pieces/Captain - Adventurer",
+      "meeple_h": 1.771,
+      "card": "Root/cards/KnaveCap_3ad69c_Captain Adventurer",
+      "items": [
+        "Root/pieces/Item - Hammer (S)",
+        "Root/pieces/Item - Coins (S)"
+      ]
+    },
+    "Arbiter": {
+      "meeple": "Root/pieces/Captain - Arbiter",
+      "meeple_h": 1.229,
+      "card": "Root/cards/KnaveCap_3ad69c_Captain Arbiter",
+      "items": [
+        "Root/pieces/Item - Sword (S)",
+        "Root/pieces/Item - Coins (S)"
+      ]
+    },
+    "Cheat": {
+      "meeple": "Root/pieces/Captain - Cheat",
+      "meeple_h": 1.524,
+      "card": "Root/cards/KnaveCap_3ad69c_Captain Cheat",
+      "items": [
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Item - Tea (S)"
+      ]
+    },
+    "Harrier": {
+      "meeple": "Root/pieces/Captain - Harrier",
+      "meeple_h": 1.864,
+      "card": "Root/cards/KnaveCap_3ad69c_Captain Harrier",
+      "items": [
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Item - Crossbow (S)"
+      ]
+    },
+    "Jailor": {
+      "meeple": "Root/pieces/Captain - Jailor",
+      "meeple_h": 1.385,
+      "card": "Root/cards/KnaveCap_3ad69c_Captain Jailor",
+      "items": [
+        "Root/pieces/Item - Crossbow (S)",
+        "Root/pieces/Item - Bag (S)"
+      ]
+    },
+    "Ranger": {
+      "meeple": "Root/pieces/Captain - Ranger",
+      "meeple_h": 1.256,
+      "card": "Root/cards/KnaveCap_3ad69c_Captain Ranger",
+      "items": [
+        "Root/pieces/Item - Sword (S)",
+        "Root/pieces/Item - Crossbow (S)"
+      ]
+    },
+    "Vagrant": {
+      "meeple": "Root/pieces/Captain - Vagrant",
+      "meeple_h": 1.236,
+      "card": "Root/cards/KnaveCap_3ad69c_Captain Vagrant",
+      "items": [
+        "Root/pieces/Item - Tea (S)",
+        "Root/pieces/Item - Coins (S)"
+      ]
+    },
+    "Tinker": {
+      "meeple": "Root/pieces/Captain - Tinker",
+      "meeple_h": 1.246,
+      "card": "Root/cards/KnaveCap_3ad69c_Captain Tinker",
+      "items": [
+        "Root/pieces/Item - Bag (S)",
+        "Root/pieces/Item - Hammer (S)"
+      ]
+    },
+    "Thief": {
+      "meeple": "Root/pieces/Captain - Thief",
+      "meeple_h": 1.92,
+      "card": "Root/cards/KnaveCap_3ad69c_Captain Thief",
+      "items": [
+        "Root/pieces/Item - Boot (S)",
+        "Root/pieces/Item - Bag (S)"
+      ]
+    },
+    "Gladiator": {
+      "meeple": "Root/pieces/Captain - Gladiator",
+      "meeple_h": 1.481,
+      "card": "Root/cards/KnaveCap_3ad69c_Captain Gladiator",
+      "items": [
+        "Root/pieces/Item - Sword (S)",
+        "Root/pieces/Item - Hammer (S)"
+      ]
+    }
+  },
+  "landmarks": [
+    {
+      "name": "Mousehold",
+      "entry_path": "Root/pieces/Mousehold",
+      "h": 2.8
+    },
+    {
+      "name": "Black Market",
+      "entry_path": "Root/pieces/Black Market",
+      "h": 2.7
+    },
+    {
+      "name": "Lost City",
+      "entry_path": "Root/pieces/Lost City",
+      "h": 2.7
+    },
+    {
+      "name": "Rabbit-town",
+      "entry_path": "Root/pieces/Rabbit-town",
+      "h": 2.8
+    },
+    {
+      "name": "Elder Treetop",
+      "entry_path": "Root/pieces/Elder Treetop",
+      "h": 0.7
+    },
+    {
+      "name": "The Tower",
+      "entry_path": "Root/pieces/The Tower 2",
+      "h": 4.3
+    },
+    {
+      "name": "Foxburrow",
+      "entry_path": "Root/pieces/Foxburrow",
+      "h": 2.8
+    },
+    {
+      "name": "Legendary Forge",
+      "entry_path": "Root/pieces/Legendary Forge",
+      "h": 2.6
+    },
+    {
+      "name": "The Ferry",
+      "entry_path": "Root/pieces/The Ferry 2",
+      "h": 0.2
+    }
+  ],
+  "hirelings": [
+    {
+      "name": "Forest Patrol / Feline Physicians",
+      "slug": "marquise",
+      "entry_path": "Root/cards/Hireling_Forest Patrol - Feline Physicians",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Forest Patrol",
+      "meeple_count": 12,
+      "meeple_h": 2.38
+    },
+    {
+      "name": "Last Dynasty / Bluebird Nobles",
+      "slug": "eyrie",
+      "entry_path": "Root/cards/Hireling_Last Dynasty - Bluebird Nobles",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Last Dynasty",
+      "meeple_count": 5,
+      "meeple_h": 2.38
+    },
+    {
+      "name": "Spring Uprising / Rabbit Scouts",
+      "slug": "woodland",
+      "entry_path": "Root/cards/Hireling_Spring Uprising - Rabbit Scouts",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Spring Uprising",
+      "meeple_count": 3,
+      "meeple_h": 2.38
+    },
+    {
+      "name": "The Exile / The Brigand",
+      "slug": "vagabond",
+      "entry_path": "Root/cards/Hireling_The Exile - The Brigand",
+      "meeple_ep": "Root/pieces/Hireling Meeple - The Exile",
+      "meeple_count": 1,
+      "meeple_h": 2.38
+    },
+    {
+      "name": "Riverfolk Flotilla / Otter Divers",
+      "slug": "riverfolk",
+      "entry_path": "Root/cards/Hireling_Riverfolk Flotilla - Otter Divers",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Riverfolk Flotilla",
+      "meeple_count": 1,
+      "meeple_h": 2.38
+    },
+    {
+      "name": "Warm Sun Prophets / Lizard Envoys",
+      "slug": "cult",
+      "entry_path": "Root/cards/Hireling_Warm Sun Prophets - Lizard Envoys",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Warm Sun Prophets",
+      "meeple_count": 4,
+      "meeple_h": 2.38
+    },
+    {
+      "name": "Sunward Expedition / Mole Artisans",
+      "slug": "duchy",
+      "entry_path": "Root/cards/Hireling_Sunward Expedition - Mole Artisans",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Sunward Expedition",
+      "meeple_count": 4,
+      "meeple_h": 2.38
+    },
+    {
+      "name": "Corvid Spies / Raven Sentries",
+      "slug": "corvids",
+      "entry_path": "Root/cards/Hireling_Corvid Spies - Raven Sentries",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Corvid Spies",
+      "meeple_count": 4,
+      "meeple_h": 2.38
+    },
+    {
+      "name": "Flame Bearers / Rat Smugglers",
+      "slug": "rats",
+      "entry_path": "Root/cards/Hireling_Flame Bearers - Rat Smugglers",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Flame Bearers",
+      "meeple_count": 4,
+      "meeple_h": 2.38
+    },
+    {
+      "name": "Vault Keepers / Badger Bodyguards",
+      "slug": "badgers",
+      "entry_path": "Root/cards/Hireling_Vault Keepers - Badger Bodyguards",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Vault Keepers",
+      "meeple_count": 4,
+      "meeple_h": 2.38
+    },
+    {
+      "name": "Highway Bandits / Bandit Gangs",
+      "slug": "bandits",
+      "entry_path": "Root/cards/Hireling_Highway Bandits - Bandit Gangs",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Highway Bandits",
+      "meeple_count": 3,
+      "meeple_h": 2.38
+    },
+    {
+      "name": "Popular Band / Street Band",
+      "slug": "band",
+      "entry_path": "Root/cards/Hireling_Popular Band - Street Band",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Popular Band",
+      "meeple_count": 1,
+      "meeple_h": 2.38
+    },
+    {
+      "name": "Furious Protector / Stoic Protector",
+      "slug": "protector",
+      "entry_path": "Root/cards/Hireling_Furious Protector - Stoic Protector",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Furious Protector",
+      "meeple_count": 1,
+      "meeple_h": 2.7
+    },
+    {
+      "name": "Bat Messengers / Sunny Advocates",
+      "slug": "council",
+      "entry_path": "Root/cards/Hireling_Bat Messengers - Sunny Advocates",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Bat Messengers",
+      "meeple_count": 4,
+      "meeple_h": 2.38
+    },
+    {
+      "name": "Frog Tinkers / River Roamers",
+      "slug": "diaspora",
+      "entry_path": "Root/cards/Hireling_Frog Tinkers - River Roamers",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Frog Tinkers",
+      "meeple_count": 4,
+      "meeple_h": 2.38
+    },
+    {
+      "name": "Struggling Farmers / Prosperous Farmers",
+      "slug": "farmer",
+      "entry_path": "Root/cards/Hireling_Struggling Farmers - Prosperous Farmers",
+      "meeple_ep": "Root/pieces/Hireling Meeple - Struggling Farmers",
+      "meeple_count": 4,
+      "meeple_h": 2.38
+    }
+  ],
+  "decks": {
+    "Standard": "Root/cards/Standard Deck",
+    "ExilesAndPartisans": "Root/cards/Exiles and Partisans Deck",
+    "SquiresAndDisciples": "Root/cards/Squires and Disciples Deck",
+    "VagabondQuests": "Root/cards/Vagabond Quests Deck",
+    "LilypadFrogDeck": "Root/cards/Lilypad Frog Deck",
+    "AdsetCards": "Root/cards/Adset Cards Deck"
+  },
+  "combat_die_ep": "Root/dice/d12/Root Combat Die"
+}

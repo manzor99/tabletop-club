@@ -1,0 +1,8 @@
+newmtl Bronze_Cube_1_Mat
+Ns 64.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.55 0.55 0.55
+d 1.0
+illum 2
+map_Kd Cube - Bronze 1.jpg

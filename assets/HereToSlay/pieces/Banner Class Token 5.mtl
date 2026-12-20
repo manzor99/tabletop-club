@@ -1,0 +1,25 @@
+newmtl Banner_Class_Token_5_Top
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2
+map_Kd bq_token_5.jpg
+
+newmtl Banner_Class_Token_5_Bot
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2
+map_Kd bq_token_5.jpg
+
+newmtl Banner_Class_Token_5_Side
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.2000 0.2200 0.2800
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2

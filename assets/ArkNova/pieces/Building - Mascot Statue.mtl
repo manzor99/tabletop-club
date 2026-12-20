@@ -1,0 +1,16 @@
+newmtl Building___Mascot_Statue_Face
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Building - Mascot Statue.png
+
+newmtl Building___Mascot_Statue_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.9000 0.9000 0.9000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

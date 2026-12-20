@@ -1,0 +1,24 @@
+newmtl Zone___Banner_Quest_Top
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2
+map_Kd zone_bq.jpg
+
+newmtl Zone___Banner_Quest_Bot
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.1800 0.3600 0.5000
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2
+
+newmtl Zone___Banner_Quest_Side
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.1800 0.3600 0.5000
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2

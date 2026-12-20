@@ -1,0 +1,1272 @@
+{
+  "maps": {
+    "tharsis": {
+      "id": "tharsis",
+      "name": "Tharsis (Base)",
+      "entry_path": "TerraformingMars/boards/Tharsis Board",
+      "w": 54.0,
+      "d": 45.7734,
+      "h": 0.36,
+      "tr20": [
+        0.022,
+        0.215
+      ],
+      "tr14": [
+        0.022,
+        0.44
+      ],
+      "gen1": [
+        0.022,
+        0.924
+      ],
+      "o2_0": [
+        0.273,
+        0.217
+      ],
+      "temp_m30": [
+        0.89,
+        0.752
+      ],
+      "ocean9": [
+        0.796,
+        0.13
+      ],
+      "terraformer26": [
+        0.095,
+        0.92
+      ]
+    },
+    "hellas": {
+      "id": "hellas",
+      "name": "Hellas",
+      "entry_path": "TerraformingMars/boards/Hellas Board",
+      "w": 54.0,
+      "d": 46.6963,
+      "h": 0.36,
+      "tr20": [
+        0.031,
+        0.219
+      ],
+      "tr14": [
+        0.031,
+        0.444
+      ],
+      "gen1": [
+        0.031,
+        0.922
+      ],
+      "o2_0": [
+        0.274,
+        0.224
+      ],
+      "temp_m30": [
+        0.892,
+        0.752
+      ],
+      "ocean9": [
+        0.795,
+        0.129
+      ],
+      "terraformer26": null
+    },
+    "elysium": {
+      "id": "elysium",
+      "name": "Elysium",
+      "entry_path": "TerraformingMars/boards/Elysium Board",
+      "w": 54.0,
+      "d": 45.7207,
+      "h": 0.36,
+      "tr20": [
+        0.026,
+        0.215
+      ],
+      "tr14": [
+        0.026,
+        0.444
+      ],
+      "gen1": [
+        0.026,
+        0.922
+      ],
+      "o2_0": [
+        0.276,
+        0.225
+      ],
+      "temp_m30": [
+        0.134,
+        0.755
+      ],
+      "ocean9": [
+        0.227,
+        0.123
+      ],
+      "terraformer26": null
+    }
+  },
+  "player_board": {
+    "entry_path": "TerraformingMars/boards/Player Board",
+    "w": 24.0,
+    "d": 17.4062,
+    "h": 0.28,
+    "prod_0": [
+      [
+        0.146,
+        0.412
+      ],
+      [
+        0.476,
+        0.412
+      ],
+      [
+        0.768,
+        0.412
+      ],
+      [
+        0.155,
+        0.822
+      ],
+      [
+        0.474,
+        0.822
+      ],
+      [
+        0.768,
+        0.822
+      ]
+    ],
+    "prod_1": [
+      [
+        0.184,
+        0.412
+      ],
+      [
+        0.516,
+        0.412
+      ],
+      [
+        0.808,
+        0.412
+      ],
+      [
+        0.194,
+        0.822
+      ],
+      [
+        0.515,
+        0.822
+      ],
+      [
+        0.808,
+        0.822
+      ]
+    ]
+  },
+  "cube_h": 0.5,
+  "colony_cube_h": 0.52,
+  "marker_heights": {
+    "temp": 0.64,
+    "o2": 0.62,
+    "gen": 0.68,
+    "venus": 0.62,
+    "dominant": 0.76
+  },
+  "delegate_h": 1.36,
+  "fleet_h": 0.64,
+  "selector_plaque": {
+    "entry_path": "TerraformingMars/boards/Selector - Setup and Expansions",
+    "x": -96.0,
+    "z": -5.0,
+    "h": 0.24
+  },
+  "players": [
+    {
+      "color": "Red",
+      "bx": -52.0,
+      "bz": 50.0,
+      "yaw": 0.0,
+      "cbx": -67.5,
+      "cbz": 50.0,
+      "dbx": -67.5,
+      "dbz": 44.5
+    },
+    {
+      "color": "Blue",
+      "bx": 0.0,
+      "bz": 50.0,
+      "yaw": 0.0,
+      "cbx": -15.5,
+      "cbz": 50.0,
+      "dbx": -15.5,
+      "dbz": 44.5
+    },
+    {
+      "color": "Green",
+      "bx": 52.0,
+      "bz": 50.0,
+      "yaw": 0.0,
+      "cbx": 67.5,
+      "cbz": 50.0,
+      "dbx": 67.5,
+      "dbz": 44.5
+    },
+    {
+      "color": "Yellow",
+      "bx": -34.0,
+      "bz": -50.0,
+      "yaw": 180.0,
+      "cbx": -49.5,
+      "cbz": -50.0,
+      "dbx": -49.5,
+      "dbz": -44.5
+    },
+    {
+      "color": "Black",
+      "bx": 34.0,
+      "bz": -50.0,
+      "yaw": 180.0,
+      "cbx": 49.5,
+      "cbz": -50.0,
+      "dbx": 49.5,
+      "dbz": -44.5
+    }
+  ],
+  "player_count_seats": {
+    "1": [
+      1
+    ],
+    "2": [
+      0,
+      2
+    ],
+    "3": [
+      0,
+      1,
+      2
+    ],
+    "4": [
+      0,
+      1,
+      3,
+      4
+    ],
+    "5": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "venus": {
+    "entry_path": "TerraformingMars/boards/Venus Board",
+    "x": -63.0,
+    "z": -25.0,
+    "w": 22.4,
+    "d": 16.2021,
+    "h": 0.3,
+    "zero_uv": [
+      0.088,
+      0.178
+    ],
+    "hoverlord_pos": [
+      -3.2,
+      25.4
+    ],
+    "venuphile_pos": [
+      3.4,
+      25.4
+    ]
+  },
+  "turmoil": {
+    "entry_path": "TerraformingMars/boards/Turmoil Board",
+    "x": -63.0,
+    "z": -5.0,
+    "w": 24.0,
+    "d": 17.4375,
+    "h": 0.3,
+    "policy_uv": [
+      0.5,
+      0.165
+    ],
+    "chair_uv": [
+      0.5,
+      0.352
+    ],
+    "lobby_uvs": [
+      [
+        0.089,
+        0.222
+      ],
+      [
+        0.148,
+        0.222
+      ],
+      [
+        0.207,
+        0.222
+      ],
+      [
+        0.266,
+        0.222
+      ],
+      [
+        0.325,
+        0.222
+      ]
+    ],
+    "parties": {
+      "MarsFirst": {
+        "leader": [
+          0.32,
+          0.39
+        ],
+        "seat2": [
+          0.26,
+          0.415
+        ],
+        "dom": [
+          0.18,
+          0.43
+        ]
+      },
+      "Scientists": {
+        "leader": [
+          0.365,
+          0.52
+        ],
+        "seat2": [
+          0.305,
+          0.565
+        ],
+        "dom": [
+          0.245,
+          0.625
+        ]
+      },
+      "Unity": {
+        "leader": [
+          0.448,
+          0.58
+        ],
+        "seat2": [
+          0.435,
+          0.66
+        ],
+        "dom": [
+          0.415,
+          0.745
+        ]
+      },
+      "Greens": {
+        "leader": [
+          0.543,
+          0.58
+        ],
+        "seat2": [
+          0.555,
+          0.66
+        ],
+        "dom": [
+          0.575,
+          0.745
+        ]
+      },
+      "Reds": {
+        "leader": [
+          0.628,
+          0.52
+        ],
+        "seat2": [
+          0.68,
+          0.575
+        ],
+        "dom": [
+          0.735,
+          0.64
+        ]
+      },
+      "Kelvinists": {
+        "leader": [
+          0.675,
+          0.39
+        ],
+        "seat2": [
+          0.735,
+          0.42
+        ],
+        "dom": [
+          0.805,
+          0.44
+        ]
+      }
+    },
+    "policy_stack_x": -82.5,
+    "policy_stack_zs": [
+      -14.0,
+      -9.5,
+      -5.0,
+      -0.5,
+      4.0
+    ],
+    "neutral_bowl_pos": [
+      -77.5,
+      -18.5
+    ],
+    "ge_board": {
+      "entry_path": "TerraformingMars/boards/Global Event Board",
+      "x": -63.0,
+      "z": 15.0,
+      "w": 24.0,
+      "d": 17.375,
+      "h": 0.3,
+      "distant_uv": [
+        0.188,
+        0.67
+      ],
+      "coming_uv": [
+        0.502,
+        0.67
+      ],
+      "current_uv": [
+        0.816,
+        0.67
+      ]
+    }
+  },
+  "colonies": {
+    "fleets_board": {
+      "entry_path": "TerraformingMars/boards/Trade Fleets Board",
+      "x": 38.0,
+      "z": 12.0,
+      "w": 14.0,
+      "d": 9.8984,
+      "h": 0.26
+    },
+    "fleet_offsets": [
+      [
+        -4.8,
+        -2.5
+      ],
+      [
+        -2.6,
+        -2.5
+      ],
+      [
+        -4.8,
+        0.2
+      ],
+      [
+        -2.6,
+        0.2
+      ],
+      [
+        -3.7,
+        2.8
+      ]
+    ],
+    "grid_origin": [
+      64.0,
+      -14.0
+    ],
+    "grid_step": [
+      11.2,
+      6.8
+    ],
+    "grid_cols": 3,
+    "track_start_uv": [
+      0.292,
+      0.726
+    ],
+    "moon_wait_uv": [
+      0.72,
+      0.36
+    ],
+    "tiles": [
+      {
+        "name": "Callisto",
+        "entry_path": "TerraformingMars/boards/Colony - Callisto",
+        "w": 10.2,
+        "d": 5.8253,
+        "h": 0.24,
+        "wait_on_moon": false
+      },
+      {
+        "name": "Ceres",
+        "entry_path": "TerraformingMars/boards/Colony - Ceres",
+        "w": 10.2,
+        "d": 5.7233,
+        "h": 0.24,
+        "wait_on_moon": false
+      },
+      {
+        "name": "Europa",
+        "entry_path": "TerraformingMars/boards/Colony - Europa",
+        "w": 10.2,
+        "d": 5.814,
+        "h": 0.24,
+        "wait_on_moon": false
+      },
+      {
+        "name": "Ganymede",
+        "entry_path": "TerraformingMars/boards/Colony - Ganymede",
+        "w": 10.2,
+        "d": 5.7913,
+        "h": 0.24,
+        "wait_on_moon": false
+      },
+      {
+        "name": "Io",
+        "entry_path": "TerraformingMars/boards/Colony - Io",
+        "w": 10.2,
+        "d": 5.7913,
+        "h": 0.24,
+        "wait_on_moon": false
+      },
+      {
+        "name": "Luna",
+        "entry_path": "TerraformingMars/boards/Colony - Luna",
+        "w": 10.2,
+        "d": 5.8027,
+        "h": 0.24,
+        "wait_on_moon": false
+      },
+      {
+        "name": "Pluto",
+        "entry_path": "TerraformingMars/boards/Colony - Pluto",
+        "w": 10.2,
+        "d": 5.8253,
+        "h": 0.24,
+        "wait_on_moon": false
+      },
+      {
+        "name": "Triton",
+        "entry_path": "TerraformingMars/boards/Colony - Triton",
+        "w": 10.2,
+        "d": 5.7347,
+        "h": 0.24,
+        "wait_on_moon": false
+      },
+      {
+        "name": "Titan",
+        "entry_path": "TerraformingMars/boards/Colony - Titan",
+        "w": 10.2,
+        "d": 5.7913,
+        "h": 0.24,
+        "wait_on_moon": true
+      },
+      {
+        "name": "Enceladus",
+        "entry_path": "TerraformingMars/boards/Colony - Enceladus",
+        "w": 10.2,
+        "d": 5.7913,
+        "h": 0.24,
+        "wait_on_moon": true
+      },
+      {
+        "name": "Miranda",
+        "entry_path": "TerraformingMars/boards/Colony - Miranda",
+        "w": 10.2,
+        "d": 5.78,
+        "h": 0.24,
+        "wait_on_moon": true
+      }
+    ]
+  },
+  "deck_positions": {
+    "projects": [
+      35.0,
+      -18.0
+    ],
+    "corporations": [
+      36.0,
+      -8.0
+    ],
+    "preludes": [
+      45.5,
+      -8.0
+    ],
+    "beginner_corps": [
+      36.0,
+      -0.5
+    ]
+  },
+  "containers_h": {
+    "Supply - Bronze 1": 0.92,
+    "Supply - Silver 5": 0.92,
+    "Supply - Gold 10": 0.92,
+    "Supply - Ocean Tiles": 0.72,
+    "Supply - Greenery Tiles": 0.96,
+    "Supply - City Tiles": 0.96,
+    "Supply - Red Cubes": 0.88,
+    "Supply - Blue Cubes": 0.88,
+    "Supply - Green Cubes": 0.88,
+    "Supply - Yellow Cubes": 0.88,
+    "Supply - Black Cubes": 0.88,
+    "Supply - Neutral Delegates": 0.9,
+    "Supply - Red Delegates": 0.88,
+    "Supply - Blue Delegates": 0.88,
+    "Supply - Green Delegates": 0.88,
+    "Supply - Yellow Delegates": 0.88,
+    "Supply - Black Delegates": 0.88,
+    "Supply - Colony Cubes": 0.88
+  },
+  "decks": {
+    "base_projects": [
+      "TerraformingMars/cards/ProjBase - Lunar Beam",
+      "TerraformingMars/cards/ProjBase - Trees",
+      "TerraformingMars/cards/ProjBase - GHG Factories",
+      "TerraformingMars/cards/ProjBase - Adapted Lichen",
+      "TerraformingMars/cards/ProjBase - Natural Preserve",
+      "TerraformingMars/cards/ProjBase - Convoy from Europa",
+      "TerraformingMars/cards/ProjBase - Imported Nitrogen",
+      "TerraformingMars/cards/ProjBase - Advanced Ecosystems",
+      "TerraformingMars/cards/ProjBase - Breathing Filters",
+      "TerraformingMars/cards/ProjBase - Wave Power",
+      "TerraformingMars/cards/ProjBase - Mangrove",
+      "TerraformingMars/cards/ProjBase - Geothermal Power",
+      "TerraformingMars/cards/ProjBase - Asteroid",
+      "TerraformingMars/cards/ProjBase - Tundra Farming",
+      "TerraformingMars/cards/ProjBase - Fusion Power",
+      "TerraformingMars/cards/ProjBase - Insulation",
+      "TerraformingMars/cards/ProjBase - Nitrophilic Moss",
+      "TerraformingMars/cards/ProjBase - Micro Mills",
+      "TerraformingMars/cards/ProjBase - Windmills",
+      "TerraformingMars/cards/ProjBase - Power Plant",
+      "TerraformingMars/cards/ProjBase - Lava Flows",
+      "TerraformingMars/cards/ProjBase - Noctis Farming",
+      "TerraformingMars/cards/ProjBase - Urbanized Area",
+      "TerraformingMars/cards/ProjBase - Designed Microorganisms",
+      "TerraformingMars/cards/ProjBase - Large Convoy",
+      "TerraformingMars/cards/ProjBase - Zeppelins",
+      "TerraformingMars/cards/ProjBase - Asteroid Mining",
+      "TerraformingMars/cards/ProjBase - Mining Expedition",
+      "TerraformingMars/cards/ProjBase - Archaebacteria",
+      "TerraformingMars/cards/ProjBase - Deep Well Heating",
+      "TerraformingMars/cards/ProjBase - Import of Advanced GHG",
+      "TerraformingMars/cards/ProjBase - Open City",
+      "TerraformingMars/cards/ProjBase - Kelp Farming",
+      "TerraformingMars/cards/ProjBase - Carbonate Processing",
+      "TerraformingMars/cards/ProjBase - Deimos Down",
+      "TerraformingMars/cards/ProjBase - Flooding",
+      "TerraformingMars/cards/ProjBase - Peroxide Power",
+      "TerraformingMars/cards/ProjBase - Fueled Generators",
+      "TerraformingMars/cards/ProjBase - Power Grid",
+      "TerraformingMars/cards/ProjBase - Aerobraked Ammonia Asteroid",
+      "TerraformingMars/cards/ProjBase - Imported Hydrogen",
+      "TerraformingMars/cards/ProjBase - Comet",
+      "TerraformingMars/cards/ProjBase - Release of Inert Gases",
+      "TerraformingMars/cards/ProjBase - Algae",
+      "TerraformingMars/cards/ProjBase - Capital",
+      "TerraformingMars/cards/ProjBase - Ganymede Colony",
+      "TerraformingMars/cards/ProjBase - Lake Mariners",
+      "TerraformingMars/cards/ProjBase - Giant Space Mirror",
+      "TerraformingMars/cards/ProjBase - Bushes",
+      "TerraformingMars/cards/ProjBase - Lichen",
+      "TerraformingMars/cards/ProjBase - Grass",
+      "TerraformingMars/cards/ProjBase - Tectonic Stress Power",
+      "TerraformingMars/cards/ProjBase - Great Dam",
+      "TerraformingMars/cards/ProjBase - Magnetic Field Dome",
+      "TerraformingMars/cards/ProjBase - Research Outpost",
+      "TerraformingMars/cards/ProjBase - Towing a Comet",
+      "TerraformingMars/cards/ProjBase - Colonizer Training Camp",
+      "TerraformingMars/cards/ProjBase - Rad-Chem Factory",
+      "TerraformingMars/cards/ProjBase - Nuclear Power",
+      "TerraformingMars/cards/ProjBase - Giant Ice Asteroid",
+      "TerraformingMars/cards/ProjBase - Phobos Space Haven",
+      "TerraformingMars/cards/ProjBase - Nitrogen-Rich Asteroid",
+      "TerraformingMars/cards/ProjBase - Nuclear Zone",
+      "TerraformingMars/cards/ProjBase - Strip Mine",
+      "TerraformingMars/cards/ProjBase - Noctis City",
+      "TerraformingMars/cards/ProjBase - Plantation",
+      "TerraformingMars/cards/ProjBase - Methane from Titan",
+      "TerraformingMars/cards/ProjBase - Black Polar Dust",
+      "TerraformingMars/cards/ProjBase - Mining Rights",
+      "TerraformingMars/cards/ProjBase - Immigration Shuttles",
+      "TerraformingMars/cards/ProjBase - Food Factory",
+      "TerraformingMars/cards/ProjBase - Subterranean Reservoir",
+      "TerraformingMars/cards/ProjBase - Magnetic Field Generators",
+      "TerraformingMars/cards/ProjBase - Soil Factory",
+      "TerraformingMars/cards/ProjBase - Farming",
+      "TerraformingMars/cards/ProjBase - Artificial Lake",
+      "TerraformingMars/cards/ProjBase - Ice Asteroid",
+      "TerraformingMars/cards/ProjBase - Energy Saving",
+      "TerraformingMars/cards/ProjBase - Heather",
+      "TerraformingMars/cards/ProjBase - Beam from a Thorium Asteroid",
+      "TerraformingMars/cards/ProjBase - Worms",
+      "TerraformingMars/cards/ProjBase - Industrial Microbes",
+      "TerraformingMars/cards/ProjBase - Shuttles",
+      "TerraformingMars/cards/ProjBase - Artificial Photosynthesis",
+      "TerraformingMars/cards/ProjBase - Adaptation Technology",
+      "TerraformingMars/cards/ProjBase - Permafrost Extraction",
+      "TerraformingMars/cards/ProjBase - Special Design",
+      "TerraformingMars/cards/ProjBase - Solar Wind Power",
+      "TerraformingMars/cards/ProjBase - Protected Valley",
+      "TerraformingMars/cards/ProjBase - Soletta",
+      "TerraformingMars/cards/ProjBase - Moss",
+      "TerraformingMars/cards/ProjBase - Eos Chasma National Park",
+      "TerraformingMars/cards/ProjBase - Underground City",
+      "TerraformingMars/cards/ProjBase - Heat Trappers",
+      "TerraformingMars/cards/ProjBase - Cloud Seeding",
+      "TerraformingMars/cards/ProjBase - Insects",
+      "TerraformingMars/cards/ProjBase - Solar Power",
+      "TerraformingMars/cards/ProjBase - Big Asteroid",
+      "TerraformingMars/cards/ProjBase - Dust Seals",
+      "TerraformingMars/cards/ProjBase - Biomass Combustors",
+      "TerraformingMars/cards/ProjBase - Imported GHG",
+      "TerraformingMars/cards/ProjBase - Local Heat Trapping",
+      "TerraformingMars/cards/ProjBase - Greenhouses",
+      "TerraformingMars/cards/ProjBase - Ice Cap Melting",
+      "TerraformingMars/cards/ProjBase - Ants",
+      "TerraformingMars/cards/ProjBase - Predators",
+      "TerraformingMars/cards/ProjBase - Small Animals",
+      "TerraformingMars/cards/ProjBase - Livestock",
+      "TerraformingMars/cards/ProjBase - Birds",
+      "TerraformingMars/cards/ProjBase - Herbivores",
+      "TerraformingMars/cards/ProjBase - Ore Processor",
+      "TerraformingMars/cards/ProjBase - Water Splitting Plant",
+      "TerraformingMars/cards/ProjBase - Equatorial Magnetizer",
+      "TerraformingMars/cards/ProjBase - Regolith Eaters",
+      "TerraformingMars/cards/ProjBase - Search For Life",
+      "TerraformingMars/cards/ProjBase - Ironworks",
+      "TerraformingMars/cards/ProjBase - Steelworks",
+      "TerraformingMars/cards/ProjBase - Extreme-Cold Fungus",
+      "TerraformingMars/cards/ProjBase - Space Mirrors",
+      "TerraformingMars/cards/ProjBase - Underground Detonations",
+      "TerraformingMars/cards/ProjBase - Water Import from Europa",
+      "TerraformingMars/cards/ProjBase - Aquifer Pumping",
+      "TerraformingMars/cards/ProjBase - Symbiotic Fungus",
+      "TerraformingMars/cards/ProjBase - GHG Producing Bacteria",
+      "TerraformingMars/cards/ProjBase - Nitrite Reducing Bacteria",
+      "TerraformingMars/cards/ProjBase - Mohole Area",
+      "TerraformingMars/cards/ProjBase - Pets",
+      "TerraformingMars/cards/ProjBase - Domed Crater",
+      "TerraformingMars/cards/ProjBase - Decomposers",
+      "TerraformingMars/cards/ProjBase - Immigrant City",
+      "TerraformingMars/cards/ProjBase - Optimal Aerobraking",
+      "TerraformingMars/cards/ProjBase - Arctic Algae",
+      "TerraformingMars/cards/ProjBase - Ecological Zone",
+      "TerraformingMars/cards/ProjBase - Rover Construction",
+      "TerraformingMars/cards/ProjBase - Cupola City",
+      "TerraformingMars/cards/ProjBase - Fish",
+      "TerraformingMars/cards/ProjBase - Martian Rails"
+    ],
+    "corp_era_projects": [
+      "TerraformingMars/cards/ProjCorpEra - Advanced Alloys",
+      "TerraformingMars/cards/ProjCorpEra - Instersellar Colony Ship",
+      "TerraformingMars/cards/ProjCorpEra - Callisto Penal Mines",
+      "TerraformingMars/cards/ProjCorpEra - Acquired Company",
+      "TerraformingMars/cards/ProjCorpEra - Terraforming Ganymede",
+      "TerraformingMars/cards/ProjCorpEra - Corporate Stronghold",
+      "TerraformingMars/cards/ProjCorpEra - Medical Lab",
+      "TerraformingMars/cards/ProjCorpEra - Commercial District",
+      "TerraformingMars/cards/ProjCorpEra - Satellites",
+      "TerraformingMars/cards/ProjCorpEra - Media Archives",
+      "TerraformingMars/cards/ProjCorpEra - Robotic Workforce",
+      "TerraformingMars/cards/ProjCorpEra - Great Escarpment Consortium",
+      "TerraformingMars/cards/ProjCorpEra - Research",
+      "TerraformingMars/cards/ProjCorpEra - Rad-Suits",
+      "TerraformingMars/cards/ProjCorpEra - Earth Catapult",
+      "TerraformingMars/cards/ProjCorpEra - Anti-Gravity Technology",
+      "TerraformingMars/cards/ProjCorpEra - Mars University",
+      "TerraformingMars/cards/ProjCorpEra - Investment Loan",
+      "TerraformingMars/cards/ProjCorpEra - Asteroid Mining Consortium",
+      "TerraformingMars/cards/ProjCorpEra - Space Station",
+      "TerraformingMars/cards/ProjCorpEra - Tropical Resort",
+      "TerraformingMars/cards/ProjCorpEra - Toll Station",
+      "TerraformingMars/cards/ProjCorpEra - IO Mining Industries",
+      "TerraformingMars/cards/ProjCorpEra - Miranda Resort",
+      "TerraformingMars/cards/ProjCorpEra - Vesta Shipyard",
+      "TerraformingMars/cards/ProjCorpEra - Olympus Conference",
+      "TerraformingMars/cards/ProjCorpEra - Quantum Extractor",
+      "TerraformingMars/cards/ProjCorpEra - Gene Repair",
+      "TerraformingMars/cards/ProjCorpEra - Virus",
+      "TerraformingMars/cards/ProjCorpEra - Invention Contest",
+      "TerraformingMars/cards/ProjCorpEra - Titanium Mine",
+      "TerraformingMars/cards/ProjCorpEra - Lightning Harvest",
+      "TerraformingMars/cards/ProjCorpEra - Sponsors",
+      "TerraformingMars/cards/ProjCorpEra - Mineral Deposit",
+      "TerraformingMars/cards/ProjCorpEra - Energy Tapping",
+      "TerraformingMars/cards/ProjCorpEra - Bribed Committee",
+      "TerraformingMars/cards/ProjCorpEra - Land Claim",
+      "TerraformingMars/cards/ProjCorpEra - Viral Enhancers",
+      "TerraformingMars/cards/ProjCorpEra - Fuel Factory",
+      "TerraformingMars/cards/ProjCorpEra - Mass Converter",
+      "TerraformingMars/cards/ProjCorpEra - Protected Habitats",
+      "TerraformingMars/cards/ProjCorpEra - Hired Raiders",
+      "TerraformingMars/cards/ProjCorpEra - CEOs Favorite Project",
+      "TerraformingMars/cards/ProjCorpEra - Indentured Workers",
+      "TerraformingMars/cards/ProjCorpEra - Hackers",
+      "TerraformingMars/cards/ProjCorpEra - Technology Demonstration",
+      "TerraformingMars/cards/ProjCorpEra - Sabotage",
+      "TerraformingMars/cards/ProjCorpEra - Trans-Neptune Probe",
+      "TerraformingMars/cards/ProjCorpEra - Mining Area",
+      "TerraformingMars/cards/ProjCorpEra - Standard Technology",
+      "TerraformingMars/cards/ProjCorpEra - Mine",
+      "TerraformingMars/cards/ProjCorpEra - Lagrange Observatory",
+      "TerraformingMars/cards/ProjCorpEra - Business Contacts",
+      "TerraformingMars/cards/ProjCorpEra - Power Supply Consortium",
+      "TerraformingMars/cards/ProjCorpEra - Building Industries",
+      "TerraformingMars/cards/ProjCorpEra - Cartel",
+      "TerraformingMars/cards/ProjCorpEra - Earth Office",
+      "TerraformingMars/cards/ProjCorpEra - Media Group",
+      "TerraformingMars/cards/ProjCorpEra - Snow Algae",
+      "TerraformingMars/cards/ProjCorpEra - Small Asteroid",
+      "TerraformingMars/cards/ProjCorpEra - Electro Catapult",
+      "TerraformingMars/cards/ProjCorpEra - Industrial Center",
+      "TerraformingMars/cards/ProjCorpEra - Caretaker Contract",
+      "TerraformingMars/cards/ProjCorpEra - Self-Replicating Robots",
+      "TerraformingMars/cards/ProjCorpEra - Physics Complex",
+      "TerraformingMars/cards/ProjCorpEra - Penguins",
+      "TerraformingMars/cards/ProjCorpEra - Tardigrades",
+      "TerraformingMars/cards/ProjCorpEra - Security Fleet",
+      "TerraformingMars/cards/ProjCorpEra - AI Central",
+      "TerraformingMars/cards/ProjCorpEra - Restricted Area",
+      "TerraformingMars/cards/ProjCorpEra - Development Center",
+      "TerraformingMars/cards/ProjCorpEra - Inventors Guild",
+      "TerraformingMars/cards/ProjCorpEra - Business Network",
+      "TerraformingMars/cards/ProjCorpEra - Power Infrastructure",
+      "TerraformingMars/cards/ProjCorpEra - Space Elevator"
+    ],
+    "base_corps": [
+      "TerraformingMars/cards/CorpBase - Credicor",
+      "TerraformingMars/cards/CorpBase - Inventrix",
+      "TerraformingMars/cards/CorpBase - Helion",
+      "TerraformingMars/cards/CorpBase - Thorgate",
+      "TerraformingMars/cards/CorpBase - Phoblog",
+      "TerraformingMars/cards/CorpBase - Interplanetary Cinematics",
+      "TerraformingMars/cards/CorpBase - Ecoline",
+      "TerraformingMars/cards/CorpBase - Mining Guild",
+      "TerraformingMars/cards/CorpBase - UNMI",
+      "TerraformingMars/cards/CorpBase - Tharsis Republic"
+    ],
+    "corp_era_corps": [
+      "TerraformingMars/cards/CorpEra - Teractor",
+      "TerraformingMars/cards/CorpEra - Saturn Systems"
+    ],
+    "beginner_corps": [
+      "TerraformingMars/cards/CorpBeg - Beginner Corporation",
+      "TerraformingMars/cards/CorpBeg - Beginner Corporation 2",
+      "TerraformingMars/cards/CorpBeg - Beginner Corporation 3",
+      "TerraformingMars/cards/CorpBeg - Beginner Corporation 4",
+      "TerraformingMars/cards/CorpBeg - Beginner Corporation 5"
+    ],
+    "prelude_preludes": [
+      "TerraformingMars/cards/PrelBase - Research Network",
+      "TerraformingMars/cards/PrelBase - Nitrogen Shipment",
+      "TerraformingMars/cards/PrelBase - Supplier",
+      "TerraformingMars/cards/PrelBase - Metals Company",
+      "TerraformingMars/cards/PrelBase - Orbital Construction Yard",
+      "TerraformingMars/cards/PrelBase - IO Research Outpost",
+      "TerraformingMars/cards/PrelBase - Experimental Forest",
+      "TerraformingMars/cards/PrelBase - Ecology Experts",
+      "TerraformingMars/cards/PrelBase - Early Settlement",
+      "TerraformingMars/cards/PrelBase - Loan",
+      "TerraformingMars/cards/PrelBase - Mohole",
+      "TerraformingMars/cards/PrelBase - Biosphere Support",
+      "TerraformingMars/cards/PrelBase - Self-Sufficient Settlement",
+      "TerraformingMars/cards/PrelBase - Martian Industries",
+      "TerraformingMars/cards/PrelBase - Smelting Plant",
+      "TerraformingMars/cards/PrelBase - Polar Industries",
+      "TerraformingMars/cards/PrelBase - UNMI Contractor",
+      "TerraformingMars/cards/PrelBase - Mining Operations",
+      "TerraformingMars/cards/PrelBase - Donation",
+      "TerraformingMars/cards/PrelBase - Power Generation",
+      "TerraformingMars/cards/PrelBase - Aquifer Turbines",
+      "TerraformingMars/cards/PrelBase - Great Aquifier",
+      "TerraformingMars/cards/PrelBase - Dome Farming",
+      "TerraformingMars/cards/PrelBase - Allied Bank",
+      "TerraformingMars/cards/PrelBase - Huge Asteroid",
+      "TerraformingMars/cards/PrelBase - Biolab",
+      "TerraformingMars/cards/PrelBase - Metal-Rich Asteroid",
+      "TerraformingMars/cards/PrelBase - Society Support",
+      "TerraformingMars/cards/PrelBase - Acquired Space Agency",
+      "TerraformingMars/cards/PrelBase - Galilean Mining",
+      "TerraformingMars/cards/PrelBase - Biofuels",
+      "TerraformingMars/cards/PrelBase - Supply Drop",
+      "TerraformingMars/cards/PrelBase - Business Empire",
+      "TerraformingMars/cards/PrelBase - Mohole Excavation",
+      "TerraformingMars/cards/PrelBase - Excentric Sponsor"
+    ],
+    "prelude_projects": [
+      "TerraformingMars/cards/ProjPrel - Lava Tube Settlement",
+      "TerraformingMars/cards/ProjPrel - SF Memorial",
+      "TerraformingMars/cards/ProjPrel - Martian Survey",
+      "TerraformingMars/cards/ProjPrel - Space Hotels",
+      "TerraformingMars/cards/ProjPrel - House Printing",
+      "TerraformingMars/cards/ProjPrel - Research Coordination",
+      "TerraformingMars/cards/ProjPrel - Psychrophiles"
+    ],
+    "prelude_corps": [
+      "TerraformingMars/cards/CorpPrel - Valley Trust",
+      "TerraformingMars/cards/CorpPrel - Cheung Shing Mars",
+      "TerraformingMars/cards/CorpPrel - Robinson Industries",
+      "TerraformingMars/cards/CorpPrel - Point Luna",
+      "TerraformingMars/cards/CorpPrel - Vitor"
+    ],
+    "venus_projects": [
+      "TerraformingMars/cards/ProjVenus - IO Sulphur Research",
+      "TerraformingMars/cards/ProjVenus - GHG Import From Venus",
+      "TerraformingMars/cards/ProjVenus - Orbital Reflectors",
+      "TerraformingMars/cards/ProjVenus - Sponsored Academies",
+      "TerraformingMars/cards/ProjVenus - Terraforming Contract",
+      "TerraformingMars/cards/ProjVenus - Aerosport Tournament",
+      "TerraformingMars/cards/ProjVenus - Dawn City",
+      "TerraformingMars/cards/ProjVenus - Corroder Suits",
+      "TerraformingMars/cards/ProjVenus - Atalanta Planitia Lab",
+      "TerraformingMars/cards/ProjVenus - Air-Scrapping Expedition",
+      "TerraformingMars/cards/ProjVenus - Comet For Venus",
+      "TerraformingMars/cards/ProjVenus - Atmoscoop",
+      "TerraformingMars/cards/ProjVenus - Hydrogen To Venus",
+      "TerraformingMars/cards/ProjVenus - Gyropolis",
+      "TerraformingMars/cards/ProjVenus - Venus Soils",
+      "TerraformingMars/cards/ProjVenus - Water To Venus",
+      "TerraformingMars/cards/ProjVenus - Venus Waystation",
+      "TerraformingMars/cards/ProjVenus - Sulphur Exports",
+      "TerraformingMars/cards/ProjVenus - Neutralizer Factory",
+      "TerraformingMars/cards/ProjVenus - Luxury Foods",
+      "TerraformingMars/cards/ProjVenus - Ishtar Mining",
+      "TerraformingMars/cards/ProjVenus - Freyja Biodomes",
+      "TerraformingMars/cards/ProjVenus - Luna Metropolis",
+      "TerraformingMars/cards/ProjVenus - Omnicourt",
+      "TerraformingMars/cards/ProjVenus - Sister Planet Support",
+      "TerraformingMars/cards/ProjVenus - Giant Solar Shade",
+      "TerraformingMars/cards/ProjVenus - Venusian Plants",
+      "TerraformingMars/cards/ProjVenus - Spin-Inducing Asteroid",
+      "TerraformingMars/cards/ProjVenus - Solarnet",
+      "TerraformingMars/cards/ProjVenus - Venus Governor",
+      "TerraformingMars/cards/ProjVenus - Mining Quota",
+      "TerraformingMars/cards/ProjVenus - Venusian Animals",
+      "TerraformingMars/cards/ProjVenus - Venus Magnetizer",
+      "TerraformingMars/cards/ProjVenus - Rotator Impacts",
+      "TerraformingMars/cards/ProjVenus - Maxwell Base",
+      "TerraformingMars/cards/ProjVenus - Extremophiles",
+      "TerraformingMars/cards/ProjVenus - Deuterium Export",
+      "TerraformingMars/cards/ProjVenus - Sulphur-Eating Bacteria",
+      "TerraformingMars/cards/ProjVenus - Jet Stream Microscrappers",
+      "TerraformingMars/cards/ProjVenus - Thermophiles",
+      "TerraformingMars/cards/ProjVenus - Forced Precipitation",
+      "TerraformingMars/cards/ProjVenus - Extractor Balloons",
+      "TerraformingMars/cards/ProjVenus - Dirigibles",
+      "TerraformingMars/cards/ProjVenus - Stratopolis",
+      "TerraformingMars/cards/ProjVenus - Stratospheric Birds",
+      "TerraformingMars/cards/ProjVenus - Venusian Insects",
+      "TerraformingMars/cards/ProjVenus - Floating Habs",
+      "TerraformingMars/cards/ProjVenus - Aerial Mappers",
+      "TerraformingMars/cards/ProjVenus - Local Shading"
+    ],
+    "venus_corps": [
+      "TerraformingMars/cards/CorpVenus - Morning Star Inc.",
+      "TerraformingMars/cards/CorpVenus - Aphrodite",
+      "TerraformingMars/cards/CorpVenus - Manutech",
+      "TerraformingMars/cards/CorpVenus - Viron",
+      "TerraformingMars/cards/CorpVenus - Celestic"
+    ],
+    "colonies_projects": [
+      "TerraformingMars/cards/ProjCol - Minority Refuge",
+      "TerraformingMars/cards/ProjCol - Productive Outpost",
+      "TerraformingMars/cards/ProjCol - Ice Moon Colony",
+      "TerraformingMars/cards/ProjCol - Impactor Swarm",
+      "TerraformingMars/cards/ProjCol - Interplanetary Colony Ship",
+      "TerraformingMars/cards/ProjCol - Lunar Exports",
+      "TerraformingMars/cards/ProjCol - Luna Governor",
+      "TerraformingMars/cards/ProjCol - Lunar Mining",
+      "TerraformingMars/cards/ProjCol - Market Manipulation",
+      "TerraformingMars/cards/ProjCol - Mining Colony",
+      "TerraformingMars/cards/ProjCol - Molecular Printing",
+      "TerraformingMars/cards/ProjCol - Pioneer Settlement",
+      "TerraformingMars/cards/ProjCol - Nitrogen From Titan",
+      "TerraformingMars/cards/ProjCol - Quantum Communications",
+      "TerraformingMars/cards/ProjCol - Research Colony",
+      "TerraformingMars/cards/ProjCol - Rim Freighters",
+      "TerraformingMars/cards/ProjCol - Solar Probe",
+      "TerraformingMars/cards/ProjCol - Sky Docks",
+      "TerraformingMars/cards/ProjCol - Solar Reflectors",
+      "TerraformingMars/cards/ProjCol - Space Port",
+      "TerraformingMars/cards/ProjCol - Spin-Off Department",
+      "TerraformingMars/cards/ProjCol - Space Port Colony",
+      "TerraformingMars/cards/ProjCol - Trade Envoys",
+      "TerraformingMars/cards/ProjCol - Trading Colony",
+      "TerraformingMars/cards/ProjCol - Urban Decomposers",
+      "TerraformingMars/cards/ProjCol - Warp Drive",
+      "TerraformingMars/cards/ProjCol - Airliners",
+      "TerraformingMars/cards/ProjCol - Air Raid",
+      "TerraformingMars/cards/ProjCol - Community Services",
+      "TerraformingMars/cards/ProjCol - Corona Extractor",
+      "TerraformingMars/cards/ProjCol - Conscription",
+      "TerraformingMars/cards/ProjCol - Cyro-Sleep",
+      "TerraformingMars/cards/ProjCol - Earth Elevator",
+      "TerraformingMars/cards/ProjCol - Ecology Research",
+      "TerraformingMars/cards/ProjCol - Floater Prototypes",
+      "TerraformingMars/cards/ProjCol - Galilean Waystation",
+      "TerraformingMars/cards/ProjCol - Floater Leasing",
+      "TerraformingMars/cards/ProjCol - Heavy Taxation",
+      "TerraformingMars/cards/ProjCol - Floater Technology",
+      "TerraformingMars/cards/ProjCol - Atmo Collectors",
+      "TerraformingMars/cards/ProjCol - Jupiter Floating Station",
+      "TerraformingMars/cards/ProjCol - Titan Shuttles",
+      "TerraformingMars/cards/ProjCol - Titan Floating Launch-Pad",
+      "TerraformingMars/cards/ProjCol - Titan Air-Scrapping",
+      "TerraformingMars/cards/ProjCol - Sub-Zero Fish",
+      "TerraformingMars/cards/ProjCol - Refugee Camps",
+      "TerraformingMars/cards/ProjCol - Jovian Lanterns",
+      "TerraformingMars/cards/ProjCol - Martian Zoo",
+      "TerraformingMars/cards/ProjCol - Red Spot Observatory"
+    ],
+    "colonies_corps": [
+      "TerraformingMars/cards/CorpCol - Stormcraft",
+      "TerraformingMars/cards/CorpCol - Arklight",
+      "TerraformingMars/cards/CorpCol - Poseidon",
+      "TerraformingMars/cards/CorpCol - Polyphemos",
+      "TerraformingMars/cards/CorpCol - Aridor"
+    ],
+    "turmoil_projects": [
+      "TerraformingMars/cards/ProjTurm - Law Suit",
+      "TerraformingMars/cards/ProjTurm - Diaspora Movement",
+      "TerraformingMars/cards/ProjTurm - High Tech Lab",
+      "TerraformingMars/cards/ProjTurm - PR Office",
+      "TerraformingMars/cards/ProjTurm - Vote Of No Confidence",
+      "TerraformingMars/cards/ProjTurm - Mercurian Alloys",
+      "TerraformingMars/cards/ProjTurm - Project Inspection",
+      "TerraformingMars/cards/ProjTurm - Interplanetary Trade",
+      "TerraformingMars/cards/ProjTurm - Red Tourism Wave",
+      "TerraformingMars/cards/ProjTurm - Energy Market",
+      "TerraformingMars/cards/ProjTurm - Wildlife Dome",
+      "TerraformingMars/cards/ProjTurm - Banned Delegate",
+      "TerraformingMars/cards/ProjTurm - GMO Contract",
+      "TerraformingMars/cards/ProjTurm - Political Alliance",
+      "TerraformingMars/cards/ProjTurm - Event Analysts",
+      "TerraformingMars/cards/ProjTurm - Stanford Torus",
+      "TerraformingMars/cards/ProjTurm - Martian Media Center",
+      "TerraformingMars/cards/ProjTurm - Cultural Metropolis",
+      "TerraformingMars/cards/ProjTurm - Orbital Cleanup",
+      "TerraformingMars/cards/ProjTurm - Aerial Lenses",
+      "TerraformingMars/cards/ProjTurm - Saturn Surfing",
+      "TerraformingMars/cards/ProjTurm - Rego Plastics",
+      "TerraformingMars/cards/ProjTurm - Parliament Hall",
+      "TerraformingMars/cards/ProjTurm - Sponsored Mohole",
+      "TerraformingMars/cards/ProjTurm - Dusk Laser Mining",
+      "TerraformingMars/cards/ProjTurm - Recruitment",
+      "TerraformingMars/cards/ProjTurm - Supported Research",
+      "TerraformingMars/cards/ProjTurm - Public Celebrations"
+    ],
+    "turmoil_corps": [
+      "TerraformingMars/cards/CorpTurm - Lakefront Resorts",
+      "TerraformingMars/cards/CorpTurm - Pristar",
+      "TerraformingMars/cards/CorpTurm - Septem Tribus",
+      "TerraformingMars/cards/CorpTurm - Utopia Invest",
+      "TerraformingMars/cards/CorpTurm - Factorum",
+      "TerraformingMars/cards/CorpTurm - Philares",
+      "TerraformingMars/cards/CorpTurm - Mons Insurance",
+      "TerraformingMars/cards/CorpTurm - Terralabs"
+    ],
+    "turmoil_events": [
+      "TerraformingMars/cards/EventTurm - Democratic Reform",
+      "TerraformingMars/cards/EventTurm - Independence Movement",
+      "TerraformingMars/cards/EventTurm - Solarnet",
+      "TerraformingMars/cards/EventTurm - Patera Boring",
+      "TerraformingMars/cards/EventTurm - AI Research",
+      "TerraformingMars/cards/EventTurm - World Government Directives",
+      "TerraformingMars/cards/EventTurm - Scientific Consensus",
+      "TerraformingMars/cards/EventTurm - Local Terraforming Support",
+      "TerraformingMars/cards/EventTurm - Viral Modifications Approved",
+      "TerraformingMars/cards/EventTurm - Science Summit",
+      "TerraformingMars/cards/EventTurm - Heat First Policy",
+      "TerraformingMars/cards/EventTurm - Separatist Movement",
+      "TerraformingMars/cards/EventTurm - Bioengineering Boom",
+      "TerraformingMars/cards/EventTurm - Increased Interplanetary Trade",
+      "TerraformingMars/cards/EventTurm - Red Resistance",
+      "TerraformingMars/cards/EventTurm - Minimal Impact Policy",
+      "TerraformingMars/cards/EventTurm - Thaw Mining",
+      "TerraformingMars/cards/EventTurm - Mohole Lake",
+      "TerraformingMars/cards/EventTurm - Corporate Alliance",
+      "TerraformingMars/cards/EventTurm - Charismatic WG President",
+      "TerraformingMars/cards/EventTurm - Free Academia Treaty",
+      "TerraformingMars/cards/EventTurm - Moral Movement",
+      "TerraformingMars/cards/EventTurm - Mining Restrictions",
+      "TerraformingMars/cards/EventTurm - Rising Alloy Demand",
+      "TerraformingMars/cards/EventTurm - Terraforming Lobbying",
+      "TerraformingMars/cards/EventTurm - Antarctica Melts",
+      "TerraformingMars/cards/EventTurm - Scientific Progress",
+      "TerraformingMars/cards/EventTurm - Experimental Lifeforms",
+      "TerraformingMars/cards/EventTurm - Explore First Directive",
+      "TerraformingMars/cards/EventTurm - Second Energy Crisis",
+      "TerraformingMars/cards/EventTurm - Self-Sufficiency Program"
+    ],
+    "venus_col_events": [
+      "TerraformingMars/cards/EventVenCol - Immigration To Venus",
+      "TerraformingMars/cards/EventVenCol - Titan-Venus Alliance"
+    ],
+    "col_events": [
+      "TerraformingMars/cards/EventCol - Jovian Colony Boom",
+      "TerraformingMars/cards/EventCol - Diaspora"
+    ],
+    "prel2_preludes": [
+      "TerraformingMars/cards/PrelP2 - Anti-Desertification Techniques",
+      "TerraformingMars/cards/PrelP2 - Applied Science",
+      "TerraformingMars/cards/PrelP2 - Board of Directors",
+      "TerraformingMars/cards/PrelP2 - Established Methods",
+      "TerraformingMars/cards/PrelP2 - Floating Trade Hub",
+      "TerraformingMars/cards/PrelP2 - Focused Organization",
+      "TerraformingMars/cards/PrelP2 - Industrial Complex",
+      "TerraformingMars/cards/PrelP2 - Main Belt Asteroids",
+      "TerraformingMars/cards/PrelP2 - Nobel Prize",
+      "TerraformingMars/cards/PrelP2 - Preservation Program",
+      "TerraformingMars/cards/PrelP2 - Project Eden",
+      "TerraformingMars/cards/PrelP2 - Recession",
+      "TerraformingMars/cards/PrelP2 - Soil Bacteria",
+      "TerraformingMars/cards/PrelP2 - Space Lanes",
+      "TerraformingMars/cards/PrelP2 - Suitable Infrastructure",
+      "TerraformingMars/cards/PrelP2 - Terraforming Deal",
+      "TerraformingMars/cards/PrelP2 - World Government Advisor"
+    ],
+    "prel2_exp_preludes": [
+      "TerraformingMars/cards/PrelP2Exp - Atmospheric Enhancers",
+      "TerraformingMars/cards/PrelP2Exp - Colony Trade Hub",
+      "TerraformingMars/cards/PrelP2Exp - Corridors of Power",
+      "TerraformingMars/cards/PrelP2Exp - Early Colonization",
+      "TerraformingMars/cards/PrelP2Exp - Giant Solar Collector",
+      "TerraformingMars/cards/PrelP2Exp - High Circles",
+      "TerraformingMars/cards/PrelP2Exp - Old Mining Colony",
+      "TerraformingMars/cards/PrelP2Exp - Planetary Alliance",
+      "TerraformingMars/cards/PrelP2Exp - Rise to Power",
+      "TerraformingMars/cards/PrelP2Exp - Strategic Base Planning",
+      "TerraformingMars/cards/PrelP2Exp - Venus Contract",
+      "TerraformingMars/cards/PrelP2Exp - Venus L1 Shade"
+    ],
+    "prel2_projects": [
+      "TerraformingMars/cards/ProjP2 - Aqueduct Systems",
+      "TerraformingMars/cards/ProjP2 - Astra Mechanica",
+      "TerraformingMars/cards/ProjP2 - Carbon Nanosystems",
+      "TerraformingMars/cards/ProjP2 - Cyberia Systems",
+      "TerraformingMars/cards/ProjP2 - Hermetic Order of Mars",
+      "TerraformingMars/cards/ProjP2 - Homeostasis Bureau",
+      "TerraformingMars/cards/ProjP2 - Kaguya Tech",
+      "TerraformingMars/cards/ProjP2 - Mars Nomads",
+      "TerraformingMars/cards/ProjP2 - Martian Lumber Corp",
+      "TerraformingMars/cards/ProjP2 - Neptunian Power Consultants",
+      "TerraformingMars/cards/ProjP2 - Red Ships",
+      "TerraformingMars/cards/ProjP2 - Solar Logistics",
+      "TerraformingMars/cards/ProjP2 - St. Joseph of Cupertino Mission",
+      "TerraformingMars/cards/ProjP2 - Teslaract"
+    ],
+    "prel2_exp_projects": [
+      "TerraformingMars/cards/ProjP2Exp - Ceres Tech Market",
+      "TerraformingMars/cards/ProjP2Exp - Cloud Tourism",
+      "TerraformingMars/cards/ProjP2Exp - Colonial Envoys",
+      "TerraformingMars/cards/ProjP2Exp - Colonial Representation",
+      "TerraformingMars/cards/ProjP2Exp - Envoys From Venus",
+      "TerraformingMars/cards/ProjP2Exp - Floating Refinery",
+      "TerraformingMars/cards/ProjP2Exp - Frontier Town",
+      "TerraformingMars/cards/ProjP2Exp - GHG Shipment",
+      "TerraformingMars/cards/ProjP2Exp - Ishtar Expedition",
+      "TerraformingMars/cards/ProjP2Exp - Jovian Envoys",
+      "TerraformingMars/cards/ProjP2Exp - L1 Trade Terminal",
+      "TerraformingMars/cards/ProjP2Exp - Microgravity Nutrition",
+      "TerraformingMars/cards/ProjP2Exp - Red Appeasement",
+      "TerraformingMars/cards/ProjP2Exp - Soil Studies",
+      "TerraformingMars/cards/ProjP2Exp - Special Permit",
+      "TerraformingMars/cards/ProjP2Exp - Sponsoring Nation",
+      "TerraformingMars/cards/ProjP2Exp - Stratospheric Expedition",
+      "TerraformingMars/cards/ProjP2Exp - Summit Logistics",
+      "TerraformingMars/cards/ProjP2Exp - Unexpected Application",
+      "TerraformingMars/cards/ProjP2Exp - Venus Allies",
+      "TerraformingMars/cards/ProjP2Exp - Venus Orbital Survey",
+      "TerraformingMars/cards/ProjP2Exp - Venus Shuttles",
+      "TerraformingMars/cards/ProjP2Exp - Venus Trade Hub",
+      "TerraformingMars/cards/ProjP2Exp - WG Project"
+    ],
+    "prel2_corps": [
+      "TerraformingMars/cards/CorpP2 - Ecotec",
+      "TerraformingMars/cards/CorpP2 - Kuiper Cooperative",
+      "TerraformingMars/cards/CorpP2 - Nirgal Enterprises",
+      "TerraformingMars/cards/CorpP2 - Palladin Shipping",
+      "TerraformingMars/cards/CorpP2 - Sagitta",
+      "TerraformingMars/cards/CorpP2 - Spire",
+      "TerraformingMars/cards/CorpP2 - Tycho Magnetics"
+    ],
+    "promo_projects": [
+      "TerraformingMars/cards/ProjPromo - Jovian Embassy",
+      "TerraformingMars/cards/ProjPromo - Imported Nutrients",
+      "TerraformingMars/cards/ProjPromo - Crash Site Cleanup",
+      "TerraformingMars/cards/ProjPromo - Topsoil Contract",
+      "TerraformingMars/cards/ProjPromo - Meat Industry",
+      "TerraformingMars/cards/ProjPromo - Meltworks",
+      "TerraformingMars/cards/ProjPromo - Potatoes",
+      "TerraformingMars/cards/ProjPromo - Field-Capped City",
+      "TerraformingMars/cards/ProjPromo - Diversity Support",
+      "TerraformingMars/cards/ProjPromo - Magnetic Shield",
+      "TerraformingMars/cards/ProjPromo - Sub-Crust Measurements",
+      "TerraformingMars/cards/ProjPromo - Directed Impactors",
+      "TerraformingMars/cards/ProjPromo - Asteroid Deflection System",
+      "TerraformingMars/cards/ProjPromo - Advertising",
+      "TerraformingMars/cards/ProjPromo - Asteroid Hollowing",
+      "TerraformingMars/cards/ProjPromo - Comet Aiming",
+      "TerraformingMars/cards/ProjPromo - Mohole Lake",
+      "TerraformingMars/cards/ProjPromo - Cutting Edge Technology",
+      "TerraformingMars/cards/ProjPromo - Supercapacitors",
+      "TerraformingMars/cards/ProjPromo - Directed Heat Usage",
+      "TerraformingMars/cards/ProjPromo - Robot Pollinators",
+      "TerraformingMars/cards/ProjPromo - 16 Psyche",
+      "TerraformingMars/cards/ProjPromo - Outdoor Sports",
+      "TerraformingMars/cards/ProjPromo - Harvest",
+      "TerraformingMars/cards/ProjPromo - Bactoviral Research",
+      "TerraformingMars/cards/ProjPromo - Bio Printing Facility",
+      "TerraformingMars/cards/ProjPromo - Asteroid Rights",
+      "TerraformingMars/cards/ProjPromo - City Parks",
+      "TerraformingMars/cards/ProjPromo - Icy Impactors",
+      "TerraformingMars/cards/ProjPromo - Soil Enrichment",
+      "TerraformingMars/cards/ProjPromo - Supermarkets"
+    ],
+    "promo_corps": [
+      "TerraformingMars/cards/CorpPromo - Pharmacy Union",
+      "TerraformingMars/cards/CorpPromo - Astrodrill",
+      "TerraformingMars/cards/CorpPromo - Recyclon",
+      "TerraformingMars/cards/CorpPromo - Splice Tactical Genomics",
+      "TerraformingMars/cards/CorpPromo - Arcadian Communities"
+    ],
+    "promo_preludes": [
+      "TerraformingMars/cards/PrelPromo - Head Start",
+      "TerraformingMars/cards/PrelPromo - Corporate Archives",
+      "TerraformingMars/cards/PrelPromo - New Partner",
+      "TerraformingMars/cards/PrelPromo - Merger",
+      "TerraformingMars/cards/PrelPromo - Double Down"
+    ]
+  },
+  "event_parties": {
+    "TerraformingMars/cards/EventTurm - Democratic Reform": "MarsFirst",
+    "TerraformingMars/cards/EventTurm - Independence Movement": "MarsFirst",
+    "TerraformingMars/cards/EventTurm - Solarnet": "Unity",
+    "TerraformingMars/cards/EventTurm - Patera Boring": "Scientists",
+    "TerraformingMars/cards/EventTurm - AI Research": "Scientists",
+    "TerraformingMars/cards/EventTurm - World Government Directives": "Unity",
+    "TerraformingMars/cards/EventTurm - Scientific Consensus": "Kelvinists",
+    "TerraformingMars/cards/EventTurm - Local Terraforming Support": "MarsFirst",
+    "TerraformingMars/cards/EventTurm - Viral Modifications Approved": "Greens",
+    "TerraformingMars/cards/EventTurm - Science Summit": "Scientists",
+    "TerraformingMars/cards/EventTurm - Heat First Policy": "Kelvinists",
+    "TerraformingMars/cards/EventTurm - Separatist Movement": "MarsFirst",
+    "TerraformingMars/cards/EventTurm - Bioengineering Boom": "Greens",
+    "TerraformingMars/cards/EventTurm - Increased Interplanetary Trade": "Unity",
+    "TerraformingMars/cards/EventTurm - Red Resistance": "Reds",
+    "TerraformingMars/cards/EventTurm - Minimal Impact Policy": "Reds",
+    "TerraformingMars/cards/EventTurm - Thaw Mining": "Kelvinists",
+    "TerraformingMars/cards/EventTurm - Mohole Lake": "Kelvinists",
+    "TerraformingMars/cards/EventTurm - Corporate Alliance": "Unity",
+    "TerraformingMars/cards/EventTurm - Charismatic WG President": "Unity",
+    "TerraformingMars/cards/EventTurm - Free Academia Treaty": "Scientists",
+    "TerraformingMars/cards/EventTurm - Moral Movement": "Reds",
+    "TerraformingMars/cards/EventTurm - Mining Restrictions": "Reds",
+    "TerraformingMars/cards/EventTurm - Rising Alloy Demand": "MarsFirst",
+    "TerraformingMars/cards/EventTurm - Terraforming Lobbying": "Kelvinists",
+    "TerraformingMars/cards/EventTurm - Antarctica Melts": "Kelvinists",
+    "TerraformingMars/cards/EventTurm - Scientific Progress": "Scientists",
+    "TerraformingMars/cards/EventTurm - Experimental Lifeforms": "Greens",
+    "TerraformingMars/cards/EventTurm - Explore First Directive": "Reds",
+    "TerraformingMars/cards/EventTurm - Second Energy Crisis": "Scientists",
+    "TerraformingMars/cards/EventTurm - Self-Sufficiency Program": "Greens",
+    "TerraformingMars/cards/EventVenCol - Immigration To Venus": "Kelvinists",
+    "TerraformingMars/cards/EventVenCol - Titan-Venus Alliance": "Unity",
+    "TerraformingMars/cards/EventCol - Jovian Colony Boom": "Scientists",
+    "TerraformingMars/cards/EventCol - Diaspora": "MarsFirst"
+  }
+}

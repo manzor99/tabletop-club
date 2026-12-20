@@ -1,0 +1,25 @@
+newmtl Worker_WC_Media_Top
+Ns 42.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.10 0.10 0.10
+d 1.0
+illum 2
+map_Kd 2831bcf2095c.png
+
+newmtl Worker_WC_Media_Bot
+Ns 42.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.10 0.10 0.10
+d 1.0
+illum 2
+map_Kd 2831bcf2095c.png
+
+newmtl Worker_WC_Media_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.6200 0.2400 0.6800
+Ks 0.12 0.12 0.12
+d 1.0
+illum 2

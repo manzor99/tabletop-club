@@ -1,0 +1,7 @@
+newmtl Yellow_Player_Cube_Mat
+Ns 56.0
+Ka 1 1 1
+Kd 0.9400 0.7800 0.1400
+Ks 0.24 0.24 0.24
+d 1.0
+illum 2

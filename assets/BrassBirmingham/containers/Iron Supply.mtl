@@ -1,0 +1,8 @@
+newmtl Iron_Cube_Mat
+Ns 48.0
+Ka 1.0 1.0 1.0
+Kd 0.9400 0.4200 0.1400
+Ks 0.12 0.12 0.12
+d 1.0
+illum 2
+map_Kd cube_grain.jpg

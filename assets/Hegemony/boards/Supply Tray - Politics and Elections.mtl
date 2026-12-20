@@ -1,0 +1,24 @@
+newmtl Supply_Tray___Politics_and_Elections_Top
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Supply Tray - Politics and Elections.jpg
+
+newmtl Supply_Tray___Politics_and_Elections_Bot
+Ns 24.0
+Ka 1 1 1
+Kd 0.1800 0.3800 0.5200
+Ks 0.05 0.05 0.05
+d 1.0
+illum 2
+
+newmtl Supply_Tray___Politics_and_Elections_Side
+Ns 28.0
+Ka 1 1 1
+Kd 0.1800 0.3800 0.5200
+Ks 0.06 0.06 0.06
+d 1.0
+illum 2

@@ -1,0 +1,25 @@
+newmtl Legitimacy_Token___Middle_Top
+Ns 42.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.10 0.10 0.10
+d 1.0
+illum 2
+map_Kd af1c9b9944a7.png
+
+newmtl Legitimacy_Token___Middle_Bot
+Ns 42.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.10 0.10 0.10
+d 1.0
+illum 2
+map_Kd af1c9b9944a7.png
+
+newmtl Legitimacy_Token___Middle_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.9400 0.7400 0.1000
+Ks 0.12 0.12 0.12
+d 1.0
+illum 2

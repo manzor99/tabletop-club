@@ -1,0 +1,7 @@
+newmtl Blue_Player_Cube_Mat
+Ns 56.0
+Ka 1 1 1
+Kd 0.1600 0.4600 0.9000
+Ks 0.24 0.24 0.24
+d 1.0
+illum 2

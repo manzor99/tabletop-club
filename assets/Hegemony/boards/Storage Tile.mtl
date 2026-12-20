@@ -1,0 +1,24 @@
+newmtl Storage_Tile_Top
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd 20dcbcb0a08f.png
+
+newmtl Storage_Tile_Bot
+Ns 24.0
+Ka 1 1 1
+Kd 0.2200 0.2600 0.3200
+Ks 0.05 0.05 0.05
+d 1.0
+illum 2
+
+newmtl Storage_Tile_Side
+Ns 28.0
+Ka 1 1 1
+Kd 0.2200 0.2600 0.3200
+Ks 0.06 0.06 0.06
+d 1.0
+illum 2

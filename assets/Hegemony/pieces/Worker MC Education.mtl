@@ -1,0 +1,25 @@
+newmtl Worker_MC_Education_Top
+Ns 42.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.10 0.10 0.10
+d 1.0
+illum 2
+map_Kd 92a7d030718f.png
+
+newmtl Worker_MC_Education_Bot
+Ns 42.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.10 0.10 0.10
+d 1.0
+illum 2
+map_Kd 92a7d030718f.png
+
+newmtl Worker_MC_Education_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.9400 0.6400 0.2000
+Ks 0.12 0.12 0.12
+d 1.0
+illum 2

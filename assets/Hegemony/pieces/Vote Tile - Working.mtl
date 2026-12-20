@@ -1,0 +1,25 @@
+newmtl Vote_Tile___Working_Top
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd cae87bc91d06.png
+
+newmtl Vote_Tile___Working_Bot
+Ns 36.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd 6c0040d9419c.png
+
+newmtl Vote_Tile___Working_Side
+Ns 28.0
+Ka 1 1 1
+Kd 0.8800 0.1800 0.1600
+Ks 0.06 0.06 0.06
+d 1.0
+illum 2

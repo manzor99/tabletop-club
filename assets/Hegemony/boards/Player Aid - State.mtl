@@ -1,0 +1,25 @@
+newmtl Player_Aid___State_Top
+Ns 36
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.08 0.08 0.08
+d 1
+illum 2
+map_Kd 455907d354b5.png
+
+newmtl Player_Aid___State_Bot
+Ns 36
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.08 0.08 0.08
+d 1
+illum 2
+map_Kd 5620759317d4.png
+
+newmtl Player_Aid___State_Side
+Ns 28
+Ka 1 1 1
+Kd 0.3800 0.4000 0.4400
+Ks 0.06 0.06 0.06
+d 1
+illum 2

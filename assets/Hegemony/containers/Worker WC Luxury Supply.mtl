@@ -1,0 +1,25 @@
+newmtl Worker_WC_Luxury_Supply_Top
+Ns 42.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.10 0.10 0.10
+d 1.0
+illum 2
+map_Kd a2b98fd0f680.png
+
+newmtl Worker_WC_Luxury_Supply_Bot
+Ns 42.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.10 0.10 0.10
+d 1.0
+illum 2
+map_Kd a2b98fd0f680.png
+
+newmtl Worker_WC_Luxury_Supply_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.1400 0.6200 0.8600
+Ks 0.12 0.12 0.12
+d 1.0
+illum 2

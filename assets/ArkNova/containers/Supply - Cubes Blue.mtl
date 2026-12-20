@@ -1,0 +1,16 @@
+newmtl Supply___Cubes_Blue_Rim
+Ns 36.0
+Ka 1 1 1
+Kd 0.1800 0.4000 0.7400
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Bowl - Wood.jpg
+
+newmtl Supply___Cubes_Blue_Inside
+Ns 36.0
+Ka 1 1 1
+Kd 0.1800 0.4000 0.7400
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

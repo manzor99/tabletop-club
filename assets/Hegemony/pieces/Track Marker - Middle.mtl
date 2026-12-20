@@ -1,0 +1,25 @@
+newmtl Track_Marker___Middle_Top
+Ns 48.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+d 1.0
+illum 2
+map_Kd 1ac27d4bc7df.png
+
+newmtl Track_Marker___Middle_Bot
+Ns 48.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+d 1.0
+illum 2
+map_Kd 1ac27d4bc7df.png
+
+newmtl Track_Marker___Middle_Side
+Ns 56.0
+Ka 1 1 1
+Kd 0.9400 0.7400 0.1000
+Ks 0.20 0.20 0.20
+d 1.0
+illum 2

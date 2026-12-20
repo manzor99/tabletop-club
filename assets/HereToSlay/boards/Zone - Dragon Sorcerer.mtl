@@ -1,0 +1,24 @@
+newmtl Zone___Dragon_Sorcerer_Top
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2
+map_Kd zone_ds.jpg
+
+newmtl Zone___Dragon_Sorcerer_Bot
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.5000 0.2400 0.1800
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2
+
+newmtl Zone___Dragon_Sorcerer_Side
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.5000 0.2400 0.1800
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2

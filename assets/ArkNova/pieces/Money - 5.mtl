@@ -1,0 +1,16 @@
+newmtl Money___5_Face
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Money - 5.jpg
+
+newmtl Money___5_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.4200 0.4600 0.5000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

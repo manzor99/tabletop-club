@@ -1,0 +1,25 @@
+newmtl Player_Aid___Game_Flow_Top
+Ns 36
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.08 0.08 0.08
+d 1
+illum 2
+map_Kd d0bdfdca7a3f.png
+
+newmtl Player_Aid___Game_Flow_Bot
+Ns 36
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.08 0.08 0.08
+d 1
+illum 2
+map_Kd d01aa5090227.png
+
+newmtl Player_Aid___Game_Flow_Side
+Ns 28
+Ka 1 1 1
+Kd 0.2400 0.2800 0.3400
+Ks 0.06 0.06 0.06
+d 1
+illum 2

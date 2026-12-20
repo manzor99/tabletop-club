@@ -1,0 +1,16 @@
+newmtl Supply___2x_Multiplier_Rim
+Ns 36.0
+Ka 1 1 1
+Kd 0.2000 0.3200 0.6400
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Bowl - Wood.jpg
+
+newmtl Supply___2x_Multiplier_Inside
+Ns 36.0
+Ka 1 1 1
+Kd 0.2000 0.3200 0.6400
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

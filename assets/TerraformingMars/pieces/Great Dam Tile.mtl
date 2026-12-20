@@ -1,0 +1,25 @@
+newmtl Great_Dam_Tile_Top
+Ns 20.0
+Ka 1 1 1
+Kd 1.0 1.0 1.0
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Hex - Great Dam.jpg
+
+newmtl Great_Dam_Tile_Bot
+Ns 20.0
+Ka 1 1 1
+Kd 1.0 1.0 1.0
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Hex - Special Back.jpg
+
+newmtl Great_Dam_Tile_Side
+Ns 20.0
+Ka 1 1 1
+Kd 0.2800 0.3400 0.4400
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

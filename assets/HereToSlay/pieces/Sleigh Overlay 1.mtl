@@ -1,0 +1,25 @@
+newmtl Sleigh_Overlay_1_Top
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2
+map_Kd sleigh_overlay_1.jpg
+
+newmtl Sleigh_Overlay_1_Bot
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2
+map_Kd sleigh_overlay_1.jpg
+
+newmtl Sleigh_Overlay_1_Side
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 0.5500 0.1600 0.2000
+Ks 0.02 0.02 0.02
+d 1.0
+illum 2

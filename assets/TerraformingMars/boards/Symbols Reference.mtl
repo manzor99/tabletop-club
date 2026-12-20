@@ -1,0 +1,25 @@
+newmtl Symbols_Reference_Top
+Ns 24.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Symbols Reference Front.jpg
+
+newmtl Symbols_Reference_Bot
+Ns 24.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Symbols Reference Back.jpg
+
+newmtl Symbols_Reference_Side
+Ns 24.0
+Ka 1 1 1
+Kd 0.2400 0.2400 0.2600
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

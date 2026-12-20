@@ -1,0 +1,16 @@
+newmtl Supply___Greenery_Tiles_Rim
+Ns 36.0
+Ka 1 1 1
+Kd 0.1800 0.4400 0.1800
+Ks 0.18 0.18 0.18
+d 1.0
+illum 2
+
+newmtl Supply___Greenery_Tiles_Floor
+Ns 24.0
+Ka 1 1 1
+Kd 1.0 1.0 1.0
+Ks 0.10 0.10 0.10
+d 1.0
+illum 2
+map_Kd Bowl - Greenery.jpg

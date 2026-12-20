@@ -1,0 +1,25 @@
+newmtl Tax_Multiplier_Marker_Top
+Ns 48.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+d 1.0
+illum 2
+map_Kd 80db1038ba68.png
+
+newmtl Tax_Multiplier_Marker_Bot
+Ns 48.0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+d 1.0
+illum 2
+map_Kd 80db1038ba68.png
+
+newmtl Tax_Multiplier_Marker_Side
+Ns 56.0
+Ka 1 1 1
+Kd 0.9200 0.6400 0.1400
+Ks 0.20 0.20 0.20
+d 1.0
+illum 2

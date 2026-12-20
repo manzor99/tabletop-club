@@ -1,0 +1,7 @@
+newmtl Green_Delegate_Mat
+Ns 48.0
+Ka 1 1 1
+Kd 0.1600 0.6800 0.2800
+Ks 0.25 0.25 0.25
+d 1.0
+illum 2

@@ -1,0 +1,16 @@
+newmtl Coin_15_Supply_Top
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.25 0.25 0.25
+d 1.0
+illum 2
+map_Kd Coin 15 (Gold).png
+
+newmtl Coin_15_Supply_Side
+Ns 80.0
+Ka 1.0 1.0 1.0
+Kd 0.7800 0.6200 0.2200
+Ks 0.35 0.35 0.35
+d 1.0
+illum 2

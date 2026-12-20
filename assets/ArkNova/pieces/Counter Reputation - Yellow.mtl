@@ -1,0 +1,16 @@
+newmtl Counter_Reputation___Yellow_Face
+Ns 36.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Wood - Yellow.jpg
+
+newmtl Counter_Reputation___Yellow_Side
+Ns 36.0
+Ka 1 1 1
+Kd 0.8900 0.6900 0.1300
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

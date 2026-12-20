@@ -1,0 +1,16 @@
+newmtl Coin_1_Supply_Top
+Ns 64.0
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.25 0.25 0.25
+d 1.0
+illum 2
+map_Kd Coin 1 (Bronze).png
+
+newmtl Coin_1_Supply_Side
+Ns 80.0
+Ka 1.0 1.0 1.0
+Kd 0.5800 0.3600 0.1800
+Ks 0.35 0.35 0.35
+d 1.0
+illum 2

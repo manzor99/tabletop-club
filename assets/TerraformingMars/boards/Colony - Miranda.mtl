@@ -1,0 +1,25 @@
+newmtl Colony___Miranda_Top
+Ns 24.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Colony - Miranda.jpg
+
+newmtl Colony___Miranda_Bot
+Ns 24.0
+Ka 1 1 1
+Kd 1.0000 1.0000 1.0000
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+map_Kd Board Back.jpg
+
+newmtl Colony___Miranda_Side
+Ns 24.0
+Ka 1 1 1
+Kd 0.1400 0.1800 0.2400
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2

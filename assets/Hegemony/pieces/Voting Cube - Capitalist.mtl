@@ -1,0 +1,23 @@
+newmtl Voting_Cube___Capitalist_Top
+Ns 36.0
+Ka 1 1 1
+Kd 0.0400 0.5400 0.8200
+Ks 0.08 0.08 0.08
+d 1.0
+illum 2
+
+newmtl Voting_Cube___Capitalist_Bot
+Ns 24.0
+Ka 1 1 1
+Kd 0.0400 0.5400 0.8200
+Ks 0.05 0.05 0.05
+d 1.0
+illum 2
+
+newmtl Voting_Cube___Capitalist_Side
+Ns 28.0
+Ka 1 1 1
+Kd 0.0400 0.5400 0.8200
+Ks 0.06 0.06 0.06
+d 1.0
+illum 2
