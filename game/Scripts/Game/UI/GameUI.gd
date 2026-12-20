@@ -79,6 +79,7 @@ var _root_selector = null
 var _hts_selector = null
 var _heg_selector = null
 var _ark_selector = null
+var _tm_selector = null
 var _root_room = null
 var _root_auto_zoom_btn: Button = null
 
@@ -529,6 +530,13 @@ func init_root_selector(room) -> void:
 			$CanvasLayer.add_child(_ark_selector)
 	if _ark_selector != null:
 		_ark_selector.setup(room)
+	if _tm_selector == null:
+		var tm_cls = load("res://Scripts/Game/UI/TerraformingMarsSelector.gd")
+		if tm_cls != null:
+			_tm_selector = tm_cls.new()
+			$CanvasLayer.add_child(_tm_selector)
+	if _tm_selector != null:
+		_tm_selector.setup(room)
 
 func on_root_selector_clicked(entry_path: String, u: float, v: float, board_pos: Vector3) -> void:
 	if entry_path.begins_with("HereToSlay/"):
@@ -542,6 +550,10 @@ func on_root_selector_clicked(entry_path: String, u: float, v: float, board_pos:
 	if entry_path.begins_with("ArkNova/"):
 		if _ark_selector != null:
 			_ark_selector.handle_3d_board_click(entry_path, u, v, board_pos)
+		return
+	if entry_path.begins_with("TerraformingMars/"):
+		if _tm_selector != null:
+			_tm_selector.handle_3d_board_click(entry_path, u, v, board_pos)
 		return
 	if _root_selector == null:
 		return
