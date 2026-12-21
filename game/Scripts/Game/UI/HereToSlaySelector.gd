@@ -15,6 +15,7 @@ var _exp_cbs: Dictionary = {}         # exp_key -> CheckBox
 var _merge_exp_cb: CheckBox = null
 
 # Per-seat controls & tracking
+var _seats_box: VBoxContainer = null
 var _seat_rows: Dictionary = {}       # seat_id -> PanelContainer
 var _seat_opts: Dictionary = {}       # seat_id -> OptionButton
 var _seat_status: Dictionary = {}     # seat_id -> Label
@@ -41,12 +42,43 @@ func open_dialog(initial_tab: int = 0, focus_seat: int = 0) -> void:
 	if not _ui_built:
 		_build_ui()
 		_ui_built = true
+	if _layout.empty() and not _is_server():
+		_request_layout_from_server()
+	elif _seat_rows.empty() and not _layout.empty():
+		_rebuild_seat_rows()
 	_refresh_seat_visibility_and_leaders()
 	if _tabs != null and initial_tab >= 0 and initial_tab < _tabs.get_tab_count():
 		_tabs.current_tab = initial_tab
-	if focus_seat > 0:
+	if _layout.empty() and not _is_server():
+		_set_status("Syncing Party Leaders from host...")
+	elif focus_seat > 0:
 		_set_status("Select a Party Leader for Seat %d (spawns matching Class Player Mat!)." % focus_seat)
 	popup_centered(Vector2(780, 560))
+
+
+func get_client_layout_payload() -> Dictionary:
+	if _layout.empty():
+		_load_layout()
+	return {
+		"seats": _layout.get("seats", []),
+		"leaders": _layout.get("leaders", []),
+		"seat_plaque_buttons": _layout.get("seat_plaque_buttons", []),
+	}
+
+
+func apply_synced_layout(data: Dictionary) -> void:
+	if not (data is Dictionary) or data.empty():
+		return
+	if _layout.empty():
+		_layout = data.duplicate(true)
+	else:
+		for k in data.keys():
+			if not _layout.has(k):
+				_layout[k] = data[k]
+	if _ui_built and _seat_rows.empty():
+		_rebuild_seat_rows()
+	_refresh_seat_visibility_and_leaders()
+	_set_status("Ready — pick a Party Leader for your seat!")
 
 
 func _hit_button(btns: Array, u: float, v: float) -> Dictionary:
@@ -63,27 +95,42 @@ func _find_leader_by_name(lname: String) -> Dictionary:
 	return {}
 
 
-func handle_3d_board_click(entry_path: String, u: float, v: float, _board_pos: Vector3) -> void:
+func handle_3d_board_click(entry_path: String, u: float, v: float, _board_pos: Vector3, from_remote_client: bool = false, remote_sender_id: int = 0) -> void:
 	if _layout.empty():
 		_load_layout()
 	if not _ui_built:
 		_build_ui()
 		_ui_built = true
 	if entry_path == "HereToSlay/boards/Selector - Setup and Expansions":
-		open_dialog(0, 0)
+		if not from_remote_client:
+			open_dialog(0, 0)
 	elif entry_path.begins_with("HereToSlay/boards/Selector - Seat "):
 		var num_str: String = entry_path.substr("HereToSlay/boards/Selector - Seat ".length()).strip_edges()
 		var sid: int = int(num_str) if num_str.is_valid_integer() else 1
-		var btn: Dictionary = _hit_button(_layout.get("seat_plaque_buttons", []), u, v)
-		if not btn.empty() and str(btn.get("action", "")) == "leader":
-			if not _is_server():
+		if not _is_server():
+			# Header band (top 13.5% of plaque) opens the full Party Leader dialog locally
+			if v < 0.135:
+				open_dialog(1, sid)
+				return
+			# Otherwise relay 3D seat portrait clicks directly to the host (clients may not have local hts_layout.json!)
+			var cbtn: Dictionary = _hit_button(_layout.get("seat_plaque_buttons", []), u, v)
+			if _layout.empty() or (not cbtn.empty() and str(cbtn.get("action", "")) == "leader"):
 				_relay_3d_click(entry_path, u, v, _board_pos)
 				return
+			open_dialog(1, sid)
+			return
+		var btn: Dictionary = _hit_button(_layout.get("seat_plaque_buttons", []), u, v)
+		if not btn.empty() and str(btn.get("action", "")) == "leader":
 			var ld: Dictionary = _find_leader_by_name(str(btn.get("value", "")))
 			if not ld.empty():
 				_spawn_seat_leader(sid, ld)
 				return
-		open_dialog(1, sid)
+		if not from_remote_client:
+			open_dialog(1, sid)
+		elif remote_sender_id > 1 and has_meta("_game_ui"):
+			var gui = get_meta("_game_ui")
+			if gui != null and gui.has_method("send_open_hts_dialog_to_client"):
+				gui.send_open_hts_dialog_to_client(remote_sender_id, 1, sid)
 
 
 func reset_seat_near(board_pos: Vector3) -> void:
@@ -231,16 +278,51 @@ func _build_ui() -> void:
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tab2.add_child(sc)
 
-	var seats_box = VBoxContainer.new()
-	seats_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	seats_box.add_constant_override("separation", 6)
-	sc.add_child(seats_box)
+	_seats_box = VBoxContainer.new()
+	_seats_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_seats_box.add_constant_override("separation", 6)
+	sc.add_child(_seats_box)
 
+	_rebuild_seat_rows()
+
+	var btn_row2 = HBoxContainer.new()
+	btn_row2.add_constant_override("separation", 10)
+	tab2.add_child(btn_row2)
+
+	var deal_all_btn = Button.new()
+	deal_all_btn.text = "Deal Random Unique Leaders & Matching Mats to All Active Seats"
+	deal_all_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	deal_all_btn.connect("pressed", self, "_on_deal_random_all_seats")
+	btn_row2.add_child(deal_all_btn)
+
+	var reset_all_btn = Button.new()
+	reset_all_btn.text = "Reset All Seats"
+	reset_all_btn.connect("pressed", self, "_on_reset_all_seats")
+	btn_row2.add_child(reset_all_btn)
+
+	# Status bar
+	_status_label = Label.new()
+	_status_label.text = "Ready — configure Player Count & Expansions, then pick Party Leaders!"
+	root_vbox.add_child(_status_label)
+
+	_refresh_seat_visibility_and_leaders()
+
+
+func _rebuild_seat_rows() -> void:
+	if _seats_box == null:
+		return
+	for ch in _seats_box.get_children():
+		_seats_box.remove_child(ch)
+		ch.queue_free()
+	_seat_rows.clear()
+	_seat_opts.clear()
+	_seat_status.clear()
+	_seat_leader_map.clear()
 	for s in _layout.get("seats", []):
 		var sid: int = int(s["id"])
 		var panel = PanelContainer.new()
 		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		seats_box.add_child(panel)
+		_seats_box.add_child(panel)
 		_seat_rows[sid] = panel
 
 		var hb = HBoxContainer.new()
@@ -277,28 +359,6 @@ func _build_ui() -> void:
 		st_lbl.rect_min_size = Vector2(70, 0)
 		hb.add_child(st_lbl)
 		_seat_status[sid] = st_lbl
-
-	var btn_row2 = HBoxContainer.new()
-	btn_row2.add_constant_override("separation", 10)
-	tab2.add_child(btn_row2)
-
-	var deal_all_btn = Button.new()
-	deal_all_btn.text = "Deal Random Unique Leaders & Matching Mats to All Active Seats"
-	deal_all_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	deal_all_btn.connect("pressed", self, "_on_deal_random_all_seats")
-	btn_row2.add_child(deal_all_btn)
-
-	var reset_all_btn = Button.new()
-	reset_all_btn.text = "Reset All Seats"
-	reset_all_btn.connect("pressed", self, "_on_reset_all_seats")
-	btn_row2.add_child(reset_all_btn)
-
-	# Status bar
-	_status_label = Label.new()
-	_status_label.text = "Ready — configure Player Count & Expansions, then pick Party Leaders!"
-	root_vbox.add_child(_status_label)
-
-	_refresh_seat_visibility_and_leaders()
 
 
 func _set_status(msg: String) -> void:
@@ -581,7 +641,7 @@ func _clear_decks_and_expansions() -> void:
 
 
 func _on_apply_setup() -> void:
-	if _room == null or _layout.empty():
+	if _room == null or (_is_server() and _layout.empty()):
 		return
 	if not _is_server():
 		var exp_map: Dictionary = {}
@@ -715,6 +775,12 @@ func _relay_3d_click(entry_path: String, u: float, v: float, board_pos: Vector3)
 		if gui != null and gui.has_method("send_3d_selector_click"):
 			gui.send_3d_selector_click(entry_path, u, v, board_pos)
 
+func _request_layout_from_server() -> void:
+	if has_meta("_game_ui"):
+		var gui = get_meta("_game_ui")
+		if gui != null and gui.has_method("request_selector_layout_from_server"):
+			gui.request_selector_layout_from_server("hts")
+
 func srv_execute_action(action: String, payload: Dictionary) -> void:
 	if _layout.empty():
 		_load_layout()
@@ -753,5 +819,5 @@ func srv_execute_action(action: String, payload: Dictionary) -> void:
 				for k in emap.keys():
 					if _exp_cbs.has(k):
 						_exp_cbs[k].pressed = bool(emap[k])
-			_refresh_leader_dropdowns()
+			_refresh_seat_visibility_and_leaders()
 			_on_apply_setup()

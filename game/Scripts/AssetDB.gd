@@ -165,10 +165,11 @@ var _tr_locales = []
 const ASSETDB_CACHE_VERSION = 2
 const ASSETDB_CACHE_FILENAME = "_assetdb_cache_v2.dat"
 const MAX_IMPORT_WORKERS = 8
-const MAX_SCENE_IMPORT_WORKERS = 8
+const MAX_SCENE_IMPORT_WORKERS = 1
 const PROGRESS_SIGNAL_INTERVAL_MSEC = 40
 
 var _geo_load_mutex = Mutex.new()
+var _svg_import_mutex = Mutex.new()
 var _last_signal_msec = 0
 
 # Clear the AssetDB.
@@ -1878,7 +1879,15 @@ func _import_file(from: String, to: String, importer = null, err_source: String 
 			else:
 				_log_error("Could not read file at '%s'." % to, err_source)
 	
-	if EXTENSIONS_TO_IMPORT.has(from.get_extension()):
+	var from_ext = from.get_extension().to_lower()
+	if EXTENSIONS_TO_IMPORT.has(from_ext):
+		# Godot 3's ImageLoaderSVG (nanosvg) deadlocks if rasterized concurrently across threads
+		# during a cold import (e.g. TabletopClub's 28 Domino *.svg files). Serialize SVG & scene imports.
+		if from_ext == "svg" or from_ext == "svgz" or VALID_SCENE_EXTENSIONS.has(from_ext):
+			_svg_import_mutex.lock()
+			var ser_err = imp.import(to)
+			_svg_import_mutex.unlock()
+			return ser_err
 		return imp.import(to)
 	else:
 		return OK

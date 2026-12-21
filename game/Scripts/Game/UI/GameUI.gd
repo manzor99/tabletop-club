@@ -560,7 +560,7 @@ func send_selector_action(selector_key: String, action: String, payload: Diction
 
 master func request_3d_selector_click(entry_path: String, u: float, v: float, board_pos: Vector3) -> void:
 	if get_tree().is_network_server():
-		_apply_3d_selector_click_on_server(entry_path, u, v, board_pos)
+		_apply_3d_selector_click_on_server(entry_path, u, v, board_pos, true, get_tree().get_rpc_sender_id())
 
 master func request_reset_seat(board_pos: Vector3) -> void:
 	if get_tree().is_network_server():
@@ -570,7 +570,36 @@ master func request_selector_action(selector_key: String, action: String, payloa
 	if get_tree().is_network_server():
 		_apply_selector_action_on_server(selector_key, action, payload)
 
-func _apply_3d_selector_click_on_server(entry_path: String, u: float, v: float, board_pos: Vector3) -> void:
+func request_selector_layout_from_server(selector_key: String) -> void:
+	if not is_selector_server():
+		rpc_id(1, "request_selector_layout", selector_key)
+
+master func request_selector_layout(selector_key: String) -> void:
+	if not get_tree().is_network_server():
+		return
+	var sender_id: int = get_tree().get_rpc_sender_id()
+	if sender_id <= 1:
+		return
+	if selector_key == "hts" and _hts_selector != null and _hts_selector.has_method("get_client_layout_payload"):
+		rpc_id(sender_id, "receive_selector_layout", selector_key, _hts_selector.get_client_layout_payload())
+
+puppet func receive_selector_layout(selector_key: String, layout_data: Dictionary) -> void:
+	if selector_key == "hts" and _hts_selector != null and _hts_selector.has_method("apply_synced_layout"):
+		_hts_selector.apply_synced_layout(layout_data)
+
+func send_open_hts_dialog_to_client(peer_id: int, initial_tab: int, focus_seat: int) -> void:
+	if get_tree().is_network_server() and peer_id > 1:
+		rpc_id(peer_id, "client_open_hts_dialog", initial_tab, focus_seat)
+
+puppet func client_open_hts_dialog(initial_tab: int, focus_seat: int) -> void:
+	if _hts_selector != null:
+		_hts_selector.open_dialog(initial_tab, focus_seat)
+
+func _apply_3d_selector_click_on_server(entry_path: String, u: float, v: float, board_pos: Vector3, from_remote_client: bool = false, remote_sender_id: int = 0) -> void:
+	if entry_path.begins_with("HereToSlay/"):
+		if _hts_selector != null:
+			_hts_selector.handle_3d_board_click(entry_path, u, v, board_pos, from_remote_client, remote_sender_id)
+		return
 	on_root_selector_clicked(entry_path, u, v, board_pos)
 
 func _apply_selector_action_on_server(selector_key: String, action: String, payload: Dictionary) -> void:
@@ -594,6 +623,12 @@ func on_root_selector_clicked(entry_path: String, u: float, v: float, board_pos:
 		if _hts_selector != null:
 			_hts_selector.handle_3d_board_click(entry_path, u, v, board_pos)
 		return
+	# If we are a multiplayer client clicking a direct 3D seat/picker plaque, relay directly to the host
+	# so clients don't need local *_layout.json files for 3D portrait clicks to work!
+	if not is_selector_server():
+		if ("/boards/Selector - Seat " in entry_path) or ("/boards/Selector - Vagabond Picker" in entry_path) or ("/boards/Selector - Knaves Picker" in entry_path):
+			send_3d_selector_click(entry_path, u, v, board_pos)
+			return
 	if entry_path.begins_with("Hegemony/"):
 		if _heg_selector != null:
 			_heg_selector.handle_3d_board_click(entry_path, u, v, board_pos)

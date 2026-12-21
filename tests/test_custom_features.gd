@@ -257,6 +257,31 @@ func _run_unit_tests() -> void:
 		"wake helper + rest settle counter present")
 	p_probe.free()
 
+	# 10. AssetDB serializes SVG & scene imports to prevent Godot 3 ImageLoaderSVG deadlocks
+	_check("ASSETDB_SVG_AND_SCENE_SERIALIZED",
+		adb.MAX_SCENE_IMPORT_WORKERS == 1 and ("_svg_import_mutex" in adb),
+		"scene_workers=%d has_svg_mutex=%s" % [adb.MAX_SCENE_IMPORT_WORKERS, str("_svg_import_mutex" in adb)])
+
+	# 11. HereToSlaySelector client layout sync & srv_execute_action("apply_setup") safety
+	var hts = _gui._hts_selector
+	var hts_cls = load("res://Scripts/Game/UI/HereToSlaySelector.gd")
+	var hts_cln = hts_cls.new()
+	_gui.get_node("CanvasLayer").add_child(hts_cln)
+	hts_cln._layout = {}
+	hts_cln._build_ui()
+	hts_cln._ui_built = true
+	hts_cln.apply_synced_layout({
+		"seats": [{"id": 1, "label": "Seat 1", "x": -76.0, "z": 55.5, "yaw": 0.0}],
+		"leaders": [{"name": "Test Leader", "source": "base", "card": "", "mat": ""}],
+		"seat_plaque_buttons": []
+	})
+	var hts_sync_ok: bool = (hts_cln._seat_rows.size() == 1 and hts_cln._seat_opts.has(1) and hts_cln._seat_opts[1].get_item_count() == 1)
+	hts_cln.queue_free()
+	hts.srv_execute_action("apply_setup", {"player_count": 4, "merge_exp": true, "expansions": {}})
+	_check("HTS_SELECTOR_SYNC_AND_APPLY_SETUP",
+		hts_sync_ok and hts.has_method("get_client_layout_payload") and _gui.has_method("request_selector_layout"),
+		"sync_ok=%s player_count=%d" % [str(hts_sync_ok), hts._player_count])
+
 func _setup_live_stack_test() -> void:
 	# Test real StackSandwich top-of-stack ordering for BOTH face-up discard piles and face-down decks!
 	var card_entry_a = {
