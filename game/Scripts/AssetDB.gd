@@ -1829,10 +1829,17 @@ func _import_file(from: String, to: String, importer = null, err_source: String 
 		else:
 			_log_error("Failed to open %s (error %d)" % [to + ".src", err], err_source)
 	
+	var from_ext = from.get_extension().to_lower()
+	var needs_import = EXTENSIONS_TO_IMPORT.has(from_ext)
 	var copy_err = imp.copy_file(from, to, force_copy)
 	
 	if copy_err:
-		return copy_err
+		# Self-heal files from an interrupted/crashed previous import where the source
+		# was copied (and .src written) before imp.import(to) finished writing .import.
+		if copy_err == ERR_ALREADY_EXISTS and needs_import and not src_file.file_exists(to + ".import"):
+			pass
+		else:
+			return copy_err
 	else:
 		if force_copy:
 			var err = src_file.open(to + ".src", File.WRITE)
@@ -1879,8 +1886,7 @@ func _import_file(from: String, to: String, importer = null, err_source: String 
 			else:
 				_log_error("Could not read file at '%s'." % to, err_source)
 	
-	var from_ext = from.get_extension().to_lower()
-	if EXTENSIONS_TO_IMPORT.has(from_ext):
+	if needs_import:
 		# Godot 3's ImageLoaderSVG (nanosvg) deadlocks if rasterized concurrently across threads
 		# during a cold import (e.g. TabletopClub's 28 Domino *.svg files). Serialize SVG & scene imports.
 		if from_ext == "svg" or from_ext == "svgz" or VALID_SCENE_EXTENSIONS.has(from_ext):
