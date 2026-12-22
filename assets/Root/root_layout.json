@@ -1986,8 +1986,8 @@
         },
         {
           "entry_path": "Root/pieces/Marsh Flooded Clearing",
-          "dx": -25.155,
-          "dz": 3.148,
+          "dx": -13.748,
+          "dz": -8.859,
           "yaw": 0.0,
           "h": 0.2,
           "is_clearing_marker": false,
@@ -2004,8 +2004,8 @@
         },
         {
           "entry_path": "Root/pieces/Marsh Flooded Clearing 3",
-          "dx": 1.017,
-          "dz": 20.188,
+          "dx": 10.35,
+          "dz": -19.65,
           "yaw": 0.0,
           "h": 0.2,
           "is_clearing_marker": false,
@@ -2085,8 +2085,8 @@
         },
         {
           "entry_path": "Root/pieces/RUIN",
-          "dx": 9.658,
-          "dz": -18.582,
+          "dx": 0.929,
+          "dz": 22.932,
           "yaw": -0.02,
           "h": 0.2,
           "is_clearing_marker": false,
@@ -2103,9 +2103,9 @@
         },
         {
           "entry_path": "Root/pieces/Autumn Clearing Marker 3",
-          "dx": -16.8,
-          "dz": -8.6,
-          "yaw": -62.18,
+          "dx": -20.8,
+          "dz": 5.4,
+          "yaw": 62.4,
           "h": 0.2,
           "is_clearing_marker": true,
           "is_ruin": false
@@ -2229,9 +2229,9 @@
         },
         {
           "entry_path": "Root/pieces/Autumn Clearing Marker",
-          "dx": 6.2,
-          "dz": -24.0,
-          "yaw": -149.98,
+          "dx": -4.25,
+          "dz": 21.6,
+          "yaw": -84.29,
           "h": 0.2,
           "is_clearing_marker": true,
           "is_ruin": false
