@@ -1,5 +1,5 @@
 {
-  "pack_version": "v17",
+  "pack_version": "v18",
   "map_thickness": 0.36,
   "board_thickness": 0.28,
   "token_thickness": 0.2,
@@ -1959,27 +1959,27 @@
       "items": [
         {
           "entry_path": "Root/pieces/Autumn Clearing Marker",
-          "dx": 24.926,
-          "dz": 20.292,
-          "yaw": 105.0,
+          "dx": 24.8,
+          "dz": 21.2,
+          "yaw": 94.51,
           "h": 0.2,
           "is_clearing_marker": true,
           "is_ruin": false
         },
         {
           "entry_path": "Root/pieces/Autumn Clearing Marker 2",
-          "dx": -13.352,
-          "dz": 19.149,
-          "yaw": -45.0,
+          "dx": -13.2,
+          "dz": 14.8,
+          "yaw": -111.8,
           "h": 0.2,
           "is_clearing_marker": true,
           "is_ruin": false
         },
         {
           "entry_path": "Root/pieces/Autumn Clearing Marker 3",
-          "dx": -21.593,
-          "dz": 16.112,
-          "yaw": 150.0,
+          "dx": -27.8,
+          "dz": 17.0,
+          "yaw": -144.29,
           "h": 0.2,
           "is_clearing_marker": true,
           "is_ruin": false
@@ -2031,36 +2031,36 @@
         },
         {
           "entry_path": "Root/pieces/Autumn Clearing Marker 2",
-          "dx": 27.455,
-          "dz": 12.584,
-          "yaw": 15.0,
+          "dx": 28.4,
+          "dz": 10.8,
+          "yaw": 42.88,
           "h": 0.2,
           "is_clearing_marker": true,
           "is_ruin": false
         },
         {
           "entry_path": "Root/pieces/Autumn Clearing Marker 3",
-          "dx": -0.901,
-          "dz": 0.21,
-          "yaw": 105.0,
+          "dx": -2.0,
+          "dz": 0.8,
+          "yaw": 87.14,
           "h": 0.2,
           "is_clearing_marker": true,
           "is_ruin": false
         },
         {
           "entry_path": "Root/pieces/Autumn Clearing Marker 2",
-          "dx": 7.19,
-          "dz": -3.588,
-          "yaw": 45.0,
+          "dx": 6.6,
+          "dz": -4.2,
+          "yaw": 43.36,
           "h": 0.2,
           "is_clearing_marker": true,
           "is_ruin": false
         },
         {
           "entry_path": "Root/pieces/Autumn Clearing Marker 2",
-          "dx": 20.29,
-          "dz": -14.1,
-          "yaw": -60.0,
+          "dx": 27.8,
+          "dz": -20.0,
+          "yaw": 140.6,
           "h": 0.2,
           "is_clearing_marker": true,
           "is_ruin": false
@@ -2076,9 +2076,9 @@
         },
         {
           "entry_path": "Root/pieces/Autumn Clearing Marker 3",
-          "dx": -28.34,
-          "dz": -23.652,
-          "yaw": -120.0,
+          "dx": -27.2,
+          "dz": -23.8,
+          "yaw": -124.99,
           "h": 0.2,
           "is_clearing_marker": true,
           "is_ruin": false
@@ -2094,18 +2094,18 @@
         },
         {
           "entry_path": "Root/pieces/Autumn Clearing Marker",
-          "dx": -2.489,
-          "dz": -25.848,
-          "yaw": 150.0,
+          "dx": -3.8,
+          "dz": -25.8,
+          "yaw": 174.69,
           "h": 0.2,
           "is_clearing_marker": true,
           "is_ruin": false
         },
         {
           "entry_path": "Root/pieces/Autumn Clearing Marker 3",
-          "dx": -16.244,
-          "dz": -6.524,
-          "yaw": -45.0,
+          "dx": -16.8,
+          "dz": -8.6,
+          "yaw": -62.18,
           "h": 0.2,
           "is_clearing_marker": true,
           "is_ruin": false
@@ -2148,9 +2148,9 @@
         },
         {
           "entry_path": "Root/pieces/Autumn Clearing Marker",
-          "dx": 4.534,
-          "dz": 10.2,
-          "yaw": -60.0,
+          "dx": 8.5,
+          "dz": 12.4,
+          "yaw": -11.0,
           "h": 0.2,
           "is_clearing_marker": true,
           "is_ruin": false
@@ -2229,9 +2229,9 @@
         },
         {
           "entry_path": "Root/pieces/Autumn Clearing Marker",
-          "dx": 7.097,
-          "dz": -24.822,
-          "yaw": -165.0,
+          "dx": 6.2,
+          "dz": -24.0,
+          "yaw": -149.98,
           "h": 0.2,
           "is_clearing_marker": true,
           "is_ruin": false
