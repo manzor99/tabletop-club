@@ -1,5 +1,5 @@
 {
-  "pack_version": "v18",
+  "pack_version": "v20",
   "map_thickness": 0.36,
   "board_thickness": 0.28,
   "token_thickness": 0.2,
@@ -5198,7 +5198,7 @@
       "entry_path": "Root/cards/Hireling_Forest Patrol - Feline Physicians",
       "meeple_ep": "Root/pieces/Hireling Meeple - Forest Patrol",
       "meeple_count": 12,
-      "meeple_h": 2.38
+      "meeple_h": 1.538
     },
     {
       "name": "Last Dynasty / Bluebird Nobles",
@@ -5206,15 +5206,15 @@
       "entry_path": "Root/cards/Hireling_Last Dynasty - Bluebird Nobles",
       "meeple_ep": "Root/pieces/Hireling Meeple - Last Dynasty",
       "meeple_count": 5,
-      "meeple_h": 2.38
+      "meeple_h": 1.516
     },
     {
       "name": "Spring Uprising / Rabbit Scouts",
       "slug": "woodland",
       "entry_path": "Root/cards/Hireling_Spring Uprising - Rabbit Scouts",
       "meeple_ep": "Root/pieces/Hireling Meeple - Spring Uprising",
-      "meeple_count": 3,
-      "meeple_h": 2.38
+      "meeple_count": 4,
+      "meeple_h": 1.587
     },
     {
       "name": "The Exile / The Brigand",
@@ -5222,7 +5222,7 @@
       "entry_path": "Root/cards/Hireling_The Exile - The Brigand",
       "meeple_ep": "Root/pieces/Hireling Meeple - The Exile",
       "meeple_count": 1,
-      "meeple_h": 2.38
+      "meeple_h": 2.229
     },
     {
       "name": "Riverfolk Flotilla / Otter Divers",
@@ -5230,7 +5230,7 @@
       "entry_path": "Root/cards/Hireling_Riverfolk Flotilla - Otter Divers",
       "meeple_ep": "Root/pieces/Hireling Meeple - Riverfolk Flotilla",
       "meeple_count": 1,
-      "meeple_h": 2.38
+      "meeple_h": 2.682
     },
     {
       "name": "Warm Sun Prophets / Lizard Envoys",
@@ -5238,55 +5238,55 @@
       "entry_path": "Root/cards/Hireling_Warm Sun Prophets - Lizard Envoys",
       "meeple_ep": "Root/pieces/Hireling Meeple - Warm Sun Prophets",
       "meeple_count": 4,
-      "meeple_h": 2.38
+      "meeple_h": 1.566
     },
     {
       "name": "Sunward Expedition / Mole Artisans",
       "slug": "duchy",
       "entry_path": "Root/cards/Hireling_Sunward Expedition - Mole Artisans",
       "meeple_ep": "Root/pieces/Hireling Meeple - Sunward Expedition",
-      "meeple_count": 4,
-      "meeple_h": 2.38
+      "meeple_count": 8,
+      "meeple_h": 1.439
     },
     {
       "name": "Corvid Spies / Raven Sentries",
       "slug": "corvids",
       "entry_path": "Root/cards/Hireling_Corvid Spies - Raven Sentries",
       "meeple_ep": "Root/pieces/Hireling Meeple - Corvid Spies",
-      "meeple_count": 4,
-      "meeple_h": 2.38
+      "meeple_count": 6,
+      "meeple_h": 1.434
     },
     {
       "name": "Flame Bearers / Rat Smugglers",
       "slug": "rats",
       "entry_path": "Root/cards/Hireling_Flame Bearers - Rat Smugglers",
       "meeple_ep": "Root/pieces/Hireling Meeple - Flame Bearers",
-      "meeple_count": 4,
-      "meeple_h": 2.38
+      "meeple_count": 6,
+      "meeple_h": 1.584
     },
     {
       "name": "Vault Keepers / Badger Bodyguards",
       "slug": "badgers",
       "entry_path": "Root/cards/Hireling_Vault Keepers - Badger Bodyguards",
       "meeple_ep": "Root/pieces/Hireling Meeple - Vault Keepers",
-      "meeple_count": 4,
-      "meeple_h": 2.38
+      "meeple_count": 6,
+      "meeple_h": 1.562
     },
     {
       "name": "Highway Bandits / Bandit Gangs",
       "slug": "bandits",
       "entry_path": "Root/cards/Hireling_Highway Bandits - Bandit Gangs",
       "meeple_ep": "Root/pieces/Hireling Meeple - Highway Bandits",
-      "meeple_count": 3,
-      "meeple_h": 2.38
+      "meeple_count": 4,
+      "meeple_h": 1.472
     },
     {
       "name": "Popular Band / Street Band",
       "slug": "band",
       "entry_path": "Root/cards/Hireling_Popular Band - Street Band",
       "meeple_ep": "Root/pieces/Hireling Meeple - Popular Band",
-      "meeple_count": 1,
-      "meeple_h": 2.38
+      "meeple_count": 5,
+      "meeple_h": 1.468
     },
     {
       "name": "Furious Protector / Stoic Protector",
@@ -5294,31 +5294,31 @@
       "entry_path": "Root/cards/Hireling_Furious Protector - Stoic Protector",
       "meeple_ep": "Root/pieces/Hireling Meeple - Furious Protector",
       "meeple_count": 1,
-      "meeple_h": 2.7
+      "meeple_h": 2.449
     },
     {
       "name": "Bat Messengers / Sunny Advocates",
       "slug": "council",
       "entry_path": "Root/cards/Hireling_Bat Messengers - Sunny Advocates",
       "meeple_ep": "Root/pieces/Hireling Meeple - Bat Messengers",
-      "meeple_count": 4,
-      "meeple_h": 2.38
+      "meeple_count": 8,
+      "meeple_h": 1.956
     },
     {
       "name": "Frog Tinkers / River Roamers",
       "slug": "diaspora",
       "entry_path": "Root/cards/Hireling_Frog Tinkers - River Roamers",
       "meeple_ep": "Root/pieces/Hireling Meeple - Frog Tinkers",
-      "meeple_count": 4,
-      "meeple_h": 2.38
+      "meeple_count": 10,
+      "meeple_h": 1.689
     },
     {
       "name": "Struggling Farmers / Prosperous Farmers",
       "slug": "farmer",
       "entry_path": "Root/cards/Hireling_Struggling Farmers - Prosperous Farmers",
       "meeple_ep": "Root/pieces/Hireling Meeple - Struggling Farmers",
-      "meeple_count": 4,
-      "meeple_h": 2.38
+      "meeple_count": 9,
+      "meeple_h": 1.513
     }
   ],
   "decks": {
