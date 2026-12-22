@@ -162,7 +162,7 @@ var _import_err_mutex = Mutex.new()
 # Keep track of which locales we've translated to, so we don't re-parse them.
 var _tr_locales = []
 
-const ASSETDB_CACHE_VERSION = 2
+const ASSETDB_CACHE_VERSION = 3
 const ASSETDB_CACHE_FILENAME = "_assetdb_cache_v2.dat"
 const MAX_IMPORT_WORKERS = 8
 const MAX_SCENE_IMPORT_WORKERS = 1
@@ -1731,6 +1731,8 @@ func _import_asset_worker(from: String, dst_dir_path: String, pack: String,
 		elif type == "pieces":
 			entry["box_collider"] = _get_indexed_config_value(cfg_index, file_name,
 				"box_collider", false, true, from)
+			entry["standable"] = _get_indexed_config_value(cfg_index, file_name,
+				"standable", false, true, from)
 		
 		elif type.begins_with("dice"):
 			var num_faces = 0
@@ -2015,7 +2017,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 					expected_keys.append_array(["accept_prefix", "count_label",
 						"shakable", "single_type", "unlimited"])
 				elif type == "pieces":
-					expected_keys.append("box_collider")
+					expected_keys.append_array(["box_collider", "standable"])
 				elif type.begins_with("dice"):
 					expected_keys.append("face_values")
 				
@@ -2071,6 +2073,10 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 			"single_type":
 				if typeof(value) != TYPE_BOOL:
 					_log_error("'single_type' in entry is not a boolean!")
+					return false
+			"standable":
+				if typeof(value) != TYPE_BOOL:
+					_log_error("'standable' in entry is not a boolean!")
 					return false
 			"unlimited":
 				if typeof(value) != TYPE_BOOL:

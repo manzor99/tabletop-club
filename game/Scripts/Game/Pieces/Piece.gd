@@ -271,14 +271,83 @@ func play_effect(sound: AudioStream) -> void:
 	effect_player.stream = sound
 	effect_player.play()
 
+# Can this piece toggle between lying flat and standing upright?
+func is_standable() -> bool:
+	return bool(piece_entry.get("standable", false))
+
+# Is this standable piece currently oriented upright?
+func is_standing() -> bool:
+	return is_standable() and _is_standing_basis(transform.basis)
+
+func _is_standing_basis(b: Basis) -> bool:
+	return abs(b.y.y) < 0.5
+
+func _get_standable_yaw(b: Basis) -> float:
+	var bo: Basis = b.orthonormalized()
+	if _is_standing_basis(bo):
+		var h_fwd: Vector3 = Vector3(bo.y.x, 0.0, bo.y.z)
+		if h_fwd.length_squared() > 1e-6:
+			return atan2(h_fwd.x, h_fwd.z)
+		return 0.0
+	var h_z: Vector3 = Vector3(bo.z.x, 0.0, bo.z.z)
+	if h_z.length_squared() > 1e-6:
+		return atan2(h_z.x, h_z.z)
+	return 0.0
+
+func _make_standable_quat(yaw: float, standing: bool) -> Quat:
+	var b: Basis = Basis(Vector3.UP, yaw)
+	if standing:
+		b = b * Basis(Vector3.RIGHT, PI * 0.5)
+	return b.get_rotation_quat()
+
+func _srv_apply_stand_on_ground(standing: bool, override_yaw: bool = false, forced_yaw: float = 0.0) -> void:
+	if is_hovering() or is_locked():
+		return
+	var cur_b: Basis = transform.basis.orthonormalized()
+	var was_standing: bool = _is_standing_basis(cur_b)
+	var yaw: float = forced_yaw if override_yaw else _get_standable_yaw(cur_b)
+	var new_quat: Quat = _make_standable_quat(yaw, standing)
+	var sz: Vector3 = get_size()
+	var half_flat: float = sz.y * 0.5
+	var half_stand: float = sz.z * 0.5
+	var new_origin: Vector3 = transform.origin
+	if standing and not was_standing:
+		new_origin.y += max(0.0, half_stand - half_flat) + 0.02
+	elif (not standing) and was_standing:
+		new_origin.y = max(half_flat + 0.02, new_origin.y - max(0.0, half_stand - half_flat) + 0.02)
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	_rest_settle_frames = 0
+	rpc("set_translation", new_origin)
+	rpc("set_rotation_quat", new_quat)
+
+# Request the server to set a standable piece upright (true) or flat (false).
+master func request_set_standing(standing: bool) -> void:
+	if not is_standable() or is_locked():
+		return
+	if is_hovering():
+		if get_tree().get_rpc_sender_id() == hover_player:
+			var yaw: float = _get_standable_yaw(Basis(hover_quat))
+			srv_set_hover_rotation(_make_standable_quat(yaw, standing))
+	else:
+		_srv_apply_stand_on_ground(standing)
+
 # If you are not hovering this piece, ask the server to flip the piece vertically.
 master func request_flip_vertically_on_ground() -> void:
+	if is_standable():
+		_srv_apply_stand_on_ground(not _is_standing_basis(transform.basis))
+		return
 	var current_quat = transform.basis.get_rotation_quat()
 	var modify_quat = Quat(transform.basis.z, PI)
 	request_set_rotation_quat(modify_quat * current_quat)
 
 # If you are hovering this piece, ask the server to flip the piece vertically.
 master func request_flip_vertically() -> void:
+	if is_standable():
+		var hb: Basis = Basis(hover_quat)
+		var yaw: float = _get_standable_yaw(hb)
+		request_set_hover_rotation(_make_standable_quat(yaw, not _is_standing_basis(hb)))
+		return
 	var back_basis = hover_quat * Vector3.BACK
 	var modify_quat = Quat(back_basis, PI)
 	request_set_hover_rotation(modify_quat * hover_quat)
@@ -297,6 +366,9 @@ master func request_lock() -> void:
 # If you are not hovering the piece, ask the server to reset the 
 # orientation of the piece.
 master func request_reset_orientation_on_ground() -> void:
+	if is_standable():
+		_srv_apply_stand_on_ground(false, true, 0.0)
+		return
 	request_set_rotation_quat(Quat.IDENTITY)
 
 # If you are hovering the piece, ask the server to reset the orientation of the
@@ -309,6 +381,17 @@ master func request_reset_orientation() -> void:
 # rot: The amount to rotate it by in radians.
 master func request_rotate_y(rot: float) -> void:
 	if is_zero_approx(rot):
+		return
+
+	if is_standable():
+		var hb: Basis = Basis(hover_quat)
+		var standing_now: bool = _is_standing_basis(hb)
+		var cur_yaw: float = _get_standable_yaw(hb)
+		var cur_scale: float = cur_yaw / abs(rot)
+		var offset_s: float = 1.001
+		var tgt_scale: float = floor(cur_scale + offset_s) if rot > 0.0 else ceil(cur_scale - offset_s)
+		var tgt_yaw: float = wrapf(tgt_scale * abs(rot), -PI, PI)
+		request_set_hover_rotation(_make_standable_quat(tgt_yaw, standing_now))
 		return
 
 	var current_euler = hover_quat.get_euler()
@@ -329,6 +412,12 @@ master func request_rotate_y(rot: float) -> void:
 # rotate it around the y-axis by the given rotation.
 # rot: The amount to rotate it by in radians.
 master func request_rotate_y_on_ground(rot: float) -> void:
+	if is_standable():
+		var cb: Basis = transform.basis.orthonormalized()
+		var standing_now: bool = _is_standing_basis(cb)
+		var tgt_yaw: float = wrapf(_get_standable_yaw(cb) + rot, -PI, PI)
+		request_set_rotation_quat(_make_standable_quat(tgt_yaw, standing_now))
+		return
 	var current_quat = transform.basis.get_rotation_quat()
 	var modify_quat = Quat(transform.basis.y, rot)
 	request_set_rotation_quat(modify_quat * current_quat)
@@ -530,6 +619,8 @@ remotesync func set_rotation_quat(new_rotation: Quat) -> void:
 		new_rotation = new_rotation.normalized()
 	
 	transform.basis = Basis(new_rotation)
+	if _last_physics_state_transform_set:
+		_last_physics_state_transform.basis = transform.basis
 	sleeping = false
 
 # Called by the server to set the transform of the piece.
@@ -549,6 +640,8 @@ remotesync func set_translation(new_translation: Vector3) -> void:
 		return
 	
 	translation = new_translation
+	if _last_physics_state_transform_set:
+		_last_physics_state_transform.origin = new_translation
 	sleeping = false
 
 # Add the outline material to all mesh instances in this piece.
@@ -581,15 +674,18 @@ remotesync func start_hovering(player_id: int, init_pos: Vector3, offset_pos: Ve
 	if not _last_physics_state_transform_set:
 		_last_physics_state_transform = transform.orthonormalized()
 	
-	# Auto-reset orientation upright on pickup (preserve yaw, and preserve face-down flip for cards/flat tokens)
+	# Auto-reset orientation upright on pickup (preserve yaw, and preserve face-down flip for cards/flat tokens, or standing state for standable pieces)
 	var _pick_basis: Basis = _last_physics_state_transform.basis.orthonormalized()
 	if not self.has_method("get_face_value"):
-		var _yaw: float = atan2(_pick_basis.z.x, _pick_basis.z.z)
-		var _is_flat: bool = (get_size().y < 0.6)
-		if _is_flat and _pick_basis.y.y < -0.1:
-			hover_quat = Quat(Basis(Vector3.UP, _yaw) * Basis(Vector3.FORWARD, PI))
+		if is_standable():
+			hover_quat = _make_standable_quat(_get_standable_yaw(_pick_basis), _is_standing_basis(_pick_basis))
 		else:
-			hover_quat = Quat(Basis(Vector3.UP, _yaw))
+			var _yaw: float = atan2(_pick_basis.z.x, _pick_basis.z.z)
+			var _is_flat: bool = (get_size().y < 0.6)
+			if _is_flat and _pick_basis.y.y < -0.1:
+				hover_quat = Quat(Basis(Vector3.UP, _yaw) * Basis(Vector3.FORWARD, PI))
+			else:
+				hover_quat = Quat(Basis(Vector3.UP, _yaw))
 	else:
 		hover_quat = Quat(_pick_basis)
 	hover_position = init_pos

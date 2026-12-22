@@ -205,6 +205,7 @@ const CONTEXT_DICE_ROLL = 9901
 const CONTEXT_ROOT_RESET_SEAT = 9902
 const CONTEXT_ROOT_CORVID_CLAIM = 9903
 const CONTEXT_ROOT_CORVID_RELEASE = 9904
+const CONTEXT_PIECE_TOGGLE_STAND = 9905
 var _is_box_selecting = false
 var root_auto_zoom_cards: bool = true
 var root_corvid_owner_id: int = 0
@@ -1486,6 +1487,14 @@ func _popup_piece_context_menu() -> void:
 			elif _b_ep.begins_with("ArkNova/boards/Zoo Map - "):
 				_piece_context_menu.add_item("Return to Zoo Map Selector (Reset Seat)", CONTEXT_ROOT_RESET_SEAT)
 				_piece_context_menu.add_separator()
+		var _all_standable: bool = not _selected_pieces.empty()
+		for _st_p in _selected_pieces:
+			if not (_st_p is Piece and _st_p.has_method("is_standable") and _st_p.is_standable() and not _st_p.is_locked()):
+				_all_standable = false
+				break
+		if _all_standable:
+			var _st_label: String = "Lay Down" if _selected_pieces[0].is_standing() else "Stand Up"
+			_piece_context_menu.add_item(_st_label, CONTEXT_PIECE_TOGGLE_STAND)
 		if not _hide_plot_details:
 			_piece_context_menu.add_item(tr("Details…"), CONTEXT_PIECE_DETAILS)
 		
@@ -2690,6 +2699,13 @@ func _on_PieceContextMenu_id_pressed(id: int):
 			emit_signal("root_corvid_claim_requested", true)
 		CONTEXT_ROOT_CORVID_RELEASE:
 			emit_signal("root_corvid_claim_requested", false)
+		CONTEXT_PIECE_TOGGLE_STAND:
+			if not _selected_pieces.empty() and _selected_pieces[0].has_method("is_standing"):
+				var _target_stand: bool = not _selected_pieces[0].is_standing()
+				for piece in _selected_pieces:
+					if piece is Piece and piece.has_method("is_standable") and piece.is_standable():
+						if is_piece_allowed_modify(piece):
+							piece.rpc_id(1, "request_set_standing", _target_stand)
 		0: # Labels.
 			pass
 		

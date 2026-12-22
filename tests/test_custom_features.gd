@@ -324,6 +324,31 @@ func _run_unit_tests() -> void:
 		ds_back_visible and norm_back_hidden and ("_root_zoom_last_flipped" in cam_ctrl),
 		"ds_back_visible=%s norm_back_hidden=%s" % [str(ds_back_visible), str(norm_back_hidden)])
 
+	# ------------------------------------------------------------
+	# 10. Standable Pieces (Stand Up / Lay Down orientation toggle & yaw preservation)
+	# ------------------------------------------------------------
+	var st_piece = load("res://Scripts/Game/Pieces/Piece.gd").new()
+	st_piece.piece_entry = {
+		"entry_path": "Test/pieces/StandableWorker",
+		"bounding_box": [Vector3(-0.6, -0.275, -1.425), Vector3(0.6, 0.275, 1.425)],
+		"scale": Vector3(1.0, 2.5, 1.0),
+		"standable": true,
+	}
+	st_piece.transform = Transform(Basis(Vector3.UP, PI * 0.5), Vector3(0.0, 0.275, 0.0))
+	var st_flat_ok: bool = st_piece.is_standable() and (not st_piece.is_standing())
+	var q_stand: Quat = st_piece._make_standable_quat(PI * 0.5, true)
+	st_piece.transform.basis = Basis(q_stand)
+	var st_up_ok: bool = st_piece.is_standing() and is_equal_approx(st_piece._get_standable_yaw(st_piece.transform.basis), PI * 0.5)
+	var head_dir: Vector3 = st_piece.transform.basis.xform(Vector3(0.0, 0.0, -1.0))
+	var head_up_ok: bool = head_dir.y > 0.99
+	var q_lay: Quat = st_piece._make_standable_quat(st_piece._get_standable_yaw(st_piece.transform.basis), false)
+	st_piece.transform.basis = Basis(q_lay)
+	var st_lay_ok: bool = (not st_piece.is_standing()) and is_equal_approx(st_piece._get_standable_yaw(st_piece.transform.basis), PI * 0.5)
+	st_piece.free()
+	_check("STANDABLE_PIECE_ORIENTATION_TOGGLE",
+		st_flat_ok and st_up_ok and head_up_ok and st_lay_ok,
+		"flat=%s up=%s head_up=%s lay=%s" % [str(st_flat_ok), str(st_up_ok), str(head_up_ok), str(st_lay_ok)])
+
 func _setup_live_stack_test() -> void:
 	# Test real StackSandwich top-of-stack ordering for BOTH face-up discard piles and face-down decks!
 	var card_entry_a = {
