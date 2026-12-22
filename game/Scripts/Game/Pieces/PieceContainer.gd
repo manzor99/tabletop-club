@@ -38,9 +38,11 @@ var root_allowed_entry_path: String = ""
 # piece: The piece to add to the container.
 func add_piece(piece: Piece) -> void:
 	# Move the piece out of the way of the table so it is not visible, and make
-	# sure it cannot move.
+	# sure it cannot move or be hit by raycasts/box-select while stored.
 	piece.transform.origin = Vector3(9999, 9999, 9999)
 	piece.mode = MODE_STATIC
+	piece.collision_layer = 0
+	piece.collision_mask = 0
 	
 	if bool(piece_entry.get("single_type", false)) and root_allowed_entry_path.empty() and piece.piece_entry.has("entry_path"):
 		root_allowed_entry_path = str(piece.piece_entry["entry_path"])
@@ -138,6 +140,8 @@ func remove_piece(piece_name: String) -> Piece:
 		piece.transform.origin = new_origin
 		
 		piece.mode = MODE_RIGID
+		piece.collision_layer = 1
+		piece.collision_mask = 1
 		piece.set_meta("_root_released_from_container_msec", OS.get_ticks_msec())
 		
 		return piece

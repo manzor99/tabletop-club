@@ -2608,6 +2608,11 @@ func _extract_piece_states_type(state: Dictionary, parent: Node, new_names: bool
 		# different parent.
 		if parent != _pieces:
 			_pieces.remove_child(piece)
+			if piece is Piece:
+				piece.transform.origin = Vector3(9999, 9999, 9999)
+				piece.mode = RigidBody.MODE_STATIC
+				piece.collision_layer = 0
+				piece.collision_mask = 0
 			parent.add_child(piece)
 
 # Clean the pieces that have been put into limbo from memory.
@@ -3220,8 +3225,10 @@ func root_remove_names(names: Array) -> void:
 	if not get_tree().is_network_server():
 		return
 	var valid: Array = []
+	var seen: Dictionary = {}
 	for n in names:
-		if n is String and _pieces.has_node(n):
+		if n is String and not seen.has(n) and _pieces.has_node(n):
+			seen[n] = true
 			valid.append(n)
 	if not valid.empty():
 		request_remove_pieces(valid)

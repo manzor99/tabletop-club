@@ -349,6 +349,42 @@ func _run_unit_tests() -> void:
 		st_flat_ok and st_up_ok and head_up_ok and st_lay_ok,
 		"flat=%s up=%s head_up=%s lay=%s" % [str(st_flat_ok), str(st_up_ok), str(head_up_ok), str(st_lay_ok)])
 
+	# ------------------------------------------------------------
+	# 11. Container Stored Pieces (parked static + zero collision layers; restored on release)
+	# ------------------------------------------------------------
+	var c_box = load("res://Scripts/Game/Pieces/PieceContainer.gd").new()
+	c_box.piece_entry = {"entry_path": "Test/containers/Supply", "mass": 100.0, "single_type": true, "scale": Vector3(2, 1, 2)}
+	var c_pieces_node = Spatial.new()
+	c_pieces_node.name = "Pieces"
+	c_box.add_child(c_pieces_node)
+	c_box._pieces = c_pieces_node
+	var inner_cube = load("res://Scripts/Game/Pieces/Piece.gd").new()
+	inner_cube.name = "665"
+	inner_cube.piece_entry = {"entry_path": "Test/pieces/Cube", "mass": 5.0, "scale": Vector3(1, 1, 1)}
+	inner_cube.transform = Transform(Basis.IDENTITY, Vector3.ZERO)
+	inner_cube.collision_layer = 1
+	inner_cube.collision_mask = 1
+	c_box.add_piece(inner_cube)
+	var stored_ok: bool = (
+		inner_cube.transform.origin.length() > 10000.0
+		and inner_cube.mode == RigidBody.MODE_STATIC
+		and inner_cube.collision_layer == 0
+		and inner_cube.collision_mask == 0
+	)
+	var released_cube = c_box.remove_piece("665")
+	var released_ok: bool = (
+		released_cube != null
+		and released_cube.mode == RigidBody.MODE_RIGID
+		and released_cube.collision_layer == 1
+		and released_cube.collision_mask == 1
+	)
+	if released_cube != null:
+		released_cube.free()
+	c_box.free()
+	_check("CONTAINER_STORED_PIECE_COLLISION_ISOLATION",
+		stored_ok and released_ok,
+		"stored_ok=%s released_ok=%s" % [str(stored_ok), str(released_ok)])
+
 func _setup_live_stack_test() -> void:
 	# Test real StackSandwich top-of-stack ordering for BOTH face-up discard piles and face-down decks!
 	var card_entry_a = {
