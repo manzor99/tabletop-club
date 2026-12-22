@@ -215,6 +215,7 @@ var _root_zoom_rect: TextureRect = null
 var _root_card_2d_mat: ShaderMaterial = null
 var _root_zoom_last_piece = null
 var _root_zoom_last_manual: bool = false
+var _root_zoom_last_flipped: bool = false
 var _root_hover_piece = null
 var _root_hover_time: float = 0.0
 var _root_btn_layout: Dictionary = {}
@@ -3258,8 +3259,10 @@ func _update_root_zoom_preview(delta: float) -> void:
 	var in_my_hand = (valid_over and _piece_mouse_is_over is Card and _piece_mouse_is_over.over_hands == [get_tree().get_network_unique_id()])
 	var is_auto_zoom_board = (valid_over and bool(_piece_mouse_is_over.piece_entry.get("auto_zoom", false)))
 	var is_large_card = (valid_over and bool(_piece_mouse_is_over.piece_entry.get("large_zoom", false)))
+	var allow_back_zoom = manual_zoom or (valid_over and bool(_piece_mouse_is_over.piece_entry.get("auto_zoom_back", false)))
+	var cur_flipped = (valid_over and _piece_mouse_is_over.global_transform.basis.y.y < 0.0)
 	var is_card_like = (valid_over and (_piece_mouse_is_over is Card or (_piece_mouse_is_over is Stack and _piece_mouse_is_over.is_card_stack())))
-	var is_secret_plot_peek = (valid_over and _is_corvid_plot(_piece_mouse_is_over) and _piece_mouse_is_over.global_transform.basis.y.y < 0.0 and _is_local_corvid_owner() and not _is_hovering_selected and _root_hover_time >= 0.06)
+	var is_secret_plot_peek = (valid_over and _is_corvid_plot(_piece_mouse_is_over) and cur_flipped and _is_local_corvid_owner() and not _is_hovering_selected and _root_hover_time >= 0.06)
 	var auto_zoom = (root_auto_zoom_cards and (is_card_like or is_auto_zoom_board) and not in_my_hand and not _is_hovering_selected and _root_hover_time >= 0.22)
 
 	if (not manual_zoom and not auto_zoom and not is_secret_plot_peek) or not valid_over:
@@ -3272,13 +3275,17 @@ func _update_root_zoom_preview(delta: float) -> void:
 	if _root_zoom_panel == null:
 		return
 
-	if _piece_mouse_is_over != _root_zoom_last_piece or manual_zoom != _root_zoom_last_manual or not _root_zoom_panel.visible:
-		var tex = _extract_piece_preview_texture(_piece_mouse_is_over, manual_zoom, is_secret_plot_peek)
+	if _piece_mouse_is_over != _root_zoom_last_piece or manual_zoom != _root_zoom_last_manual or cur_flipped != _root_zoom_last_flipped or not _root_zoom_panel.visible:
+		var tex = _extract_piece_preview_texture(_piece_mouse_is_over, allow_back_zoom, is_secret_plot_peek)
 		if tex == null:
 			_root_zoom_panel.visible = false
+			_root_zoom_last_piece = _piece_mouse_is_over
+			_root_zoom_last_manual = manual_zoom
+			_root_zoom_last_flipped = cur_flipped
 			return
 		_root_zoom_last_piece = _piece_mouse_is_over
 		_root_zoom_last_manual = manual_zoom
+		_root_zoom_last_flipped = cur_flipped
 		_root_zoom_rect.texture = tex
 		_root_zoom_rect.material = _get_root_card_2d_mat() if is_card_like else null
 		var vp_sz = get_viewport().get_visible_rect().size

@@ -282,6 +282,48 @@ func _run_unit_tests() -> void:
 		hts_sync_ok and hts.has_method("get_client_layout_payload") and _gui.has_method("request_selector_layout"),
 		"sync_ok=%s player_count=%d" % [str(hts_sync_ok), hts._player_count])
 
+	# 12. Double-sided cards with auto_zoom_back=true auto-preview when flipped face-down, while normal cards do not
+	var ds_entry = {
+		"entry_path": "Test/cards/DoubleSided",
+		"scene_path": "res://Pieces/Card.tscn",
+		"texture_path": "res://tabletop_club_icon.png",
+		"texture_path_1": "res://tabletop_club_icon.png",
+		"auto_zoom_back": true,
+		"large_zoom": false,
+		"scale": Vector2(11.0, 6.64),
+		"mass": 6.0,
+		"color": Color.white,
+		"sfx": "card",
+	}
+	var normal_entry = ds_entry.duplicate()
+	normal_entry["entry_path"] = "Test/cards/NormalCard"
+	normal_entry["auto_zoom_back"] = false
+	var fd_xf = Transform(Basis(Vector3.FORWARD, PI), Vector3(0.0, 0.5, 0.0))
+	var pb = get_root().get_node("PieceBuilder")
+	var ds_card = pb.build_piece(ds_entry)
+	var norm_card = pb.build_piece(normal_entry)
+	_room.get_node("Pieces").add_child(ds_card)
+	_room.get_node("Pieces").add_child(norm_card)
+	ds_card.global_transform = fd_xf
+	norm_card.global_transform = fd_xf
+	cam_ctrl._piece_mouse_is_over = ds_card
+	cam_ctrl._root_hover_piece = ds_card
+	cam_ctrl._root_hover_time = 0.5
+	cam_ctrl._update_root_zoom_preview(0.05)
+	var ds_back_visible: bool = (cam_ctrl._root_zoom_panel != null and cam_ctrl._root_zoom_panel.visible and cam_ctrl._root_zoom_rect.texture != null)
+	cam_ctrl._piece_mouse_is_over = norm_card
+	cam_ctrl._root_hover_piece = norm_card
+	cam_ctrl._root_hover_time = 0.5
+	cam_ctrl._update_root_zoom_preview(0.05)
+	var norm_back_hidden: bool = (cam_ctrl._root_zoom_panel == null or not cam_ctrl._root_zoom_panel.visible)
+	cam_ctrl._piece_mouse_is_over = null
+	cam_ctrl._update_root_zoom_preview(0.05)
+	ds_card.queue_free()
+	norm_card.queue_free()
+	_check("DOUBLE_SIDED_CARD_AUTO_ZOOM_BACK",
+		ds_back_visible and norm_back_hidden and ("_root_zoom_last_flipped" in cam_ctrl),
+		"ds_back_visible=%s norm_back_hidden=%s" % [str(ds_back_visible), str(norm_back_hidden)])
+
 func _setup_live_stack_test() -> void:
 	# Test real StackSandwich top-of-stack ordering for BOTH face-up discard piles and face-down decks!
 	var card_entry_a = {

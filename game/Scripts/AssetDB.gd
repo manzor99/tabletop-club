@@ -1690,6 +1690,8 @@ func _import_asset_worker(from: String, dst_dir_path: String, pack: String,
 				"auto_zoom", false, true, from)
 		
 		elif type == "cards":
+			entry["auto_zoom_back"] = _get_indexed_config_value(cfg_index, file_name,
+				"auto_zoom_back", false, true, from)
 			entry["large_zoom"] = _get_indexed_config_value(cfg_index, file_name,
 				"large_zoom", false, true, from)
 			var back_path: String = _get_indexed_config_value(cfg_index,
@@ -2008,7 +2010,7 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 				if type == "boards":
 					expected_keys.append("auto_zoom")
 				elif type == "cards":
-					expected_keys.append_array(["large_zoom", "texture_path_1"])
+					expected_keys.append_array(["auto_zoom_back", "large_zoom", "texture_path_1"])
 				elif type == "containers":
 					expected_keys.append_array(["accept_prefix", "count_label",
 						"shakable", "single_type", "unlimited"])
@@ -2049,6 +2051,10 @@ func _is_valid_entry(pack: String, type: String, entry: Dictionary) -> bool:
 			"auto_zoom":
 				if typeof(value) != TYPE_BOOL:
 					_log_error("'auto_zoom' in entry is not a boolean!")
+					return false
+			"auto_zoom_back":
+				if typeof(value) != TYPE_BOOL:
+					_log_error("'auto_zoom_back' in entry is not a boolean!")
 					return false
 			"box_collider":
 				if typeof(value) != TYPE_BOOL:
