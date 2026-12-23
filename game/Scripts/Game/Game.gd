@@ -1026,7 +1026,53 @@ func _should_shuffle_stack_on_load(sm: Dictionary) -> bool:
 		uniq[ep] = true
 	return uniq.size() >= 2
 
+func _shuffle_fresh_piece_groups_in_state(state: Dictionary) -> void:
+	if not state.has("fresh_shuffle_groups") or not (state["fresh_shuffle_groups"] is Array):
+		return
+	if not state.has("pieces") or not (state["pieces"] is Dictionary):
+		return
+	var pieces_dict: Dictionary = state["pieces"]
+	randomize()
+	for grp in state["fresh_shuffle_groups"]:
+		if not (grp is Dictionary):
+			continue
+		var pnames: Array = grp.get("pieces", [])
+		var slots: Array = grp.get("slots", [])
+		if pnames.size() < 2 or slots.size() != pnames.size():
+			continue
+		var valid_all: bool = true
+		for pn in pnames:
+			if not pieces_dict.has(str(pn)):
+				valid_all = false
+				break
+		if not valid_all:
+			continue
+		var perm: Array = []
+		for i in range(slots.size()):
+			perm.append(i)
+		perm.shuffle()
+		var lock_shuffled: bool = bool(grp.get("lock_shuffled", false))
+		var companions: Array = grp.get("companions", [])
+		var comp_slots: Array = grp.get("companion_slots", [])
+		var excl_sub: String = str(grp.get("companion_exclude_substr", ""))
+		var comp_idx: int = 0
+		for i in range(pnames.size()):
+			var pn: String = str(pnames[i])
+			var slot_i: int = int(perm[i])
+			var pm: Dictionary = pieces_dict[pn]
+			pm["transform"] = slots[slot_i]
+			if lock_shuffled:
+				pm["is_locked"] = true
+			if comp_idx < companions.size() and slot_i < comp_slots.size():
+				var ep: String = str(pm.get("entry_path", ""))
+				if excl_sub.empty() or (not (excl_sub in ep)):
+					var cn: String = str(companions[comp_idx])
+					if pieces_dict.has(cn):
+						pieces_dict[cn]["transform"] = comp_slots[slot_i]
+					comp_idx += 1
+
 func _shuffle_game_decks_in_state(state: Dictionary) -> void:
+	_shuffle_fresh_piece_groups_in_state(state)
 	# Hegemony handles its own rulebook-exact randomization on load (including placing
 	# the 2 drawn Immigration cards at the bottom of the Immigration deck).
 	if state.get("heg_fresh_setup", false):

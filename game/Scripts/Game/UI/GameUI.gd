@@ -286,7 +286,7 @@ func _on_error_received(function: String, file: String, line: int,
 	
 	# In the event that an error is caused by this code, disconnect the signal
 	# so that a stack overflow does not occur.
-	if Global.error_reporter != null:
+	if Global.error_reporter != null and Global.error_reporter.is_connected("error_received", self, "_on_error_received"):
 		Global.error_reporter.disconnect("error_received", self, "_on_error_received")
 	
 	# An error could occur while the chat box was in the middle of drawing (in
@@ -295,7 +295,7 @@ func _on_error_received(function: String, file: String, line: int,
 	call_deferred("add_notification_error", "%s:%d %s: %s" % [file, line,
 			function, error])
 	
-	if Global.error_reporter != null:
+	if Global.error_reporter != null and not Global.error_reporter.is_connected("error_received", self, "_on_error_received"):
 		Global.error_reporter.connect("error_received", self, "_on_error_received")
 
 func _on_FlipTableButton_pressed():
@@ -468,7 +468,7 @@ func _on_warning_received(function: String, file: String, line: int,
 	
 	# In the event that a warning is caused by this code, disconnect the signal
 	# so that a stack overflow does not occur.
-	if Global.error_reporter != null:
+	if Global.error_reporter != null and Global.error_reporter.is_connected("warning_received", self, "_on_warning_received"):
 		Global.error_reporter.disconnect("warning_received", self, "_on_warning_received")
 	
 	# An error could occur while the chat box was in the middle of drawing (in
@@ -477,7 +477,7 @@ func _on_warning_received(function: String, file: String, line: int,
 	call_deferred("add_notification_warning", "%s:%d %s: %s" % [file, line,
 			function, error])
 	
-	if Global.error_reporter != null:
+	if Global.error_reporter != null and not Global.error_reporter.is_connected("warning_received", self, "_on_warning_received"):
 		Global.error_reporter.connect("warning_received", self, "_on_warning_received")
 
 func _init_root_zoom_button() -> void:

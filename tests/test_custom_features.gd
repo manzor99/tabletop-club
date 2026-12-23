@@ -385,6 +385,66 @@ func _run_unit_tests() -> void:
 		stored_ok and released_ok,
 		"stored_ok=%s released_ok=%s" % [str(stored_ok), str(released_ok)])
 
+	# ------------------------------------------------------------
+	# 12. Container Stack Absorption Rules & Fresh Shuffle Groups
+	# ------------------------------------------------------------
+	var c_coin = load("res://Scripts/Game/Pieces/PieceContainer.gd").new()
+	c_coin.piece_entry = {"entry_path": "Test/containers/Coin 5 Supply", "single_type": true, "unlimited": true}
+	c_coin.root_allowed_entry_path = "Test/tokens/Coin 5"
+	var st_ok = load("res://Pieces/StackLasagne.tscn").instance()
+	var m_good = MeshInstance.new()
+	m_good.set_meta("piece_entry", {"entry_path": "Test/tokens/Coin 5"})
+	st_ok.get_node("CollisionShape/Pieces").add_child(m_good)
+	var st_bad = load("res://Pieces/StackLasagne.tscn").instance()
+	var m_bad = MeshInstance.new()
+	m_bad.set_meta("piece_entry", {"entry_path": "Test/tokens/Coin 1"})
+	st_bad.get_node("CollisionShape/Pieces").add_child(m_bad)
+	var other_cont = load("res://Scripts/Game/Pieces/PieceContainer.gd").new()
+	var stack_rules_ok: bool = (
+		c_coin.root_accepts_piece(st_ok)
+		and not c_coin.root_accepts_piece(st_bad)
+		and not c_coin.root_accepts_piece(other_cont)
+	)
+	other_cont.free()
+	st_bad.free()
+	st_ok.free()
+	c_coin.free()
+	_check("CONTAINER_ACCEPTS_MATCHING_STACK", stack_rules_ok, "matching=True mismatch=False container=False")
+
+	var fake_state: Dictionary = {
+		"pieces": {
+			"m1": {"entry_path": "Brass/Merchant - Wild", "is_locked": false, "transform": Transform(Basis.IDENTITY, Vector3(1, 0, 0))},
+			"m2": {"entry_path": "Brass/Merchant - Cotton", "is_locked": false, "transform": Transform(Basis.IDENTITY, Vector3(2, 0, 0))},
+			"m3": {"entry_path": "Brass/Merchant - Blank", "is_locked": false, "transform": Transform(Basis.IDENTITY, Vector3(3, 0, 0))},
+			"b1": {"entry_path": "Brass/Beer Barrel", "is_locked": false, "transform": Transform(Basis.IDENTITY, Vector3(0, 0, 0))},
+			"b2": {"entry_path": "Brass/Beer Barrel", "is_locked": false, "transform": Transform(Basis.IDENTITY, Vector3(0, 0, 0))},
+		},
+		"fresh_shuffle_groups": [{
+			"pieces": ["m1", "m2", "m3"],
+			"slots": [
+				Transform(Basis.IDENTITY, Vector3(10, 0, 0)),
+				Transform(Basis.IDENTITY, Vector3(20, 0, 0)),
+				Transform(Basis.IDENTITY, Vector3(30, 0, 0)),
+			],
+			"lock_shuffled": true,
+			"companions": ["b1", "b2"],
+			"companion_slots": [
+				Transform(Basis.IDENTITY, Vector3(10, 1, 0)),
+				Transform(Basis.IDENTITY, Vector3(20, 1, 0)),
+				Transform(Basis.IDENTITY, Vector3(30, 1, 0)),
+			],
+			"companion_exclude_substr": "Blank",
+		}],
+	}
+	_game._shuffle_fresh_piece_groups_in_state(fake_state)
+	var all_locked: bool = fake_state["pieces"]["m1"]["is_locked"] and fake_state["pieces"]["m2"]["is_locked"] and fake_state["pieces"]["m3"]["is_locked"]
+	var blank_x: float = fake_state["pieces"]["m3"]["transform"].origin.x
+	var b1_x: float = fake_state["pieces"]["b1"]["transform"].origin.x
+	var b2_x: float = fake_state["pieces"]["b2"]["transform"].origin.x
+	var companions_ok: bool = (b1_x != blank_x) and (b2_x != blank_x) and (b1_x != b2_x)
+	_check("FRESH_SHUFFLE_GROUPS_LOCK_AND_COMPANIONS", all_locked and companions_ok,
+		"locked=%s blank_x=%.0f beers=(%.0f,%.0f)" % [str(all_locked), blank_x, b1_x, b2_x])
+
 func _setup_live_stack_test() -> void:
 	# Test real StackSandwich top-of-stack ordering for BOTH face-up discard piles and face-down decks!
 	var card_entry_a = {

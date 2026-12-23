@@ -102,8 +102,10 @@ func srv_remove_card(card: Card, play_sound: bool = true) -> void:
 	_srv_cards.erase(card)
 	_srv_set_card_positions()
 	
-	card.disconnect("client_set_hover_position", self, "_on_client_set_card_position")
-	card.disconnect("card_exiting_tree", self, "_on_card_exiting_tree")
+	if card.is_connected("client_set_hover_position", self, "_on_client_set_card_position"):
+		card.disconnect("client_set_hover_position", self, "_on_client_set_card_position")
+	if card.is_connected("card_exiting_tree", self, "_on_card_exiting_tree"):
+		card.disconnect("card_exiting_tree", self, "_on_card_exiting_tree")
 	
 	# The card may be removed because the game is exiting!
 	if is_inside_tree() and get_tree().has_network_peer():

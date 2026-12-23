@@ -1020,9 +1020,24 @@ master func request_add_piece_in_container(entry_path: String, container_name: S
 # container_name: The name of the container to add the pieces to.
 # piece_names: The names of the pieces to add to the container.
 master func request_add_pieces_to_container(container_name: String, piece_names: Array) -> void:
+	var cont = _pieces.get_node_or_null(container_name)
+	var is_unlim: bool = (cont is PieceContainer) and _is_infinite_container(cont)
+	var dissolve_stacks: bool = (cont is PieceContainer) and (is_unlim or bool(cont.piece_entry.get("single_type", false)) or (not str(cont.piece_entry.get("accept_prefix", "")).empty()))
 	for piece_name in piece_names:
-		if piece_name is String:
-			if piece_name != container_name:
+		if piece_name is String and piece_name != container_name:
+			var p = _pieces.get_node_or_null(piece_name)
+			if dissolve_stacks and p is Stack:
+				var items: Array = p.get_pieces().duplicate()
+				for item in items:
+					if is_unlim and cont.get_piece_count() >= 8:
+						break
+					var iep: String = str(item.get("piece_entry", {}).get("entry_path", "")) if item is Dictionary else ""
+					if not iep.empty():
+						request_add_piece_in_container(iep, container_name)
+				rpc("remove_pieces", [piece_name])
+			elif is_unlim and cont is PieceContainer and cont.get_piece_count() >= 12 and p is Piece:
+				rpc("remove_pieces", [piece_name])
+			else:
 				rpc("add_piece_to_container", container_name, piece_name)
 
 # Request the server to add cards to the given hand.

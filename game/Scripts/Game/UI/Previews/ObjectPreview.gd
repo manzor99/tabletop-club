@@ -274,7 +274,8 @@ func _truncate_string(string: String) -> String:
 
 func _on_frame_post_draw():
 	_remove_piece()
-	VisualServer.disconnect("frame_post_draw", self, "_on_frame_post_draw")
+	if VisualServer.is_connected("frame_post_draw", self, "_on_frame_post_draw"):
+		VisualServer.disconnect("frame_post_draw", self, "_on_frame_post_draw")
 
 func _on_PieceFactory_finished(order: int, piece: Piece):
 	if order == _piece_factory_order:
@@ -284,7 +285,8 @@ func _on_PieceFactory_finished(order: int, piece: Piece):
 		_piece_factory_order = -1
 
 func _on_tree_exiting():
-	PieceFactory.disconnect("finished", self, "_on_PieceFactory_finished")
+	if PieceFactory.is_connected("finished", self, "_on_PieceFactory_finished"):
+		PieceFactory.disconnect("finished", self, "_on_PieceFactory_finished")
 	
 	if _piece_to_add != null:
 		ResourceManager.free_object(_piece_to_add)

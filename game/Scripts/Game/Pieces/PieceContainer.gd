@@ -231,7 +231,7 @@ func _on_body_entered(body) -> void:
 			if not root_accepts_piece(body):
 				return
 			# All containers across every game require pieces to be dropped (never absorbed while held/hovered).
-			if body.is_hovering() or body.has_method("add_piece") or body.is_locked():
+			if body.is_hovering() or body.has_method("get_piece_names") or body.is_locked():
 				return
 			var _now_ms2: int = OS.get_ticks_msec()
 			if body.last_drop_msec <= 0 or (_now_ms2 - body.last_drop_msec) >= 5000:
@@ -244,9 +244,22 @@ func _on_body_entered(body) -> void:
 				emit_signal("absorbing_dropped", self, body.name)
 
 func root_accepts_piece(piece: Piece) -> bool:
-	if piece == null or piece == self or piece.has_method("add_piece"):
+	if piece == null or piece == self or piece.has_method("get_piece_names"):
 		return false
 	var accept_prefix: String = str(piece_entry.get("accept_prefix", "")) if piece_entry is Dictionary else ""
+	if piece.has_method("get_pieces"):
+		var items: Array = piece.get_pieces()
+		if items.empty():
+			return false
+		for item in items:
+			var iep: String = str(item.get("piece_entry", {}).get("entry_path", "")) if item is Dictionary else ""
+			if not accept_prefix.empty():
+				if not iep.begins_with(accept_prefix):
+					return false
+			elif not root_allowed_entry_path.empty():
+				if iep != root_allowed_entry_path:
+					return false
+		return true
 	if not accept_prefix.empty():
 		return str(piece.piece_entry.get("entry_path", "")).begins_with(accept_prefix)
 	if root_allowed_entry_path.empty():

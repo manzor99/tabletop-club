@@ -2715,22 +2715,32 @@ func _on_PieceContextMenu_id_pressed(id: int):
 func _on_PieceContextMenu_popup_hide():
 	# Any variables that were potentially set if the object was a timer need
 	# to be reset.
-	if _timer_connected:
-		_timer_connected.disconnect("mode_changed", self, "_on_timer_mode_changed")
-		_timer_connected.disconnect("timer_paused", self, "_on_timer_paused")
-		_timer_connected.disconnect("timer_resumed", self, "_on_timer_resumed")
+	if _timer_connected != null and is_instance_valid(_timer_connected):
+		if _timer_connected.is_connected("mode_changed", self, "_on_timer_mode_changed"):
+			_timer_connected.disconnect("mode_changed", self, "_on_timer_mode_changed")
+		if _timer_connected.is_connected("timer_paused", self, "_on_timer_paused"):
+			_timer_connected.disconnect("timer_paused", self, "_on_timer_paused")
+		if _timer_connected.is_connected("timer_resumed", self, "_on_timer_resumed"):
+			_timer_connected.disconnect("timer_resumed", self, "_on_timer_resumed")
 	_timer_connected = null
 	
 	# Any variables that were potentially set if the object was a speaker need
 	# to be reset.
-	if _speaker_connected:
-		_speaker_connected.disconnect("is_positional_changed", self, "_on_speaker_is_positional_changed")
-		_speaker_connected.disconnect("started_playing", self, "_on_speaker_started_playing")
-		_speaker_connected.disconnect("stopped_playing", self, "_on_speaker_stopped_playing")
-		_speaker_connected.disconnect("track_changed", self, "_on_speaker_track_changed")
-		_speaker_connected.disconnect("track_paused", self, "_on_speaker_track_paused")
-		_speaker_connected.disconnect("track_resumed", self, "_on_speaker_track_resumed")
-		_speaker_connected.disconnect("unit_size_changed", self, "_on_speaker_unit_size_changed")
+	if _speaker_connected != null and is_instance_valid(_speaker_connected):
+		if _speaker_connected.is_connected("is_positional_changed", self, "_on_speaker_is_positional_changed"):
+			_speaker_connected.disconnect("is_positional_changed", self, "_on_speaker_is_positional_changed")
+		if _speaker_connected.is_connected("started_playing", self, "_on_speaker_started_playing"):
+			_speaker_connected.disconnect("started_playing", self, "_on_speaker_started_playing")
+		if _speaker_connected.is_connected("stopped_playing", self, "_on_speaker_stopped_playing"):
+			_speaker_connected.disconnect("stopped_playing", self, "_on_speaker_stopped_playing")
+		if _speaker_connected.is_connected("track_changed", self, "_on_speaker_track_changed"):
+			_speaker_connected.disconnect("track_changed", self, "_on_speaker_track_changed")
+		if _speaker_connected.is_connected("track_paused", self, "_on_speaker_track_paused"):
+			_speaker_connected.disconnect("track_paused", self, "_on_speaker_track_paused")
+		if _speaker_connected.is_connected("track_resumed", self, "_on_speaker_track_resumed"):
+			_speaker_connected.disconnect("track_resumed", self, "_on_speaker_track_resumed")
+		if _speaker_connected.is_connected("unit_size_changed", self, "_on_speaker_unit_size_changed"):
+			_speaker_connected.disconnect("unit_size_changed", self, "_on_speaker_unit_size_changed")
 	_speaker_connected = null
 
 func _on_RulerOKButton_pressed():
