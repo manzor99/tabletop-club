@@ -2004,8 +2004,8 @@
         },
         {
           "entry_path": "Root/pieces/Marsh Flooded Clearing 3",
-          "dx": 10.35,
-          "dz": -19.65,
+          "dx": 9.2,
+          "dz": -20.42,
           "yaw": 0.0,
           "h": 0.2,
           "is_clearing_marker": false,
